@@ -1,6 +1,7 @@
 """Tests for ③ drafter. None of them call the real API."""
 
 from types import SimpleNamespace
+from pathlib import Path
 
 import pytest
 
@@ -203,3 +204,7 @@ def test_successful_call_uses_model_schema_and_system_prompt(monkeypatch, with_k
     assert config.response_schema is _Output
     assert config.response_mime_type == "application/json"
     assert config.system_instruction == drafter.SYSTEM_PROMPT
+    # Documentation must be the exact prompt sent to the model, not a stale copy.
+    assert config.system_instruction == (
+        Path(__file__).resolve().parents[1] / "CLAUDE.md"
+    ).read_text(encoding="utf-8")

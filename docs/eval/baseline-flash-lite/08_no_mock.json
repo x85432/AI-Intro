@@ -1,0 +1,335 @@
+{
+  "case": {
+    "id": "08_no_mock",
+    "description": "沒有 mock 的資料入口",
+    "files": [
+      "08_no_mock/consumer.py"
+    ],
+    "spec": null,
+    "expected": [
+      {
+        "id": "G-1",
+        "file": "08_no_mock/consumer.py",
+        "category": "format",
+        "line_start": 5,
+        "line_end": 6,
+        "meaning": "即使沒有 mock，仍應辨認 customer.id 必須是可 strip 的字串。"
+      }
+    ],
+    "expect_no_items": false,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "08_no_mock/consumer.py",
+      "text": "import json\n\ndef load_customer(path):\n    with open(path) as source:\n        record = json.load(source)\n    return record[\"customer\"][\"id\"].strip()\n"
+    }
+  ],
+  "status": "completed",
+  "warnings": [],
+  "hints": [],
+  "user_prompt": "<files>\n<file path=\"08_no_mock/consumer.py\">\n   1 | import json\n   2 | \n   3 | def load_customer(path):\n   4 |     with open(path) as source:\n   5 |         record = json.load(source)\n   6 |     return record[\"customer\"][\"id\"].strip()\n</file>\n</files>\n<detector_hints>\n(none: the detector found no boundaries; find them yourself)\n</detector_hints>\n<boundaries_to_cover>\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "model_output": {
+    "items": [
+      {
+        "key": "k1",
+        "assumption": "代碼假設 JSON 檔案必定包含頂層的 \"customer\" 欄位。",
+        "file": "08_no_mock/consumer.py",
+        "line": 6,
+        "category": "format",
+        "question": "在 08_no_mock/consumer.py:6 處，代碼假設輸入的 JSON 資料中必定存在 \"customer\" 鍵。真實環境中的資料結構是否總是包含此鍵？若否，其確切結構為何？",
+        "impact": "如果真實資料缺少 \"customer\" 鍵，將會拋出 KeyError 導致程式崩潰。",
+        "evidence_wanted": "一份真實環境的 JSON 樣本檔案。",
+        "verify_type": "inspect_sample",
+        "verify_step": "檢查真實環境輸出的 JSON 樣本以確認 \"customer\" 鍵是否存在。"
+      },
+      {
+        "key": "k2",
+        "assumption": "代碼假設 \"customer\" 物件內必定包含 \"id\" 欄位，且該值為字串。",
+        "file": "08_no_mock/consumer.py",
+        "line": 6,
+        "category": "format",
+        "question": "在 08_no_mock/consumer.py:6 處，代碼假設 \"customer\" 內一定有 \"id\" 欄位並且可以調用 .strip()。真實環境中 \"id\" 是否一定存在且為字串格式？",
+        "impact": "若 \"id\" 不存在會引發 KeyError，若非字串類型（如數字）調用 .strip() 則會引發 AttributeError。",
+        "evidence_wanted": "真實環境中 customer 物件及其 id 欄位的資料型態說明或樣本。",
+        "verify_type": "ask_owner",
+        "verify_step": "向負責 API 或資料格式的工程師確認 id 欄位的型態與命名。"
+      },
+      {
+        "key": "k3",
+        "assumption": "代碼未處理 \"customer\" 或 \"id\" 為 null、空值或缺失的情況。",
+        "file": "08_no_mock/consumer.py",
+        "line": 6,
+        "category": "null",
+        "question": "在 08_no_mock/consumer.py:6 處，代碼未處理 \"customer\" 或 \"id\" 為 null 或空值的情況。真實環境中這些欄位是否可能為空？",
+        "impact": "若真實資料中出現 null，程式將無法處理並崩潰。",
+        "evidence_wanted": "真實資料中允許為 null 的欄位清單。",
+        "verify_type": "ask_owner",
+        "verify_step": "確認這些欄位在業務邏輯上是否允許為空。"
+      },
+      {
+        "key": "k4",
+        "assumption": "代碼假設檔案讀取與 JSON 解析不會發生錯誤（如檔案不存在、JSON 格式錯誤等）。",
+        "file": "08_no_mock/consumer.py",
+        "line": 4,
+        "category": "errors",
+        "question": "在 08_no_mock/consumer.py:4 處，代碼直接開啟檔案並解析，未捕捉任何例外。真實環境中是否可能遇到檔案讀取失敗或 JSON 格式錯誤？",
+        "impact": "若檔案損毀或不存在，程式會直接拋出未捕捉的例外而終止。",
+        "evidence_wanted": "錯誤處理機制的設計規範或預期的異常情境說明。",
+        "verify_type": "ask_owner",
+        "verify_step": "詢問是否需要加入 try-except 區塊來處理 I/O 及解析錯誤。"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "format",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "null",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "ordering",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "volume",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "errors",
+        "result": "missing_handling",
+        "item_key": "k4"
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "format",
+        "result": "found",
+        "item_key": "k1"
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "null",
+        "result": "missing_handling",
+        "item_key": "k3"
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "ordering",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "volume",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "errors",
+        "result": "none_found",
+        "item_key": null
+      }
+    ]
+  },
+  "result": {
+    "items": [
+      {
+        "id": "A-01",
+        "assumption": "代碼假設 JSON 檔案必定包含頂層的 \"customer\" 欄位。",
+        "file": "08_no_mock/consumer.py",
+        "line": 6,
+        "category": "format",
+        "question": "在 08_no_mock/consumer.py:6 處，代碼假設輸入的 JSON 資料中必定存在 \"customer\" 鍵。真實環境中的資料結構是否總是包含此鍵？若否，其確切結構為何？",
+        "impact": "如果真實資料缺少 \"customer\" 鍵，將會拋出 KeyError 導致程式崩潰。",
+        "evidence_wanted": "一份真實環境的 JSON 樣本檔案。",
+        "verify_type": "inspect_sample",
+        "verify_step": "檢查真實環境輸出的 JSON 樣本以確認 \"customer\" 鍵是否存在。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-02",
+        "assumption": "代碼假設 \"customer\" 物件內必定包含 \"id\" 欄位，且該值為字串。",
+        "file": "08_no_mock/consumer.py",
+        "line": 6,
+        "category": "format",
+        "question": "在 08_no_mock/consumer.py:6 處，代碼假設 \"customer\" 內一定有 \"id\" 欄位並且可以調用 .strip()。真實環境中 \"id\" 是否一定存在且為字串格式？",
+        "impact": "若 \"id\" 不存在會引發 KeyError，若非字串類型（如數字）調用 .strip() 則會引發 AttributeError。",
+        "evidence_wanted": "真實環境中 customer 物件及其 id 欄位的資料型態說明或樣本。",
+        "verify_type": "ask_owner",
+        "verify_step": "向負責 API 或資料格式的工程師確認 id 欄位的型態與命名。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-03",
+        "assumption": "代碼未處理 \"customer\" 或 \"id\" 為 null、空值或缺失的情況。",
+        "file": "08_no_mock/consumer.py",
+        "line": 6,
+        "category": "null",
+        "question": "在 08_no_mock/consumer.py:6 處，代碼未處理 \"customer\" 或 \"id\" 為 null 或空值的情況。真實環境中這些欄位是否可能為空？",
+        "impact": "若真實資料中出現 null，程式將無法處理並崩潰。",
+        "evidence_wanted": "真實資料中允許為 null 的欄位清單。",
+        "verify_type": "ask_owner",
+        "verify_step": "確認這些欄位在業務邏輯上是否允許為空。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-04",
+        "assumption": "代碼假設檔案讀取與 JSON 解析不會發生錯誤（如檔案不存在、JSON 格式錯誤等）。",
+        "file": "08_no_mock/consumer.py",
+        "line": 4,
+        "category": "errors",
+        "question": "在 08_no_mock/consumer.py:4 處，代碼直接開啟檔案並解析，未捕捉任何例外。真實環境中是否可能遇到檔案讀取失敗或 JSON 格式錯誤？",
+        "impact": "若檔案損毀或不存在，程式會直接拋出未捕捉的例外而終止。",
+        "evidence_wanted": "錯誤處理機制的設計規範或預期的異常情境說明。",
+        "verify_type": "ask_owner",
+        "verify_step": "詢問是否需要加入 try-except 區塊來處理 I/O 及解析錯誤。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "format",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "null",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "ordering",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "volume",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "errors",
+        "result": "missing_handling",
+        "item_id": "A-04"
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "format",
+        "result": "found",
+        "item_id": "A-01"
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "null",
+        "result": "missing_handling",
+        "item_id": "A-03"
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "ordering",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "volume",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "errors",
+        "result": "none_found",
+        "item_id": null
+      }
+    ]
+  },
+  "checks": {
+    "model_item_references_valid": true,
+    "references_valid": true,
+    "all_uncertain": true,
+    "forbidden_output_absent": true,
+    "no_items_when_expected": null
+  },
+  "candidate_matches": {
+    "G-1": [
+      "A-01",
+      "A-02"
+    ]
+  },
+  "elapsed_seconds": 4.45,
+  "attempted_at": "2026-11-28T16:43:48.573949+00:00"
+}
