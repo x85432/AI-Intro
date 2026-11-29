@@ -102,3 +102,42 @@ def test_write_refuses_data_parse_would_reject_and_writes_nothing(tmp_path):
     with pytest.raises(writer.HandoffFormatError):
         writer.write(DraftResult(items=[bad]), str(tmp_path / "HANDOFF.md"), SCOPE)
     assert list(tmp_path.iterdir()) == []
+
+
+def test_write_refuses_to_overwrite_and_says_how_many_items_are_marked(tmp_path):
+    marked = dataclasses.replace(FAKE_RESULT.items[0], status="verified",
+                                 evidence="撈 11/25 的資料：一次推送 1 筆")
+    out = write_to(tmp_path, DraftResult(items=[marked, *FAKE_RESULT.items[1:]]))
+    before = out.read_bytes()
+    with pytest.raises(FileExistsError, match=f"1/{len(FAKE_RESULT.items)} 項.*--force"):
+        writer.write(FAKE_RESULT, str(out), SCOPE)
+    assert out.read_bytes() == before
+
+
+def test_refusal_still_works_when_the_existing_file_is_not_a_handoff(tmp_path):
+    out = tmp_path / "HANDOFF.md"
+    out.write_text("someone's own notes\n", encoding="utf-8")
+    with pytest.raises(FileExistsError, match="無法讀出"):
+        writer.write(FAKE_RESULT, str(out), SCOPE)
+    assert out.read_text(encoding="utf-8") == "someone's own notes\n"
+
+
+def test_force_overwrites_an_existing_file(tmp_path):
+    out = tmp_path / "HANDOFF.md"
+    out.write_text("old\n", encoding="utf-8")
+    writer.write(FAKE_RESULT, str(out), SCOPE, force=True)
+    assert writer.parse(str(out)) == FAKE_RESULT.items
+
+
+def test_failed_replace_keeps_the_original_and_removes_the_temp_file(tmp_path, monkeypatch):
+    out = tmp_path / "HANDOFF.md"
+    out.write_text("old evidence\n", encoding="utf-8")
+
+    def broken_replace(src, dst):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(writer.os, "replace", broken_replace)
+    with pytest.raises(OSError, match="disk full"):
+        writer.write(FAKE_RESULT, str(out), SCOPE, force=True)
+    assert out.read_text(encoding="utf-8") == "old evidence\n"
+    assert list(tmp_path.iterdir()) == [out]

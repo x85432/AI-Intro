@@ -53,21 +53,40 @@ class HandoffFormatError(ValueError):
 
 # ---------------------------------------------------------------- write
 
-def write(result: DraftResult, out_path: str, scope: list[str]) -> None:
+def write(result: DraftResult, out_path: str, scope: list[str],
+          force: bool = False) -> None:
     """Write HANDOFF.md.
 
     Layout: notice, scanned scope, status counts; the coverage table as a
     matrix; one section per item under "## 項目"; an appendix with
     definitions, the evidence rules and a template for items added by hand.
 
+    If `out_path` already exists, raise FileExistsError and touch nothing,
+    unless `force` is True (DECISIONS.md, 2026-11-24, "Re-running scan does not
+    overwrite"): by the second scan the old file may hold recorded evidence.
+
     The text is checked with the same rules as `parse` before anything is
     written, so every file `write` produces can be read back. It is written to
     a temporary file first and then swapped in, so a failure never leaves a
     half-written HANDOFF.md.
     """
+    if not force and os.path.exists(out_path):
+        raise FileExistsError(_refusal_message(out_path))
     text = _render(result, scope)
     _parse_text(text, f"{out_path}（未寫出）")
     _atomic_write(out_path, text)
+
+
+def _refusal_message(path: str) -> str:
+    """Say how many items of the existing file a person has already marked."""
+    try:
+        items = parse(path)
+    except (OSError, ValueError):   # unreadable, not UTF-8, or not our format
+        marked = "無法讀出其中的項目"
+    else:
+        count = sum(item.status != "uncertain" for item in items)
+        marked = f"其中 {count}/{len(items)} 項已經標記為 verified 或 mismatch"
+    return f"{path} 已經存在，{marked}；要覆蓋請加 --force，或用 -o 換一個檔名"
 
 
 def _one_line(value: object) -> str:
