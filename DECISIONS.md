@@ -51,3 +51,12 @@ people are reported as preliminary.
  
 **Led by:** all team members.
  
+## 2026-11-29 — Detector: AST analysis with regex fallback
+
+**Decision:** Use AST analysis to detect potential mocks and data entry points in Python files, with regex matching as a fallback for files that fail to parse. Accept some false positives because the results are hints for downstream LLM analysis.
+
+**Why:** AST analysis provides the structure needed to identify loops, decorators, and function bodies. The fallback allows scanning to continue when a file contains syntax errors. The downstream LLM still reads the full files to assess the detected candidates.
+
+**Alternative rejected:** Regex-only detection. It would be simpler, but would lack the structural context needed for several detection rules.
+
+**Led by:** DanielTeng0811.
