@@ -80,11 +80,142 @@ def test_collect_recognizes_custom_virtual_environment(
     assert "virtual environment" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("selected", [".", "src", "src/keep.py"])
+def test_collect_allows_project_below_env_directory(tmp_path, monkeypatch, selected):
+    project = tmp_path / "work" / "env" / "project"
+    source = project / "src" / "keep.py"
+    source.parent.mkdir(parents=True)
+    source.write_text("project code", encoding="utf-8")
+    monkeypatch.chdir(project)
+
+    assert inputs.collect([selected]) == [SourceFile("src/keep.py", "project code")]
+
+
+@pytest.mark.parametrize("explicit_file", [False, True])
+def test_collect_allows_sibling_project_below_shared_env_directory(
+    tmp_path, monkeypatch, explicit_file
+):
+    project = tmp_path / "work" / "env" / "project"
+    project.mkdir(parents=True)
+    source = project / "keep.py"
+    source.write_text("external project code", encoding="utf-8")
+    working_directory = project.parent / "working-directory"
+    working_directory.mkdir()
+    monkeypatch.chdir(working_directory)
+
+    selected = source if explicit_file else project
+    assert inputs.collect([str(selected)]) == [
+        SourceFile(source.as_posix(), "external project code")
+    ]
+
+
+@pytest.mark.parametrize("selected", [".", "src", "src/keep.py"])
+def test_collect_allows_project_root_named_env(tmp_path, monkeypatch, selected):
+    project = tmp_path / "env"
+    source = project / "src" / "keep.py"
+    source.parent.mkdir(parents=True)
+    source.write_text("project code", encoding="utf-8")
+    nested_environment = project / "env"
+    nested_environment.mkdir()
+    hidden = nested_environment / "hidden.py"
+    hidden.write_text("environment code", encoding="utf-8")
+    monkeypatch.chdir(project)
+
+    assert inputs.collect([selected]) == [SourceFile("src/keep.py", "project code")]
+    assert inputs.collect([str(hidden)]) == []
+
+
+@pytest.mark.parametrize("explicit_file", [False, True])
+def test_collect_skips_marked_project_root_named_env(
+    tmp_path, monkeypatch, capsys, explicit_file
+):
+    project = tmp_path / "env"
+    project.mkdir()
+    (project / "pyvenv.cfg").write_text("home = python", encoding="utf-8")
+    source = project / "hidden.py"
+    source.write_text("environment code", encoding="utf-8")
+    monkeypatch.chdir(project)
+
+    assert inputs.collect([str(source) if explicit_file else "."]) == []
+    assert "virtual environment" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("name", [".git", ".venv", "venv", "env", "__pycache__"])
+@pytest.mark.parametrize("explicit_file", [False, True])
+def test_collect_skips_external_excluded_directory_without_marker(
+    tmp_path, monkeypatch, capsys, name, explicit_file
+):
+    project = tmp_path / "project"
+    project.mkdir()
+    excluded = tmp_path / "external" / name
+    source = excluded / "lib" / "hidden.py"
+    source.parent.mkdir(parents=True)
+    source.write_text("excluded code", encoding="utf-8")
+    monkeypatch.chdir(project)
+
+    selected = source if explicit_file else source.parent
+    assert not (excluded / "pyvenv.cfg").exists()
+    assert inputs.collect([str(selected)]) == []
+    assert "excluded directory" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("name", ["env", ".venv", "custom-environment"])
+@pytest.mark.parametrize("explicit_file", [False, True])
+def test_collect_skips_nested_virtual_environment_below_env_directory(
+    tmp_path, monkeypatch, capsys, name, explicit_file
+):
+    project = tmp_path / "work" / "env" / "project"
+    environment = project / "tools" / name
+    hidden = environment / "lib" / "hidden.py"
+    hidden.parent.mkdir(parents=True)
+    hidden.write_text("environment code", encoding="utf-8")
+    if name == "custom-environment":
+        (environment / "pyvenv.cfg").write_text("home = python", encoding="utf-8")
+    (project / "keep.py").write_text("project code", encoding="utf-8")
+    monkeypatch.chdir(project)
+
+    paths = [str(hidden)] if explicit_file else ["."]
+    expected = [] if explicit_file else [SourceFile("keep.py", "project code")]
+    assert inputs.collect(paths) == expected
+    assert name in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("explicit_file", [False, True])
+def test_collect_still_skips_external_virtual_environment(
+    tmp_path, monkeypatch, capsys, explicit_file
+):
+    environment = tmp_path / "external-environment"
+    source = environment / "lib" / "hidden.py"
+    source.parent.mkdir(parents=True)
+    source.write_text("environment code", encoding="utf-8")
+    (environment / "pyvenv.cfg").write_text("home = python", encoding="utf-8")
+    project = tmp_path / "project"
+    project.mkdir()
+    monkeypatch.chdir(project)
+
+    selected = source if explicit_file else source.parent
+    assert inputs.collect([str(selected)]) == []
+    assert "virtual environment" in capsys.readouterr().err
+
+
 def test_collect_skips_git_worktree_marker_file(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     (tmp_path / ".git").write_text("gitdir: /other/worktree", encoding="utf-8")
 
     assert inputs.collect(["."]) == []
+    assert ".git" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("selected", [".", "hidden.py"])
+def test_collect_still_skips_git_metadata_as_project_root(
+    tmp_path, monkeypatch, capsys, selected
+):
+    metadata = tmp_path / ".git"
+    metadata.mkdir()
+    (metadata / "hidden.py").write_text("git metadata", encoding="utf-8")
+    monkeypatch.chdir(metadata)
+
+    assert inputs.collect([selected]) == []
     assert ".git" in capsys.readouterr().err
 
 

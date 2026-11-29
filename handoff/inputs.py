@@ -25,8 +25,16 @@ def _report_skip(path: Path, reason: str) -> None:
     print(f"Skipped {path.as_posix()}: {reason}", file=sys.stderr)
 
 
-def _excluded_directory(path: Path) -> bool:
-    return path.name in _SKIP_DIRECTORIES or (path / "pyvenv.cfg").is_file()
+def _excluded_directory(path: Path, project_root: Path) -> bool:
+    return (
+        path.name == ".git"
+        or (
+            path.name in _SKIP_DIRECTORIES
+            and path != project_root
+            and path not in project_root.parents
+        )
+        or (path / "pyvenv.cfg").is_file()
+    )
 
 
 def collect(paths: list[str]) -> list[SourceFile]:
@@ -38,8 +46,10 @@ def collect(paths: list[str]) -> list[SourceFile]:
     and tell the user what was skipped on stderr. Symbolic links are skipped.
 
     The current working directory is the scan's project root. Paths inside it
-    are relative POSIX paths; external paths are absolute POSIX paths. Text is
-    UTF-8 (an optional BOM is accepted). Files larger than MAX_FILE_SIZE bytes
+    are relative POSIX paths; external paths are absolute POSIX paths. The project
+    root and its ancestors are exempt from name-only exclusions except .git;
+    pyvenv.cfg still identifies virtual environments everywhere. Text is UTF-8
+    (an optional BOM is accepted). Files larger than MAX_FILE_SIZE bytes
     are skipped. Missing explicitly requested paths raise FileNotFoundError;
     individual read/traversal failures are reported and skipped. Empty input
     returns an empty list. Sensitive-content filtering belongs to filters.py.
@@ -63,7 +73,9 @@ def collect(paths: list[str]) -> list[SourceFile]:
                 _report_skip(path, "symbolic link")
                 return
             # Worktrees use a .git marker file instead of a directory.
-            if path.name == ".git" or (path.is_dir() and _excluded_directory(path)):
+            if path.name == ".git" or (
+                path.is_dir() and _excluded_directory(path, project_root)
+            ):
                 _report_skip(path, "excluded directory or virtual environment")
                 return
 
@@ -105,7 +117,9 @@ def collect(paths: list[str]) -> list[SourceFile]:
         # Apply exclusions even when a file inside an excluded directory was
         # explicitly selected rather than reached through directory traversal.
         try:
-            if any(_excluded_directory(parent) for parent in root.parents):
+            # Ignore project container names, but keep exclusions on external
+            # branches and inside the project, including explicit file inputs.
+            if any(_excluded_directory(parent, project_root) for parent in root.parents):
                 _report_skip(root, "inside an excluded directory or virtual environment")
                 continue
             if any(parent.is_symlink() for parent in root.parents):
