@@ -55,6 +55,16 @@ Each item:
 - verify_step: a concrete action. Never just "check it" or "confirm".
 - key: a short label such as "k1", used to link coverage cells to items.
 
+Output formatting and item numbering:
+- Write exactly one sentence for each natural-language field: assumption, question,
+  impact, evidence_wanted and verify_step. Keep every string field on a single line;
+  do not include newline characters, multiline lists or paragraphs inside a field.
+  HANDOFF.md stores one field per line; the writer replaces embedded newlines with spaces.
+- Use internal keys such as "k1", "k2" to link items and coverage, not final item IDs.
+  The application assigns AI-generated items A-01, A-02, and so on starting from A-01
+  for each draft. H-prefixed IDs are reserved for items manually added by a human;
+  never label AI-generated items as human additions.
+
 Write assumption, question, impact, evidence_wanted and verify_step in the same language as the
 spec if one is given, otherwise in Traditional Chinese.
 

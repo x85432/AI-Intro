@@ -15,6 +15,7 @@ the second PR on `feature/prompt-eval`, not the original drafter implementation.
 | 「好 開始」 after the agreed baseline-review and prompt-revision steps. | Runtime system prompt moved to CLAUDE.md and revised for record shape, nulls, coverage links and precise impacts; prompt card and revision record created. |
 | User supplied all ten revised completions. | AI compared saved inputs and both outputs; produced per-item labels, comparison JSON/Markdown and documented improvements and regressions. |
 | 「這個評分草稿ok」 followed by 「好 go ahead」 for submission preparation. | Recorded bonginn's acceptance and prepared the second PR's files for human staging and submission. |
+| Writer-owner requirements quoted by the user: 「每個欄位一句話，不要換行」 and AI IDs start at A-01 with H- reserved for manual additions; followed by 「好 幫我改一下」. | Added explicit single-line/single-sentence and numbering instructions to CLAUDE.md; recorded that this wording postdates the saved evaluations. Runtime ID assignment and original evaluation records were not changed. |
 
 The numbered-source prompt, seven categories, two-person human verification
 workflow, output schema, and human ownership rules came from the repository plan
@@ -37,6 +38,10 @@ model settings and outputs are retained under docs/eval/.
   installation affected the shared Python environment because an old temporary
   venv path lacked its configuration; that environment change has not been restored.
 
-AI did not stage, commit, push, submit a GitHub review, write a PR description,
-or write the reasoning in DECISIONS.md for this PR. The author owns those actions
-and must describe their actual review and changes honestly.
+The author staged, committed and pushed the initial evaluation change (6b5f553).
+For the later single-line/numbering clarification, the user explicitly requested
+"commit and push", delegating staging, commit and push of those three changed files
+to Codex. The PR description was AI-drafted at the user's explicit request and
+submitted by the author. AI has not submitted GitHub reviews or written new
+DECISIONS.md reasoning for this change. These distinctions must not be presented
+as human-written code, tests or descriptions.

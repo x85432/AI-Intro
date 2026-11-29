@@ -92,3 +92,15 @@ The earlier `gemini-3.6-flash` run in `docs/eval/baseline` completed three cases
 failed seven due to 503/504 service errors. Those errors are not semantic misses.
 The replacement baseline reran all ten cases on Flash-Lite with the original prompt.
 The model switch is an availability workaround and is not counted as a fixed prompt failure.
+
+## Post-evaluation integration clarification — single-line fields and IDs
+
+At the writer owner's request, CLAUDE.md now explicitly requires one sentence per
+natural-language field and no newline characters in any string field. It also
+explains that the model supplies internal keys, while the application assigns
+A-01 onward to AI items; H-prefixed IDs are reserved for human additions.
+The existing to_result numbering implementation is unchanged.
+
+This clarification was added after both recorded Flash-Lite runs. The saved prompt
+snapshots and scores remain unchanged and do not measure this latest wording.
+No new model evaluation or guarantee of formatting compliance is claimed.
