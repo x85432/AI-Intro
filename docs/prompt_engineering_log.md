@@ -47,3 +47,14 @@ versus changed. Add new entries at the bottom.
 - **What I kept or changed:** After generating a `HANDOFF.md` from `FAKE_RESULT`, I removed the open question at the end (nobody answers a question with no specific subject; a receiver who knows another pitfall can add an `H-` item), and moved the template for hand-added items from every `HANDOFF.md` to `handoff/README.md` (rarely needed; the file went from 123 to 105 lines). I changed the tests to check both. After the review I rewrote the five `DECISIONS.md` entries and the PR description in my own words (`AI_GUIDELINES.md` §1 #8). TODO(x85432): say what you kept or changed in the 2026-11-29 fix, and delete this TODO.
 - **Verification:** `pytest` on `x85432-test`: 45 passed (2026-11-29). A `write` → `parse` round trip on `FAKE_RESULT` returns the same 3 items. With #26 (CLI) and #28 (detector) merged into a temporary copy, a second `scan` is refused with the number of items already marked, and `--force` overwrites.
 - **Known limitations:** `mark` is on a separate branch. Until the interface change for `evidence_type`, `marked_by` and `marked_at` is agreed, `mark` keeps the evidence type at the front of the evidence text and does not record who marked an item or when.
+
+## Entry 5: `writer.mark` (CP2 version)
+
+- **Date:** 2026-11-28; merge fix on 2026-12-02
+- **Author:** x85432
+- **Tool and model:** Claude Code, Opus 5.5
+- **Prompt:** (Summary, not the original wording.) Implement `writer.mark` according to the two 2026-11-24 entries in `DECISIONS.md` (the evidence rules, and the AI never marks an item verified), in four layers: check the arguments and find the item, apply the evidence rules, rewrite only that item and the status counts, and ask a person to confirm before `verified`. On 2026-12-02: redo the merge of `x85432-test` into this branch and keep both sides.
+- **Output:** `writer.mark` and its helpers in `handoff/writer.py`, and 14 tests in `tests/test_writer.py`. On 2026-12-02: the conflict resolution in the same two files.
+- **What I kept or changed:** My first merge of `x85432-test` kept only that side of both conflicts, so `_status_line` and all 14 `mark` tests were lost and 11 tests failed. Claude redid the merge in a copy, keeping both sides; after 71 tests passed I amended the merge commit.
+- **Verification:** `pytest`: 71 passed on this branch (2026-12-02). In a temporary merge with #26 (CLI), `python -m handoff mark A-01 mismatch --evidence "..." --type inspect_sample` updated the item and the status counts, and marking `verified` without an interactive terminal was refused.
+- **Known limitations:** The evidence type is kept at the front of the evidence text, and who marked an item and when are not recorded, until the `models.py` change proposed in `DECISIONS.md` (2026-11-24) is agreed.
