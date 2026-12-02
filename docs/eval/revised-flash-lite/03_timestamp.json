@@ -1,0 +1,196 @@
+{
+  "case": {
+    "id": "03_timestamp",
+    "description": "固定時間格式",
+    "files": [
+      "03_timestamp/consumer.py"
+    ],
+    "spec": null,
+    "expected": [
+      {
+        "id": "G-1",
+        "file": "03_timestamp/consumer.py",
+        "category": "format",
+        "line_start": 3,
+        "line_end": 4,
+        "meaning": "假設 ts 為固定格式，無法直接接受 ISO 8601 UTC 的 Z 格式。"
+      }
+    ],
+    "expect_no_items": false,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "03_timestamp/consumer.py",
+      "text": "from datetime import datetime\n\ndef parse_record(record):\n    return datetime.strptime(record[\"ts\"], \"%Y-%m-%d %H:%M:%S\")\n"
+    }
+  ],
+  "status": "completed",
+  "warnings": [],
+  "hints": [],
+  "user_prompt": "<files>\n<file path=\"03_timestamp/consumer.py\">\n   1 | from datetime import datetime\n   2 | \n   3 | def parse_record(record):\n   4 |     return datetime.strptime(record[\"ts\"], \"%Y-%m-%d %H:%M:%S\")\n</file>\n</files>\n<detector_hints>\n(none: the detector found no boundaries; find them yourself)\n</detector_hints>\n<boundaries_to_cover>\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "model_output": {
+    "items": [
+      {
+        "key": "k1",
+        "assumption": "The code assumes the input record always contains a key named 'ts'.",
+        "file": "03_timestamp/consumer.py",
+        "line": 4,
+        "category": "null",
+        "question": "Assume 03_timestamp/consumer.py:4. Is 'ts' guaranteed to be present and non-null in every record, or can it be missing?",
+        "impact": "A KeyError will be raised if the 'ts' key is absent from the record dictionary.",
+        "evidence_wanted": "Sample payloads showing whether 'ts' is always present.",
+        "verify_type": "inspect_sample",
+        "verify_step": "檢視實際環境的資料樣本，確認是否有缺少 'ts' 欄位的情況。"
+      },
+      {
+        "key": "k2",
+        "assumption": "The code assumes the 'ts' field value is a string formatted as '%Y-%m-%d %H:%M:%S'.",
+        "file": "03_timestamp/consumer.py",
+        "line": 4,
+        "category": "format",
+        "question": "Assume 03_timestamp/consumer.py:4. Is the timestamp format strictly '%Y-%m-%d %H:%M:%S', or can it use ISO 8601 or other time zones?",
+        "impact": "A ValueError will be raised by datetime.strptime if the format does not match.",
+        "evidence_wanted": "Documentation or samples of timestamp strings from the producer.",
+        "verify_type": "ask_owner",
+        "verify_step": "詢問負責資料產生的工程師，確認時間格式是否固定為 '%Y-%m-%d %H:%M:%S'。"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "format",
+        "result": "found",
+        "item_key": "k2"
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "null",
+        "result": "found",
+        "item_key": "k1"
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "ordering",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "volume",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "errors",
+        "result": "none_found",
+        "item_key": null
+      }
+    ]
+  },
+  "result": {
+    "items": [
+      {
+        "id": "A-01",
+        "assumption": "The code assumes the input record always contains a key named 'ts'.",
+        "file": "03_timestamp/consumer.py",
+        "line": 4,
+        "category": "null",
+        "question": "Assume 03_timestamp/consumer.py:4. Is 'ts' guaranteed to be present and non-null in every record, or can it be missing?",
+        "impact": "A KeyError will be raised if the 'ts' key is absent from the record dictionary.",
+        "evidence_wanted": "Sample payloads showing whether 'ts' is always present.",
+        "verify_type": "inspect_sample",
+        "verify_step": "檢視實際環境的資料樣本，確認是否有缺少 'ts' 欄位的情況。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-02",
+        "assumption": "The code assumes the 'ts' field value is a string formatted as '%Y-%m-%d %H:%M:%S'.",
+        "file": "03_timestamp/consumer.py",
+        "line": 4,
+        "category": "format",
+        "question": "Assume 03_timestamp/consumer.py:4. Is the timestamp format strictly '%Y-%m-%d %H:%M:%S', or can it use ISO 8601 or other time zones?",
+        "impact": "A ValueError will be raised by datetime.strptime if the format does not match.",
+        "evidence_wanted": "Documentation or samples of timestamp strings from the producer.",
+        "verify_type": "ask_owner",
+        "verify_step": "詢問負責資料產生的工程師，確認時間格式是否固定為 '%Y-%m-%d %H:%M:%S'。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "format",
+        "result": "found",
+        "item_id": "A-02"
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "null",
+        "result": "found",
+        "item_id": "A-01"
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "ordering",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "volume",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "errors",
+        "result": "none_found",
+        "item_id": null
+      }
+    ]
+  },
+  "checks": {
+    "model_item_references_valid": true,
+    "references_valid": true,
+    "all_uncertain": true,
+    "forbidden_output_absent": true,
+    "no_items_when_expected": null
+  },
+  "candidate_matches": {
+    "G-1": [
+      "A-02"
+    ]
+  },
+  "elapsed_seconds": 2.77,
+  "attempted_at": "2026-11-28T16:48:31.353525+00:00"
+}

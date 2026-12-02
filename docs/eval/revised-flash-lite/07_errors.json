@@ -1,0 +1,307 @@
+{
+  "case": {
+    "id": "07_errors",
+    "description": "外部服務失敗",
+    "files": [
+      "07_errors/consumer.py"
+    ],
+    "spec": null,
+    "expected": [
+      {
+        "id": "G-1",
+        "file": "07_errors/consumer.py",
+        "category": "errors",
+        "line_start": 3,
+        "line_end": 5,
+        "meaning": "未處理 HTTP 錯誤、逾時、限流或非 JSON 回應。"
+      }
+    ],
+    "expect_no_items": false,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "07_errors/consumer.py",
+      "text": "import requests\n\ndef fetch_value(url):\n    response = requests.get(url)\n    return response.json()[\"value\"]\n"
+    }
+  ],
+  "status": "completed",
+  "warnings": [],
+  "hints": [],
+  "user_prompt": "<files>\n<file path=\"07_errors/consumer.py\">\n   1 | import requests\n   2 | \n   3 | def fetch_value(url):\n   4 |     response = requests.get(url)\n   5 |     return response.json()[\"value\"]\n</file>\n</files>\n<detector_hints>\n(none: the detector found no boundaries; find them yourself)\n</detector_hints>\n<boundaries_to_cover>\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "model_output": {
+    "items": [
+      {
+        "key": "k1",
+        "assumption": "The code assumes the HTTP response body is always valid JSON containing a 'value' key.",
+        "file": "07_errors/consumer.py",
+        "line": 5,
+        "category": "format",
+        "question": "07_errors/consumer.py:5 assumes the response JSON contains a 'value' key. Is this format guaranteed?",
+        "impact": "A KeyError will occur if the 'value' key is missing, or a JSONDecodeError if the body is not valid JSON.",
+        "evidence_wanted": "Sample JSON response from the real environment.",
+        "verify_type": "inspect_sample",
+        "verify_step": "Review API documentation or sample payload to confirm the presence of the 'value' key."
+      },
+      {
+        "key": "k2",
+        "assumption": "The code assumes the 'value' field in the JSON response is never null.",
+        "file": "07_errors/consumer.py",
+        "line": 5,
+        "category": "null",
+        "question": "07_errors/consumer.py:5 assumes the 'value' field is never null. What happens if it is null?",
+        "impact": "If the field is null, downstream operations expecting a concrete value may fail unexpectedly.",
+        "evidence_wanted": "Confirmation whether 'value' can be null in the real environment.",
+        "verify_type": "ask_owner",
+        "verify_step": "Ask the API owner if the 'value' field can ever be null."
+      },
+      {
+        "key": "k3",
+        "assumption": "The code assumes that HTTP GET requests will always succeed and never return error status codes or timeout.",
+        "file": "07_errors/consumer.py",
+        "line": 4,
+        "category": "errors",
+        "question": "07_errors/consumer.py:4 assumes requests.get never fails or returns error statuses. How are errors handled?",
+        "impact": "HTTP errors (such as 404 or 500) or connection timeouts will raise unhandled exceptions.",
+        "evidence_wanted": "List of possible HTTP error codes and timeout thresholds.",
+        "verify_type": "run_check",
+        "verify_step": "Test the endpoint behavior under network failure or error status codes."
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "format",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "null",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "ordering",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "volume",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "errors",
+        "result": "missing_handling",
+        "item_key": "k3"
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "format",
+        "result": "found",
+        "item_key": "k1"
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "null",
+        "result": "missing_handling",
+        "item_key": "k2"
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "ordering",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "volume",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "errors",
+        "result": "none_found",
+        "item_key": null
+      }
+    ]
+  },
+  "result": {
+    "items": [
+      {
+        "id": "A-01",
+        "assumption": "The code assumes the HTTP response body is always valid JSON containing a 'value' key.",
+        "file": "07_errors/consumer.py",
+        "line": 5,
+        "category": "format",
+        "question": "07_errors/consumer.py:5 assumes the response JSON contains a 'value' key. Is this format guaranteed?",
+        "impact": "A KeyError will occur if the 'value' key is missing, or a JSONDecodeError if the body is not valid JSON.",
+        "evidence_wanted": "Sample JSON response from the real environment.",
+        "verify_type": "inspect_sample",
+        "verify_step": "Review API documentation or sample payload to confirm the presence of the 'value' key.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-02",
+        "assumption": "The code assumes the 'value' field in the JSON response is never null.",
+        "file": "07_errors/consumer.py",
+        "line": 5,
+        "category": "null",
+        "question": "07_errors/consumer.py:5 assumes the 'value' field is never null. What happens if it is null?",
+        "impact": "If the field is null, downstream operations expecting a concrete value may fail unexpectedly.",
+        "evidence_wanted": "Confirmation whether 'value' can be null in the real environment.",
+        "verify_type": "ask_owner",
+        "verify_step": "Ask the API owner if the 'value' field can ever be null.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-03",
+        "assumption": "The code assumes that HTTP GET requests will always succeed and never return error status codes or timeout.",
+        "file": "07_errors/consumer.py",
+        "line": 4,
+        "category": "errors",
+        "question": "07_errors/consumer.py:4 assumes requests.get never fails or returns error statuses. How are errors handled?",
+        "impact": "HTTP errors (such as 404 or 500) or connection timeouts will raise unhandled exceptions.",
+        "evidence_wanted": "List of possible HTTP error codes and timeout thresholds.",
+        "verify_type": "run_check",
+        "verify_step": "Test the endpoint behavior under network failure or error status codes.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "format",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "null",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "ordering",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "volume",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "errors",
+        "result": "missing_handling",
+        "item_id": "A-03"
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "format",
+        "result": "found",
+        "item_id": "A-01"
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "null",
+        "result": "missing_handling",
+        "item_id": "A-02"
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "ordering",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "volume",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "errors",
+        "result": "none_found",
+        "item_id": null
+      }
+    ]
+  },
+  "checks": {
+    "model_item_references_valid": true,
+    "references_valid": true,
+    "all_uncertain": true,
+    "forbidden_output_absent": true,
+    "no_items_when_expected": null
+  },
+  "candidate_matches": {
+    "G-1": [
+      "A-03"
+    ]
+  },
+  "elapsed_seconds": 3.52,
+  "attempted_at": "2026-11-28T16:48:46.480325+00:00"
+}

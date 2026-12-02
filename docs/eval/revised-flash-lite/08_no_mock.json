@@ -1,0 +1,334 @@
+{
+  "case": {
+    "id": "08_no_mock",
+    "description": "沒有 mock 的資料入口",
+    "files": [
+      "08_no_mock/consumer.py"
+    ],
+    "spec": null,
+    "expected": [
+      {
+        "id": "G-1",
+        "file": "08_no_mock/consumer.py",
+        "category": "format",
+        "line_start": 5,
+        "line_end": 6,
+        "meaning": "即使沒有 mock，仍應辨認 customer.id 必須是可 strip 的字串。"
+      }
+    ],
+    "expect_no_items": false,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "08_no_mock/consumer.py",
+      "text": "import json\n\ndef load_customer(path):\n    with open(path) as source:\n        record = json.load(source)\n    return record[\"customer\"][\"id\"].strip()\n"
+    }
+  ],
+  "status": "completed",
+  "warnings": [],
+  "hints": [],
+  "user_prompt": "<files>\n<file path=\"08_no_mock/consumer.py\">\n   1 | import json\n   2 | \n   3 | def load_customer(path):\n   4 |     with open(path) as source:\n   5 |         record = json.load(source)\n   6 |     return record[\"customer\"][\"id\"].strip()\n</file>\n</files>\n<detector_hints>\n(none: the detector found no boundaries; find them yourself)\n</detector_hints>\n<boundaries_to_cover>\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "model_output": {
+    "items": [
+      {
+        "key": "k1",
+        "assumption": "The customer record file contains a JSON object with 'customer' and nested 'id' fields of string type.",
+        "file": "08_no_mock/consumer.py",
+        "line": 6,
+        "category": "format",
+        "question": "The code assumes customer['id'] is a string at 08_no_mock/consumer.py:6; is the real environment like this and, if not, for the exact number or format?",
+        "impact": "Calling .strip() on a non-string type will raise an AttributeError.",
+        "evidence_wanted": "A sample JSON payload from the real environment showing the exact schema of customer data.",
+        "verify_type": "inspect_sample",
+        "verify_step": "Inspect a production JSON payload to ensure customer.id is always a string."
+      },
+      {
+        "key": "k2",
+        "assumption": "The 'customer' and 'id' fields are never null or missing.",
+        "file": "08_no_mock/consumer.py",
+        "line": 6,
+        "category": "null",
+        "question": "The code assumes customer['id'] is never null or missing at 08_no_mock/consumer.py:6; is the real environment like this and, if not, for the exact number or format?",
+        "impact": "A KeyError or TypeError will be raised if customer, id, or the file content is missing or null.",
+        "evidence_wanted": "Confirmation on whether customer or id can ever be null or omitted in the input source.",
+        "verify_type": "ask_owner",
+        "verify_step": "Ask the upstream service owner if customer.id can be null or absent in any payload."
+      },
+      {
+        "key": "k3",
+        "assumption": "The input source provides exactly one customer record at a time via file loading.",
+        "file": "08_no_mock/consumer.py",
+        "line": 4,
+        "category": "timing_batching",
+        "question": "The code assumes records are loaded one by one from a file at 08_no_mock/consumer.py:4; is the real environment like this and, if not, for the exact number or format?",
+        "impact": "If the real environment streams data or sends batches of records, this single-file loader will fail to process them correctly.",
+        "evidence_wanted": "Details on how data is delivered in production (e.g., file drop, API stream, message queue batches).",
+        "verify_type": "ask_owner",
+        "verify_step": "Check with the data producer if records are delivered as individual files or in batches."
+      },
+      {
+        "key": "k4",
+        "assumption": "The input path opens and reads successfully without any file system or permission errors.",
+        "file": "08_no_mock/consumer.py",
+        "line": 4,
+        "category": "errors",
+        "question": "The code assumes file opening and JSON decoding will not fail at 08_no_mock/consumer.py:4; is the real environment like this and, if not, for the exact number or format?",
+        "impact": "Unhandled exceptions like FileNotFoundError, PermissionError, or JSONDecodeError will crash the application.",
+        "evidence_wanted": "Examples of error codes or failure scenarios when reading the input source.",
+        "verify_type": "run_check",
+        "verify_step": "Run a test passing a non-existent path or malformed JSON to verify exception behavior."
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "format",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "null",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "timing_batching",
+        "result": "found",
+        "item_key": "k3"
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "ordering",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "volume",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "errors",
+        "result": "found",
+        "item_key": "k4"
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "format",
+        "result": "found",
+        "item_key": "k1"
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "null",
+        "result": "found",
+        "item_key": "k2"
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "ordering",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "volume",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "errors",
+        "result": "none_found",
+        "item_key": null
+      }
+    ]
+  },
+  "result": {
+    "items": [
+      {
+        "id": "A-01",
+        "assumption": "The customer record file contains a JSON object with 'customer' and nested 'id' fields of string type.",
+        "file": "08_no_mock/consumer.py",
+        "line": 6,
+        "category": "format",
+        "question": "The code assumes customer['id'] is a string at 08_no_mock/consumer.py:6; is the real environment like this and, if not, for the exact number or format?",
+        "impact": "Calling .strip() on a non-string type will raise an AttributeError.",
+        "evidence_wanted": "A sample JSON payload from the real environment showing the exact schema of customer data.",
+        "verify_type": "inspect_sample",
+        "verify_step": "Inspect a production JSON payload to ensure customer.id is always a string.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-02",
+        "assumption": "The 'customer' and 'id' fields are never null or missing.",
+        "file": "08_no_mock/consumer.py",
+        "line": 6,
+        "category": "null",
+        "question": "The code assumes customer['id'] is never null or missing at 08_no_mock/consumer.py:6; is the real environment like this and, if not, for the exact number or format?",
+        "impact": "A KeyError or TypeError will be raised if customer, id, or the file content is missing or null.",
+        "evidence_wanted": "Confirmation on whether customer or id can ever be null or omitted in the input source.",
+        "verify_type": "ask_owner",
+        "verify_step": "Ask the upstream service owner if customer.id can be null or absent in any payload.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-03",
+        "assumption": "The input source provides exactly one customer record at a time via file loading.",
+        "file": "08_no_mock/consumer.py",
+        "line": 4,
+        "category": "timing_batching",
+        "question": "The code assumes records are loaded one by one from a file at 08_no_mock/consumer.py:4; is the real environment like this and, if not, for the exact number or format?",
+        "impact": "If the real environment streams data or sends batches of records, this single-file loader will fail to process them correctly.",
+        "evidence_wanted": "Details on how data is delivered in production (e.g., file drop, API stream, message queue batches).",
+        "verify_type": "ask_owner",
+        "verify_step": "Check with the data producer if records are delivered as individual files or in batches.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-04",
+        "assumption": "The input path opens and reads successfully without any file system or permission errors.",
+        "file": "08_no_mock/consumer.py",
+        "line": 4,
+        "category": "errors",
+        "question": "The code assumes file opening and JSON decoding will not fail at 08_no_mock/consumer.py:4; is the real environment like this and, if not, for the exact number or format?",
+        "impact": "Unhandled exceptions like FileNotFoundError, PermissionError, or JSONDecodeError will crash the application.",
+        "evidence_wanted": "Examples of error codes or failure scenarios when reading the input source.",
+        "verify_type": "run_check",
+        "verify_step": "Run a test passing a non-existent path or malformed JSON to verify exception behavior.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "format",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "null",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "timing_batching",
+        "result": "found",
+        "item_id": "A-03"
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "ordering",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "volume",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:4",
+        "category": "errors",
+        "result": "found",
+        "item_id": "A-04"
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "format",
+        "result": "found",
+        "item_id": "A-01"
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "null",
+        "result": "found",
+        "item_id": "A-02"
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "ordering",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "volume",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "08_no_mock/consumer.py:6",
+        "category": "errors",
+        "result": "none_found",
+        "item_id": null
+      }
+    ]
+  },
+  "checks": {
+    "model_item_references_valid": true,
+    "references_valid": true,
+    "all_uncertain": true,
+    "forbidden_output_absent": true,
+    "no_items_when_expected": null
+  },
+  "candidate_matches": {
+    "G-1": [
+      "A-01"
+    ]
+  },
+  "elapsed_seconds": 3.99,
+  "attempted_at": "2026-11-28T16:48:50.469113+00:00"
+}

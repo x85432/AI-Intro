@@ -37,7 +37,18 @@ versus changed. Add new entries at the bottom.
 - **Verification:** Ran `python simulator.py` and saw `rising`, `flat` and `falling` outputs. Checked that every `line` in `expected.json` points to the intended line in `trend.py` and that every entry has exactly the six agreed fields.
 - **Known limitations:** The assumptions are planted by the AI's design, so the same kind of tool may find them more easily than a real project's. Line numbers must be updated if `trend.py` changes.
 
-## Entry 4: `writer.write`, `writer.parse` and the `HANDOFF.md` format (#24)
+## Entry 4: Inputs implementation and regression tests
+
+- **Date:** 2026-11-27
+- **Author:** Cactex
+- **Tool and model:** GPT-6.1 Sol
+- **Prompt:** Implement `handoff/inputs.py` and `tests/test_inputs.py` to collect, sort, and deduplicate text files, skip excluded directories and unsupported files, and report skipped files.
+- **Output:** Implemented `inputs.collect()` and automated tests, supporting recursive file collection, UTF-8 decoding, path normalization, deduplication, and a 1 MiB file size limit.
+- **What I kept or changed:** I retained the main implementation and set the file size limit to 1 MiB. After Daniel identified the ancestor directory exclusion issue, I used AI to fix the logic and add regression tests.
+- **Verification:** All local tests passed, and `git diff --check` reported no issues. Regression tests verified correct project and virtual environment exclusions.
+- **Known limitations:** Unusual directory layouts may require additional testing. Symbolic links are skipped, and file read failures are reported without stopping the scan. CLI integration is handled in a separate PR.
+
+## Entry 5: `writer.write`, `writer.parse` and the `HANDOFF.md` format (#24)
 
 - **Date:** 2026-11-24 to 2026-11-25; follow-up fix on 2026-11-29 (commit 33815ac)
 - **Author:** x85432

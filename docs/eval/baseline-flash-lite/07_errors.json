@@ -1,0 +1,307 @@
+{
+  "case": {
+    "id": "07_errors",
+    "description": "外部服務失敗",
+    "files": [
+      "07_errors/consumer.py"
+    ],
+    "spec": null,
+    "expected": [
+      {
+        "id": "G-1",
+        "file": "07_errors/consumer.py",
+        "category": "errors",
+        "line_start": 3,
+        "line_end": 5,
+        "meaning": "未處理 HTTP 錯誤、逾時、限流或非 JSON 回應。"
+      }
+    ],
+    "expect_no_items": false,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "07_errors/consumer.py",
+      "text": "import requests\n\ndef fetch_value(url):\n    response = requests.get(url)\n    return response.json()[\"value\"]\n"
+    }
+  ],
+  "status": "completed",
+  "warnings": [],
+  "hints": [],
+  "user_prompt": "<files>\n<file path=\"07_errors/consumer.py\">\n   1 | import requests\n   2 | \n   3 | def fetch_value(url):\n   4 |     response = requests.get(url)\n   5 |     return response.json()[\"value\"]\n</file>\n</files>\n<detector_hints>\n(none: the detector found no boundaries; find them yourself)\n</detector_hints>\n<boundaries_to_cover>\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "model_output": {
+    "items": [
+      {
+        "key": "k1",
+        "assumption": "代碼假設遠端 API 回傳的 JSON 結構中固定包含 \"value\" 欄位。",
+        "file": "07_errors/consumer.py",
+        "line": 5,
+        "category": "format",
+        "question": "代碼假設 07_errors/consumer.py 第 5 行的遠端 API 回傳的 JSON 結構固定包含 \"value\" 欄位。真實環境是否也是如此？如果欄位名稱不同，確切的欄位名稱是什麼？",
+        "impact": "如果真實環境的欄位名稱不同或缺少該欄位，將會引發 KeyError 導致程式崩潰。",
+        "evidence_wanted": "真實 API 回傳的完整 JSON 範例。",
+        "verify_type": "inspect_sample",
+        "verify_step": "查看真實 API 的產線回應文件或直接發送測試請求以確認 JSON 結構。"
+      },
+      {
+        "key": "k2",
+        "assumption": "代碼未對遠端 API 回傳的 \"value\" 欄位進行可能為 null 或空值的檢查。",
+        "file": "07_errors/consumer.py",
+        "line": 5,
+        "category": "null",
+        "question": "代碼假設 07_errors/consumer.py 第 5 行的 \"value\" 欄位永遠不會是 null 或空值。真實環境中這個欄位是否可能為空？",
+        "impact": "若該欄位為 null，後續程式若直接使用可能引發未預期的型別錯誤。",
+        "evidence_wanted": "API 回傳值可能為 null 的情境說明或統計數據。",
+        "verify_type": "ask_owner",
+        "verify_step": "詢問負責 API 的工程師 \"value\" 欄位是否允許為 null。"
+      },
+      {
+        "key": "k3",
+        "assumption": "代碼未處理任何 HTTP 錯誤狀態碼、逾時或連線異常。",
+        "file": "07_errors/consumer.py",
+        "line": 4,
+        "category": "errors",
+        "question": "代碼假設 07_errors/consumer.py 第 4 行的 requests.get 請求永遠成功且不會逾時。真實環境中的錯誤處理機制為何？",
+        "impact": "當遠端服務發生 500 錯誤、404 或逾時斷線時，未捕捉的例外會導致應用程式中斷。",
+        "evidence_wanted": "API 可能回傳的錯誤代碼清單與逾時設定標準。",
+        "verify_type": "ask_owner",
+        "verify_step": "確認正式環境的 API 穩定度與預期的重試策略。"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "format",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "null",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "ordering",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "volume",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "errors",
+        "result": "missing_handling",
+        "item_key": "k3"
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "format",
+        "result": "found",
+        "item_key": "k1"
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "null",
+        "result": "missing_handling",
+        "item_key": "k2"
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "ordering",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "volume",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "errors",
+        "result": "none_found",
+        "item_key": null
+      }
+    ]
+  },
+  "result": {
+    "items": [
+      {
+        "id": "A-01",
+        "assumption": "代碼假設遠端 API 回傳的 JSON 結構中固定包含 \"value\" 欄位。",
+        "file": "07_errors/consumer.py",
+        "line": 5,
+        "category": "format",
+        "question": "代碼假設 07_errors/consumer.py 第 5 行的遠端 API 回傳的 JSON 結構固定包含 \"value\" 欄位。真實環境是否也是如此？如果欄位名稱不同，確切的欄位名稱是什麼？",
+        "impact": "如果真實環境的欄位名稱不同或缺少該欄位，將會引發 KeyError 導致程式崩潰。",
+        "evidence_wanted": "真實 API 回傳的完整 JSON 範例。",
+        "verify_type": "inspect_sample",
+        "verify_step": "查看真實 API 的產線回應文件或直接發送測試請求以確認 JSON 結構。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-02",
+        "assumption": "代碼未對遠端 API 回傳的 \"value\" 欄位進行可能為 null 或空值的檢查。",
+        "file": "07_errors/consumer.py",
+        "line": 5,
+        "category": "null",
+        "question": "代碼假設 07_errors/consumer.py 第 5 行的 \"value\" 欄位永遠不會是 null 或空值。真實環境中這個欄位是否可能為空？",
+        "impact": "若該欄位為 null，後續程式若直接使用可能引發未預期的型別錯誤。",
+        "evidence_wanted": "API 回傳值可能為 null 的情境說明或統計數據。",
+        "verify_type": "ask_owner",
+        "verify_step": "詢問負責 API 的工程師 \"value\" 欄位是否允許為 null。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-03",
+        "assumption": "代碼未處理任何 HTTP 錯誤狀態碼、逾時或連線異常。",
+        "file": "07_errors/consumer.py",
+        "line": 4,
+        "category": "errors",
+        "question": "代碼假設 07_errors/consumer.py 第 4 行的 requests.get 請求永遠成功且不會逾時。真實環境中的錯誤處理機制為何？",
+        "impact": "當遠端服務發生 500 錯誤、404 或逾時斷線時，未捕捉的例外會導致應用程式中斷。",
+        "evidence_wanted": "API 可能回傳的錯誤代碼清單與逾時設定標準。",
+        "verify_type": "ask_owner",
+        "verify_step": "確認正式環境的 API 穩定度與預期的重試策略。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "format",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "null",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "ordering",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "volume",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "errors",
+        "result": "missing_handling",
+        "item_id": "A-03"
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "format",
+        "result": "found",
+        "item_id": "A-01"
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "null",
+        "result": "missing_handling",
+        "item_id": "A-02"
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "ordering",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "volume",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:5",
+        "category": "errors",
+        "result": "none_found",
+        "item_id": null
+      }
+    ]
+  },
+  "checks": {
+    "model_item_references_valid": true,
+    "references_valid": true,
+    "all_uncertain": true,
+    "forbidden_output_absent": true,
+    "no_items_when_expected": null
+  },
+  "candidate_matches": {
+    "G-1": [
+      "A-03"
+    ]
+  },
+  "elapsed_seconds": 4.58,
+  "attempted_at": "2026-11-28T16:43:44.120249+00:00"
+}

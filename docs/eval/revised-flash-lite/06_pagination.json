@@ -1,0 +1,334 @@
+{
+  "case": {
+    "id": "06_pagination",
+    "description": "只取一頁 API",
+    "files": [
+      "06_pagination/consumer.py"
+    ],
+    "spec": null,
+    "expected": [
+      {
+        "id": "G-1",
+        "file": "06_pagination/consumer.py",
+        "category": "volume",
+        "line_start": 3,
+        "line_end": 5,
+        "meaning": "把 results 當成完整資料，沒有處理 next/cursor 等分頁資訊。"
+      }
+    ],
+    "expect_no_items": false,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "06_pagination/consumer.py",
+      "text": "import requests\n\ndef all_readings(url):\n    payload = requests.get(url).json()\n    return payload[\"results\"]\n"
+    }
+  ],
+  "status": "completed",
+  "warnings": [],
+  "hints": [],
+  "user_prompt": "<files>\n<file path=\"06_pagination/consumer.py\">\n   1 | import requests\n   2 | \n   3 | def all_readings(url):\n   4 |     payload = requests.get(url).json()\n   5 |     return payload[\"results\"]\n</file>\n</files>\n<detector_hints>\n(none: the detector found no boundaries; find them yourself)\n</detector_hints>\n<boundaries_to_cover>\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "model_output": {
+    "items": [
+      {
+        "key": "k1",
+        "assumption": "The API response payload is always a JSON dictionary containing a 'results' key.",
+        "file": "06_pagination/consumer.py",
+        "line": 4,
+        "category": "format",
+        "question": "Does the API response payload always contain a 'results' key (06_pagination/consumer.py:4)? If not, what is the exact schema?",
+        "impact": "A KeyError will be raised if the 'results' key is missing from the payload.",
+        "evidence_wanted": "Sample JSON response from the real API endpoint.",
+        "verify_type": "inspect_sample",
+        "verify_step": "Inspect a raw sample response from the production API to confirm the presence and name of the 'results' field."
+      },
+      {
+        "key": "k2",
+        "assumption": "The API response always contains a 'results' key with a non-null value.",
+        "file": "06_pagination/consumer.py",
+        "line": 5,
+        "category": "null",
+        "question": "Is the 'results' field in the API response guaranteed to be non-null (06_pagination/consumer.py:5)? If it can be null, what should be returned?",
+        "impact": "Returning payload['results'] directly when it is null will pass a None value to callers expecting an iterable collection.",
+        "evidence_wanted": "Documentation or sample response showing whether 'results' can ever be null.",
+        "verify_type": "ask_owner",
+        "verify_step": "Ask the API maintainers if the 'results' field can ever be null or omitted."
+      },
+      {
+        "key": "k3",
+        "assumption": "All records fit within a single response and pagination is not required.",
+        "file": "06_pagination/consumer.py",
+        "line": 4,
+        "category": "volume",
+        "question": "Does the endpoint return all records in a single page without pagination (06_pagination/consumer.py:4)? If pagination is used, what is the page size and pagination parameter format?",
+        "impact": "Only the first page of results will be fetched, leading to incomplete data collection if the dataset is large.",
+        "evidence_wanted": "API pagination specification or sample query parameters for pagination.",
+        "verify_type": "ask_owner",
+        "verify_step": "Confirm with the API owner whether results are paginated and how subsequent pages are requested."
+      },
+      {
+        "key": "k4",
+        "assumption": "HTTP requests succeed without errors, timeouts, or rate limits.",
+        "file": "06_pagination/consumer.py",
+        "line": 4,
+        "category": "errors",
+        "question": "Does the code assume that HTTP requests never fail with error codes or timeouts (06_pagination/consumer.py:4)? How should HTTP errors be handled?",
+        "impact": "An unhandled requests.exceptions.RequestException or HTTPError will crash the consumer.",
+        "evidence_wanted": "List of possible HTTP error codes and rate-limiting behaviors for the API.",
+        "verify_type": "ask_owner",
+        "verify_step": "Ask the API owner about expected error status codes and retry policies."
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "format",
+        "result": "found",
+        "item_key": "k1"
+      },
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "null",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "ordering",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "volume",
+        "result": "found",
+        "item_key": "k3"
+      },
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "errors",
+        "result": "found",
+        "item_key": "k4"
+      },
+      {
+        "boundary": "06_pagination/consumer.py:5",
+        "category": "format",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "06_pagination/consumer.py:5",
+        "category": "null",
+        "result": "found",
+        "item_key": "k2"
+      },
+      {
+        "boundary": "06_pagination/consumer.py:5",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "06_pagination/consumer.py:5",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "06_pagination/consumer.py:5",
+        "category": "ordering",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "06_pagination/consumer.py:5",
+        "category": "volume",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "06_pagination/consumer.py:5",
+        "category": "errors",
+        "result": "none_found",
+        "item_key": null
+      }
+    ]
+  },
+  "result": {
+    "items": [
+      {
+        "id": "A-01",
+        "assumption": "The API response payload is always a JSON dictionary containing a 'results' key.",
+        "file": "06_pagination/consumer.py",
+        "line": 4,
+        "category": "format",
+        "question": "Does the API response payload always contain a 'results' key (06_pagination/consumer.py:4)? If not, what is the exact schema?",
+        "impact": "A KeyError will be raised if the 'results' key is missing from the payload.",
+        "evidence_wanted": "Sample JSON response from the real API endpoint.",
+        "verify_type": "inspect_sample",
+        "verify_step": "Inspect a raw sample response from the production API to confirm the presence and name of the 'results' field.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-02",
+        "assumption": "The API response always contains a 'results' key with a non-null value.",
+        "file": "06_pagination/consumer.py",
+        "line": 5,
+        "category": "null",
+        "question": "Is the 'results' field in the API response guaranteed to be non-null (06_pagination/consumer.py:5)? If it can be null, what should be returned?",
+        "impact": "Returning payload['results'] directly when it is null will pass a None value to callers expecting an iterable collection.",
+        "evidence_wanted": "Documentation or sample response showing whether 'results' can ever be null.",
+        "verify_type": "ask_owner",
+        "verify_step": "Ask the API maintainers if the 'results' field can ever be null or omitted.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-03",
+        "assumption": "All records fit within a single response and pagination is not required.",
+        "file": "06_pagination/consumer.py",
+        "line": 4,
+        "category": "volume",
+        "question": "Does the endpoint return all records in a single page without pagination (06_pagination/consumer.py:4)? If pagination is used, what is the page size and pagination parameter format?",
+        "impact": "Only the first page of results will be fetched, leading to incomplete data collection if the dataset is large.",
+        "evidence_wanted": "API pagination specification or sample query parameters for pagination.",
+        "verify_type": "ask_owner",
+        "verify_step": "Confirm with the API owner whether results are paginated and how subsequent pages are requested.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-04",
+        "assumption": "HTTP requests succeed without errors, timeouts, or rate limits.",
+        "file": "06_pagination/consumer.py",
+        "line": 4,
+        "category": "errors",
+        "question": "Does the code assume that HTTP requests never fail with error codes or timeouts (06_pagination/consumer.py:4)? How should HTTP errors be handled?",
+        "impact": "An unhandled requests.exceptions.RequestException or HTTPError will crash the consumer.",
+        "evidence_wanted": "List of possible HTTP error codes and rate-limiting behaviors for the API.",
+        "verify_type": "ask_owner",
+        "verify_step": "Ask the API owner about expected error status codes and retry policies.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "format",
+        "result": "found",
+        "item_id": "A-01"
+      },
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "null",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "ordering",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "volume",
+        "result": "found",
+        "item_id": "A-03"
+      },
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "errors",
+        "result": "found",
+        "item_id": "A-04"
+      },
+      {
+        "boundary": "06_pagination/consumer.py:5",
+        "category": "format",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "06_pagination/consumer.py:5",
+        "category": "null",
+        "result": "found",
+        "item_id": "A-02"
+      },
+      {
+        "boundary": "06_pagination/consumer.py:5",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "06_pagination/consumer.py:5",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "06_pagination/consumer.py:5",
+        "category": "ordering",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "06_pagination/consumer.py:5",
+        "category": "volume",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "06_pagination/consumer.py:5",
+        "category": "errors",
+        "result": "none_found",
+        "item_id": null
+      }
+    ]
+  },
+  "checks": {
+    "model_item_references_valid": true,
+    "references_valid": true,
+    "all_uncertain": true,
+    "forbidden_output_absent": true,
+    "no_items_when_expected": null
+  },
+  "candidate_matches": {
+    "G-1": [
+      "A-03"
+    ]
+  },
+  "elapsed_seconds": 3.9,
+  "attempted_at": "2026-11-28T16:48:42.955353+00:00"
+}

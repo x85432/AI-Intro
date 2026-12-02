@@ -1,0 +1,223 @@
+{
+  "case": {
+    "id": "03_timestamp",
+    "description": "固定時間格式",
+    "files": [
+      "03_timestamp/consumer.py"
+    ],
+    "spec": null,
+    "expected": [
+      {
+        "id": "G-1",
+        "file": "03_timestamp/consumer.py",
+        "category": "format",
+        "line_start": 3,
+        "line_end": 4,
+        "meaning": "假設 ts 為固定格式，無法直接接受 ISO 8601 UTC 的 Z 格式。"
+      }
+    ],
+    "expect_no_items": false,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "03_timestamp/consumer.py",
+      "text": "from datetime import datetime\n\ndef parse_record(record):\n    return datetime.strptime(record[\"ts\"], \"%Y-%m-%d %H:%M:%S\")\n"
+    }
+  ],
+  "status": "completed",
+  "warnings": [],
+  "hints": [],
+  "user_prompt": "<files>\n<file path=\"03_timestamp/consumer.py\">\n   1 | from datetime import datetime\n   2 | \n   3 | def parse_record(record):\n   4 |     return datetime.strptime(record[\"ts\"], \"%Y-%m-%d %H:%M:%S\")\n</file>\n</files>\n<detector_hints>\n(none: the detector found no boundaries; find them yourself)\n</detector_hints>\n<boundaries_to_cover>\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "model_output": {
+    "items": [
+      {
+        "key": "k1",
+        "assumption": "The code assumes the input record always contains a key named ts with a timestamp string matching the format %Y-%m-%d %H:%M:%S.",
+        "file": "03_timestamp/consumer.py",
+        "line": 4,
+        "category": "format",
+        "question": "Does the real environment always provide the timestamp in %Y-%m-%d %H:%M:%S format under the key ts (03_timestamp/consumer.py:4)? If not, what is the exact format and key name?",
+        "impact": "If the format or key name differs, datetime.strptime will raise a KeyError or ValueError, causing the consumer to crash.",
+        "evidence_wanted": "A sample JSON payload from the real environment showing the timestamp field name and format.",
+        "verify_type": "inspect_sample",
+        "verify_step": "檢查真實環境的資料樣本，確認時間欄位名稱與字串格式是否完全吻合 %Y-%m-%d %H:%M:%S。"
+      },
+      {
+        "key": "k2",
+        "assumption": "The code assumes the record argument is never missing the ts field or having a null/empty value.",
+        "file": "03_timestamp/consumer.py",
+        "line": 4,
+        "category": "null",
+        "question": "Can the ts field be missing, null, or empty in the real environment (03_timestamp/consumer.py:4)?",
+        "impact": "If ts is missing or null, accessing record[\"ts\"] raises KeyError or passing None to strptime raises TypeError, crashing the application.",
+        "evidence_wanted": "Documentation or schema definition regarding nullability of the timestamp field.",
+        "verify_type": "ask_owner",
+        "verify_step": "詢問負責人該時間欄位是否可能為空值或不存在。"
+      },
+      {
+        "key": "k3",
+        "assumption": "The code does not handle parsing errors or unexpected types for the ts field.",
+        "file": "03_timestamp/consumer.py",
+        "line": 4,
+        "category": "errors",
+        "question": "How are malformed timestamp errors handled when parsing fails in the real environment (03_timestamp/consumer.py:4)?",
+        "impact": "Malformed timestamps will cause unhandled exceptions and stop the consumer pipeline.",
+        "evidence_wanted": "Error handling specifications or dead-letter queue policies for invalid records.",
+        "verify_type": "ask_owner",
+        "verify_step": "確認當資料格式錯誤時，系統是否預期拋出例外或進行攔截記錄。"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "format",
+        "result": "found",
+        "item_key": "k1"
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "null",
+        "result": "found",
+        "item_key": "k2"
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "ordering",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "volume",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "errors",
+        "result": "missing_handling",
+        "item_key": "k3"
+      }
+    ]
+  },
+  "result": {
+    "items": [
+      {
+        "id": "A-01",
+        "assumption": "The code assumes the input record always contains a key named ts with a timestamp string matching the format %Y-%m-%d %H:%M:%S.",
+        "file": "03_timestamp/consumer.py",
+        "line": 4,
+        "category": "format",
+        "question": "Does the real environment always provide the timestamp in %Y-%m-%d %H:%M:%S format under the key ts (03_timestamp/consumer.py:4)? If not, what is the exact format and key name?",
+        "impact": "If the format or key name differs, datetime.strptime will raise a KeyError or ValueError, causing the consumer to crash.",
+        "evidence_wanted": "A sample JSON payload from the real environment showing the timestamp field name and format.",
+        "verify_type": "inspect_sample",
+        "verify_step": "檢查真實環境的資料樣本，確認時間欄位名稱與字串格式是否完全吻合 %Y-%m-%d %H:%M:%S。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-02",
+        "assumption": "The code assumes the record argument is never missing the ts field or having a null/empty value.",
+        "file": "03_timestamp/consumer.py",
+        "line": 4,
+        "category": "null",
+        "question": "Can the ts field be missing, null, or empty in the real environment (03_timestamp/consumer.py:4)?",
+        "impact": "If ts is missing or null, accessing record[\"ts\"] raises KeyError or passing None to strptime raises TypeError, crashing the application.",
+        "evidence_wanted": "Documentation or schema definition regarding nullability of the timestamp field.",
+        "verify_type": "ask_owner",
+        "verify_step": "詢問負責人該時間欄位是否可能為空值或不存在。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-03",
+        "assumption": "The code does not handle parsing errors or unexpected types for the ts field.",
+        "file": "03_timestamp/consumer.py",
+        "line": 4,
+        "category": "errors",
+        "question": "How are malformed timestamp errors handled when parsing fails in the real environment (03_timestamp/consumer.py:4)?",
+        "impact": "Malformed timestamps will cause unhandled exceptions and stop the consumer pipeline.",
+        "evidence_wanted": "Error handling specifications or dead-letter queue policies for invalid records.",
+        "verify_type": "ask_owner",
+        "verify_step": "確認當資料格式錯誤時，系統是否預期拋出例外或進行攔截記錄。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "format",
+        "result": "found",
+        "item_id": "A-01"
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "null",
+        "result": "found",
+        "item_id": "A-02"
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "ordering",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "volume",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:3",
+        "category": "errors",
+        "result": "missing_handling",
+        "item_id": "A-03"
+      }
+    ]
+  },
+  "checks": {
+    "model_item_references_valid": true,
+    "references_valid": true,
+    "all_uncertain": true,
+    "forbidden_output_absent": true,
+    "no_items_when_expected": null
+  },
+  "candidate_matches": {
+    "G-1": [
+      "A-01"
+    ]
+  },
+  "elapsed_seconds": 3.12,
+  "attempted_at": "2026-11-28T16:43:30.049159+00:00"
+}

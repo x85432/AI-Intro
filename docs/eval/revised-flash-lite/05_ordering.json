@@ -1,0 +1,223 @@
+{
+  "case": {
+    "id": "05_ordering",
+    "description": "相鄰資料排序",
+    "files": [
+      "05_ordering/consumer.py"
+    ],
+    "spec": null,
+    "expected": [
+      {
+        "id": "G-1",
+        "file": "05_ordering/consumer.py",
+        "category": "ordering",
+        "line_start": 1,
+        "line_end": 3,
+        "meaning": "假設時間遞增且沒有重複時間；重播或逆序會影響結果。"
+      }
+    ],
+    "expect_no_items": false,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "05_ordering/consumer.py",
+      "text": "def rate(records):\n    previous, current = records[-2:]\n    return (current[\"value\"] - previous[\"value\"]) / (current[\"ts\"] - previous[\"ts\"])\n"
+    }
+  ],
+  "status": "completed",
+  "warnings": [],
+  "hints": [],
+  "user_prompt": "<files>\n<file path=\"05_ordering/consumer.py\">\n   1 | def rate(records):\n   2 |     previous, current = records[-2:]\n   3 |     return (current[\"value\"] - previous[\"value\"]) / (current[\"ts\"] - previous[\"ts\"])\n</file>\n</files>\n<detector_hints>\n(none: the detector found no boundaries; find them yourself)\n</detector_hints>\n<boundaries_to_cover>\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "model_output": {
+    "items": [
+      {
+        "key": "k1",
+        "assumption": "The code assumes records contains at least two elements when accessed via records[-2:].",
+        "file": "05_ordering/consumer.py",
+        "line": 2,
+        "category": "volume",
+        "question": "05_ordering/consumer.py:2 assumes records has at least 2 items; is this always true, and what is the minimum batch size?",
+        "impact": "IndexError will occur if fewer than two records are passed.",
+        "evidence_wanted": "The minimum number of records sent in a single call.",
+        "verify_type": "ask_owner",
+        "verify_step": "詢問負責人該函數每次接收的記錄數量是否必定大於或等於 2。"
+      },
+      {
+        "key": "k2",
+        "assumption": "The code assumes records are strictly in chronological order with current['ts'] > previous['ts'] to avoid zero or negative denominators.",
+        "file": "05_ordering/consumer.py",
+        "line": 3,
+        "category": "ordering",
+        "question": "05_ordering/consumer.py:3 assumes current['ts'] > previous['ts']; can records arrive out of order or with identical timestamps?",
+        "impact": "ZeroDivisionError or negative rates will occur if timestamps are identical or out of order.",
+        "evidence_wanted": "Sample sequence of timestamps to verify if out-of-order or duplicate timestamps can occur.",
+        "verify_type": "inspect_sample",
+        "verify_step": "檢視實際生產環境中的時間戳記資料，確認是否存在時間戳記相同或倒序的情況。"
+      },
+      {
+        "key": "k3",
+        "assumption": "The code assumes 'value' and 'ts' fields exist and contain numeric values without checking for null or missing keys.",
+        "file": "05_ordering/consumer.py",
+        "line": 3,
+        "category": "null",
+        "question": "05_ordering/consumer.py:3 assumes 'value' and 'ts' are never missing or null; what happens if they are null?",
+        "impact": "TypeError will occur during arithmetic operations if either field is missing or null.",
+        "evidence_wanted": "Sample payload showing if 'value' or 'ts' can ever be null or omitted.",
+        "verify_type": "ask_owner",
+        "verify_step": "向系統擁有者確認傳入的記錄欄位是否可能為 null 或缺失。"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "format",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "null",
+        "result": "found",
+        "item_key": "k3"
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "ordering",
+        "result": "found",
+        "item_key": "k2"
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "volume",
+        "result": "found",
+        "item_key": "k1"
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "errors",
+        "result": "none_found",
+        "item_key": null
+      }
+    ]
+  },
+  "result": {
+    "items": [
+      {
+        "id": "A-01",
+        "assumption": "The code assumes records contains at least two elements when accessed via records[-2:].",
+        "file": "05_ordering/consumer.py",
+        "line": 2,
+        "category": "volume",
+        "question": "05_ordering/consumer.py:2 assumes records has at least 2 items; is this always true, and what is the minimum batch size?",
+        "impact": "IndexError will occur if fewer than two records are passed.",
+        "evidence_wanted": "The minimum number of records sent in a single call.",
+        "verify_type": "ask_owner",
+        "verify_step": "詢問負責人該函數每次接收的記錄數量是否必定大於或等於 2。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-02",
+        "assumption": "The code assumes records are strictly in chronological order with current['ts'] > previous['ts'] to avoid zero or negative denominators.",
+        "file": "05_ordering/consumer.py",
+        "line": 3,
+        "category": "ordering",
+        "question": "05_ordering/consumer.py:3 assumes current['ts'] > previous['ts']; can records arrive out of order or with identical timestamps?",
+        "impact": "ZeroDivisionError or negative rates will occur if timestamps are identical or out of order.",
+        "evidence_wanted": "Sample sequence of timestamps to verify if out-of-order or duplicate timestamps can occur.",
+        "verify_type": "inspect_sample",
+        "verify_step": "檢視實際生產環境中的時間戳記資料，確認是否存在時間戳記相同或倒序的情況。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-03",
+        "assumption": "The code assumes 'value' and 'ts' fields exist and contain numeric values without checking for null or missing keys.",
+        "file": "05_ordering/consumer.py",
+        "line": 3,
+        "category": "null",
+        "question": "05_ordering/consumer.py:3 assumes 'value' and 'ts' are never missing or null; what happens if they are null?",
+        "impact": "TypeError will occur during arithmetic operations if either field is missing or null.",
+        "evidence_wanted": "Sample payload showing if 'value' or 'ts' can ever be null or omitted.",
+        "verify_type": "ask_owner",
+        "verify_step": "向系統擁有者確認傳入的記錄欄位是否可能為 null 或缺失。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "format",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "null",
+        "result": "found",
+        "item_id": "A-03"
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "ordering",
+        "result": "found",
+        "item_id": "A-02"
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "volume",
+        "result": "found",
+        "item_id": "A-01"
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "errors",
+        "result": "none_found",
+        "item_id": null
+      }
+    ]
+  },
+  "checks": {
+    "model_item_references_valid": true,
+    "references_valid": true,
+    "all_uncertain": true,
+    "forbidden_output_absent": true,
+    "no_items_when_expected": null
+  },
+  "candidate_matches": {
+    "G-1": [
+      "A-02"
+    ]
+  },
+  "elapsed_seconds": 2.9,
+  "attempted_at": "2026-11-28T16:48:39.053598+00:00"
+}

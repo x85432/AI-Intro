@@ -1,6 +1,7 @@
 """Tests for ③ drafter. None of them call the real API."""
 
 from types import SimpleNamespace
+from pathlib import Path
 
 import pytest
 
@@ -74,6 +75,27 @@ def test_items_pointing_nowhere_are_dropped(bad):
     result = drafter.to_result(out, FAKE_FILES)
     assert result.items == []
     assert result.coverage == []     # a cell must not point at a dropped item
+
+
+def test_dropping_middle_item_renumbers_following_items_and_keeps_coverage_link():
+    out = _Output(
+        items=[
+            item("first", line=8, category="timing_batching"),
+            item("bad", line=999, category="timing_batching"),
+            item("last", line=14, category="null"),
+        ],
+        coverage=[
+            _Cell(boundary=f"{TREND}:8", category="null", result="found", item_key="last"),
+        ],
+    )
+    result = drafter.to_result(out, FAKE_FILES)
+    assert [(i.id, i.line, i.category) for i in result.items] == [
+        ("A-01", 8, "timing_batching"),
+        ("A-02", 14, "null"),
+    ]
+    assert len(result.coverage) == 1
+    assert result.coverage[0].category == "null"
+    assert result.coverage[0].item_id == "A-02"
 
 
 def test_duplicate_keys_and_cells_are_dropped():
@@ -203,3 +225,7 @@ def test_successful_call_uses_model_schema_and_system_prompt(monkeypatch, with_k
     assert config.response_schema is _Output
     assert config.response_mime_type == "application/json"
     assert config.system_instruction == drafter.SYSTEM_PROMPT
+    # Documentation must be the exact prompt sent to the model, not a stale copy.
+    assert config.system_instruction == (
+        Path(__file__).resolve().parents[1] / "CLAUDE.md"
+    ).read_text(encoding="utf-8")

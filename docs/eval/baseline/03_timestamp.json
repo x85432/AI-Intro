@@ -1,0 +1,248 @@
+{
+  "case": {
+    "id": "03_timestamp",
+    "description": "固定時間格式",
+    "files": [
+      "03_timestamp/consumer.py"
+    ],
+    "spec": null,
+    "expected": [
+      {
+        "id": "G-1",
+        "file": "03_timestamp/consumer.py",
+        "category": "format",
+        "line_start": 3,
+        "line_end": 4,
+        "meaning": "假設 ts 為固定格式，無法直接接受 ISO 8601 UTC 的 Z 格式。"
+      }
+    ],
+    "expect_no_items": false,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "03_timestamp/consumer.py",
+      "text": "from datetime import datetime\n\ndef parse_record(record):\n    return datetime.strptime(record[\"ts\"], \"%Y-%m-%d %H:%M:%S\")\n"
+    }
+  ],
+  "status": "completed",
+  "warnings": [],
+  "hints": [],
+  "user_prompt": "<files>\n<file path=\"03_timestamp/consumer.py\">\n   1 | from datetime import datetime\n   2 | \n   3 | def parse_record(record):\n   4 |     return datetime.strptime(record[\"ts\"], \"%Y-%m-%d %H:%M:%S\")\n</file>\n</files>\n<detector_hints>\n(none: the detector found no boundaries; find them yourself)\n</detector_hints>\n<boundaries_to_cover>\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "model_output": {
+    "items": [
+      {
+        "key": "k1",
+        "assumption": "程式假設輸入記錄中的 ts 欄位為格式化為 %Y-%m-%d %H:%M:%S 的字串。",
+        "file": "03_timestamp/consumer.py",
+        "line": 4,
+        "category": "format",
+        "question": "程式假設 03_timestamp/consumer.py:4 中的 ts 欄位格式為 %Y-%m-%d %H:%M:%S。真實環境的日期時間格式是否完全符合此格式？若否，正確的格式為何？",
+        "impact": "若真實資料包含 ISO-8601 (T/Z) 或毫秒/時區資訊，strptime 會拋出 ValueError 導致解析中斷。",
+        "evidence_wanted": "真實環境傳入的 ts 欄位範例資料字串。",
+        "verify_type": "inspect_sample",
+        "verify_step": "抽樣檢查真實環境資料庫或訊息佇列中的 ts 欄位值範例字串。"
+      },
+      {
+        "key": "k2",
+        "assumption": "程式未處理 record 缺少 ts 鍵或 ts 值為 None 的情況。",
+        "file": "03_timestamp/consumer.py",
+        "line": 4,
+        "category": "null",
+        "question": "程式假設 03_timestamp/consumer.py:4 中的 ts 欄位必定存在且不為 None。真實環境中是否可能出現 None 或欄位缺失？若會，空值的預設處理規範為何？",
+        "impact": "當 ts 欄位缺失時會觸發 KeyError，若值為 None 則會觸發 TypeError。",
+        "evidence_wanted": "包含空值或缺少 ts 欄位的真實記錄範例或 Schema 定義說明。",
+        "verify_type": "ask_owner",
+        "verify_step": "向資料提供者確認來源資料的 Schema 是否強制規範 ts 欄位必不為空。"
+      },
+      {
+        "key": "k3",
+        "assumption": "程式假設 ts 解析結果無須時區資訊（naive datetime）。",
+        "file": "03_timestamp/consumer.py",
+        "line": 4,
+        "category": "units_sign",
+        "question": "程式假設 03_timestamp/consumer.py:4 解析出的 datetime 無需處理時區偏置。真實環境的時間是 UTC 還是特定區域時區？若有，時區單位為何？",
+        "impact": "若來源時間為 UTC 或包含時區偏置，解析為無時區資訊的物件後可能導致時間計算偏差。",
+        "evidence_wanted": "時區規範說明文件或帶有時區標示的真實範例資料。",
+        "verify_type": "ask_owner",
+        "verify_step": "詢問上游系統負責人 ts 欄位的時間基準為 UTC、系統本地時間或特定時區。"
+      },
+      {
+        "key": "k4",
+        "assumption": "程式未對解析階段可能發生的例外進行處理。",
+        "file": "03_timestamp/consumer.py",
+        "line": 4,
+        "category": "errors",
+        "question": "程式假設 03_timestamp/consumer.py:4 在解析失敗時無須錯誤處理機制。真實環境遇到格式錯誤資料時是否有錯誤處理或死信佇列（DLQ）機制？",
+        "impact": "格式不合的資料會引發 unhandled exception 導致整體消費進程崩潰。",
+        "evidence_wanted": "系統例外處理與無效訊息處理機制規範說明。",
+        "verify_type": "ask_owner",
+        "verify_step": "與維運團隊確認是否有上游資料驗證或全域例外捕獲與隔離機制。"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "03_timestamp/consumer.py:4",
+        "category": "format",
+        "result": "found",
+        "item_key": "k1"
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:4",
+        "category": "null",
+        "result": "missing_handling",
+        "item_key": "k2"
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:4",
+        "category": "units_sign",
+        "result": "found",
+        "item_key": "k3"
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:4",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:4",
+        "category": "ordering",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:4",
+        "category": "volume",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:4",
+        "category": "errors",
+        "result": "missing_handling",
+        "item_key": "k4"
+      }
+    ]
+  },
+  "result": {
+    "items": [
+      {
+        "id": "A-01",
+        "assumption": "程式假設輸入記錄中的 ts 欄位為格式化為 %Y-%m-%d %H:%M:%S 的字串。",
+        "file": "03_timestamp/consumer.py",
+        "line": 4,
+        "category": "format",
+        "question": "程式假設 03_timestamp/consumer.py:4 中的 ts 欄位格式為 %Y-%m-%d %H:%M:%S。真實環境的日期時間格式是否完全符合此格式？若否，正確的格式為何？",
+        "impact": "若真實資料包含 ISO-8601 (T/Z) 或毫秒/時區資訊，strptime 會拋出 ValueError 導致解析中斷。",
+        "evidence_wanted": "真實環境傳入的 ts 欄位範例資料字串。",
+        "verify_type": "inspect_sample",
+        "verify_step": "抽樣檢查真實環境資料庫或訊息佇列中的 ts 欄位值範例字串。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-02",
+        "assumption": "程式未處理 record 缺少 ts 鍵或 ts 值為 None 的情況。",
+        "file": "03_timestamp/consumer.py",
+        "line": 4,
+        "category": "null",
+        "question": "程式假設 03_timestamp/consumer.py:4 中的 ts 欄位必定存在且不為 None。真實環境中是否可能出現 None 或欄位缺失？若會，空值的預設處理規範為何？",
+        "impact": "當 ts 欄位缺失時會觸發 KeyError，若值為 None 則會觸發 TypeError。",
+        "evidence_wanted": "包含空值或缺少 ts 欄位的真實記錄範例或 Schema 定義說明。",
+        "verify_type": "ask_owner",
+        "verify_step": "向資料提供者確認來源資料的 Schema 是否強制規範 ts 欄位必不為空。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-03",
+        "assumption": "程式假設 ts 解析結果無須時區資訊（naive datetime）。",
+        "file": "03_timestamp/consumer.py",
+        "line": 4,
+        "category": "units_sign",
+        "question": "程式假設 03_timestamp/consumer.py:4 解析出的 datetime 無需處理時區偏置。真實環境的時間是 UTC 還是特定區域時區？若有，時區單位為何？",
+        "impact": "若來源時間為 UTC 或包含時區偏置，解析為無時區資訊的物件後可能導致時間計算偏差。",
+        "evidence_wanted": "時區規範說明文件或帶有時區標示的真實範例資料。",
+        "verify_type": "ask_owner",
+        "verify_step": "詢問上游系統負責人 ts 欄位的時間基準為 UTC、系統本地時間或特定時區。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-04",
+        "assumption": "程式未對解析階段可能發生的例外進行處理。",
+        "file": "03_timestamp/consumer.py",
+        "line": 4,
+        "category": "errors",
+        "question": "程式假設 03_timestamp/consumer.py:4 在解析失敗時無須錯誤處理機制。真實環境遇到格式錯誤資料時是否有錯誤處理或死信佇列（DLQ）機制？",
+        "impact": "格式不合的資料會引發 unhandled exception 導致整體消費進程崩潰。",
+        "evidence_wanted": "系統例外處理與無效訊息處理機制規範說明。",
+        "verify_type": "ask_owner",
+        "verify_step": "與維運團隊確認是否有上游資料驗證或全域例外捕獲與隔離機制。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "03_timestamp/consumer.py:4",
+        "category": "format",
+        "result": "found",
+        "item_id": "A-01"
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:4",
+        "category": "null",
+        "result": "missing_handling",
+        "item_id": "A-02"
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:4",
+        "category": "units_sign",
+        "result": "found",
+        "item_id": "A-03"
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:4",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:4",
+        "category": "ordering",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:4",
+        "category": "volume",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "03_timestamp/consumer.py:4",
+        "category": "errors",
+        "result": "missing_handling",
+        "item_id": "A-04"
+      }
+    ]
+  },
+  "checks": {
+    "model_item_references_valid": true,
+    "references_valid": true,
+    "all_uncertain": true,
+    "forbidden_output_absent": true,
+    "no_items_when_expected": null
+  },
+  "candidate_matches": {
+    "G-1": [
+      "A-01"
+    ]
+  }
+}
