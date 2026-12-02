@@ -1,6 +1,7 @@
 """Tests for ④ writer.write and writer.parse (format: DECISIONS.md, 2026-11-24)."""
 
 import dataclasses
+import os
 
 import pytest
 
@@ -259,3 +260,68 @@ def test_mark_mismatch_never_asks(tmp_path, monkeypatch):
     out = write_to(tmp_path)
     writer.mark(str(out), "A-01", "mismatch", GOOD_EVIDENCE, evidence_type="inspect_sample")
     assert writer.parse(str(out))[0].status == "mismatch"
+
+
+def test_write_refuses_to_overwrite_and_says_how_many_items_are_marked(tmp_path):
+    marked = dataclasses.replace(FAKE_RESULT.items[0], status="verified",
+                                 evidence="撈 11/25 的資料：一次推送 1 筆")
+    out = write_to(tmp_path, DraftResult(items=[marked, *FAKE_RESULT.items[1:]]))
+    before = out.read_bytes()
+    with pytest.raises(FileExistsError, match=f"1/{len(FAKE_RESULT.items)} 項.*--force"):
+        writer.write(FAKE_RESULT, str(out), SCOPE)
+    assert out.read_bytes() == before
+
+
+def test_refusal_still_works_when_the_existing_file_is_not_a_handoff(tmp_path):
+    out = tmp_path / "HANDOFF.md"
+    out.write_text("someone's own notes\n", encoding="utf-8")
+    with pytest.raises(FileExistsError, match="無法讀出"):
+        writer.write(FAKE_RESULT, str(out), SCOPE)
+    assert out.read_text(encoding="utf-8") == "someone's own notes\n"
+
+
+def test_force_overwrites_an_existing_file(tmp_path):
+    out = tmp_path / "HANDOFF.md"
+    out.write_text("old\n", encoding="utf-8")
+    writer.write(FAKE_RESULT, str(out), SCOPE, force=True)
+    assert writer.parse(str(out)) == FAKE_RESULT.items
+
+
+def test_failed_replace_keeps_the_original_and_removes_the_temp_file(tmp_path, monkeypatch):
+    out = tmp_path / "HANDOFF.md"
+    out.write_text("old evidence\n", encoding="utf-8")
+
+    def broken_replace(src, dst):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(writer.os, "replace", broken_replace)
+    with pytest.raises(OSError, match="disk full"):
+        writer.write(FAKE_RESULT, str(out), SCOPE, force=True)
+    assert out.read_text(encoding="utf-8") == "old evidence\n"
+    assert list(tmp_path.iterdir()) == [out]
+
+
+def test_failed_write_keeps_the_original_and_removes_the_half_written_temp_file(tmp_path, monkeypatch):
+    out = tmp_path / "HANDOFF.md"
+    out.write_text("old evidence\n", encoding="utf-8")
+    real_fdopen = os.fdopen
+
+    class HalfWriter:
+        """Writes the first half to the temp file, then fails like a full disk."""
+        def __init__(self, f):
+            self.f = f
+        def __enter__(self):
+            return self
+        def __exit__(self, *exc):
+            self.f.close()
+        def write(self, text):
+            self.f.write(text[: len(text) // 2])
+            self.f.flush()
+            raise OSError("disk full")
+
+    monkeypatch.setattr(writer.os, "fdopen",
+                        lambda fd, *args, **kwargs: HalfWriter(real_fdopen(fd, *args, **kwargs)))
+    with pytest.raises(OSError, match="disk full"):
+        writer.write(FAKE_RESULT, str(out), SCOPE, force=True)
+    assert out.read_text(encoding="utf-8") == "old evidence\n"
+    assert list(tmp_path.iterdir()) == [out]
