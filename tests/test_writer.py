@@ -1,6 +1,7 @@
 """Tests for ④ writer.write and writer.parse (format: DECISIONS.md, 2026-11-24)."""
 
 import dataclasses
+import os
 
 import pytest
 
@@ -137,6 +138,32 @@ def test_failed_replace_keeps_the_original_and_removes_the_temp_file(tmp_path, m
         raise OSError("disk full")
 
     monkeypatch.setattr(writer.os, "replace", broken_replace)
+    with pytest.raises(OSError, match="disk full"):
+        writer.write(FAKE_RESULT, str(out), SCOPE, force=True)
+    assert out.read_text(encoding="utf-8") == "old evidence\n"
+    assert list(tmp_path.iterdir()) == [out]
+
+
+def test_failed_write_keeps_the_original_and_removes_the_half_written_temp_file(tmp_path, monkeypatch):
+    out = tmp_path / "HANDOFF.md"
+    out.write_text("old evidence\n", encoding="utf-8")
+    real_fdopen = os.fdopen
+
+    class HalfWriter:
+        """Writes the first half to the temp file, then fails like a full disk."""
+        def __init__(self, f):
+            self.f = f
+        def __enter__(self):
+            return self
+        def __exit__(self, *exc):
+            self.f.close()
+        def write(self, text):
+            self.f.write(text[: len(text) // 2])
+            self.f.flush()
+            raise OSError("disk full")
+
+    monkeypatch.setattr(writer.os, "fdopen",
+                        lambda fd, *args, **kwargs: HalfWriter(real_fdopen(fd, *args, **kwargs)))
     with pytest.raises(OSError, match="disk full"):
         writer.write(FAKE_RESULT, str(out), SCOPE, force=True)
     assert out.read_text(encoding="utf-8") == "old evidence\n"
