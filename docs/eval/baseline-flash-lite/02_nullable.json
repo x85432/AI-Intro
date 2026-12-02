@@ -1,0 +1,223 @@
+{
+  "case": {
+    "id": "02_nullable",
+    "description": "缺少或 null 的數值",
+    "files": [
+      "02_nullable/consumer.py"
+    ],
+    "spec": null,
+    "expected": [
+      {
+        "id": "G-1",
+        "file": "02_nullable/consumer.py",
+        "category": "null",
+        "line_start": 4,
+        "line_end": 5,
+        "meaning": "假設 value 存在且非 null，否則運算失敗。"
+      }
+    ],
+    "expect_no_items": false,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "02_nullable/consumer.py",
+      "text": "import json\n\ndef read_value(payload):\n    record = json.loads(payload)\n    return record[\"value\"] * 2\n"
+    }
+  ],
+  "status": "completed",
+  "warnings": [],
+  "hints": [],
+  "user_prompt": "<files>\n<file path=\"02_nullable/consumer.py\">\n   1 | import json\n   2 | \n   3 | def read_value(payload):\n   4 |     record = json.loads(payload)\n   5 |     return record[\"value\"] * 2\n</file>\n</files>\n<detector_hints>\n(none: the detector found no boundaries; find them yourself)\n</detector_hints>\n<boundaries_to_cover>\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "model_output": {
+    "items": [
+      {
+        "key": "k1",
+        "assumption": "代碼假設傳入的 payload 必定包含名為 value 的鍵，且該值為數值類型。",
+        "file": "02_nullable/consumer.py",
+        "line": 5,
+        "category": "format",
+        "question": "02_nullable/consumer.py:5 假設傳入的 payload 必定包含名為 value 的鍵，且該值為數值類型。真實環境是否一定如此？若不是，正確的鍵名與資料類型為何？",
+        "impact": "如果真實環境的資料缺少 value 鍵或該值為字串等其他類型，將導致 KeyError 或 TypeError 異常並使程式崩潰。",
+        "evidence_wanted": "一份真實環境的完整 payload 範例資料。",
+        "verify_type": "inspect_sample",
+        "verify_step": "檢視真實環境的資料串流樣本，確認是否所有記錄皆包含數值類型的 value 欄位。"
+      },
+      {
+        "key": "k2",
+        "assumption": "代碼假設 value 欄位永遠不會是 null 或缺失。",
+        "file": "02_nullable/consumer.py",
+        "line": 5,
+        "category": "null",
+        "question": "02_nullable/consumer.py:5 假設 value 欄位永遠不會是 null 或缺失。真實環境是否允許該值為空？",
+        "impact": "如果真實環境傳入 null，相乘運算將拋出 TypeError。",
+        "evidence_wanted": "真實環境中欄位可能為 null 的歷史數據統計或 API 定義。",
+        "verify_type": "ask_owner",
+        "verify_step": "向負責維護上游資料源的工程師確認 value 欄位是否可能為 null。"
+      },
+      {
+        "key": "k3",
+        "assumption": "代碼未對 JSON 解析失敗或缺少欄位等錯誤進行任何例外處理。",
+        "file": "02_nullable/consumer.py",
+        "line": 4,
+        "category": "errors",
+        "question": "02_nullable/consumer.py:4 代碼未對 JSON 解析失敗或缺少欄位等錯誤進行任何例外處理。真實環境是否可能收到格式錯誤的資料？",
+        "impact": "當收到非法 JSON 或格式不符的資料時，程式會直接拋出異常終止。",
+        "evidence_wanted": "錯誤處理的規格說明或預期的異常防護範圍。",
+        "verify_type": "ask_owner",
+        "verify_step": "確認上游系統是否保證 100% 發送合法 JSON，或者是否需要在此處加入 try-except。"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "02_nullable/consumer.py:3",
+        "category": "format",
+        "result": "found",
+        "item_key": "k1"
+      },
+      {
+        "boundary": "02_nullable/consumer.py:3",
+        "category": "null",
+        "result": "found",
+        "item_key": "k2"
+      },
+      {
+        "boundary": "02_nullable/consumer.py:3",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "02_nullable/consumer.py:3",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "02_nullable/consumer.py:3",
+        "category": "ordering",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "02_nullable/consumer.py:3",
+        "category": "volume",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "02_nullable/consumer.py:3",
+        "category": "errors",
+        "result": "found",
+        "item_key": "k3"
+      }
+    ]
+  },
+  "result": {
+    "items": [
+      {
+        "id": "A-01",
+        "assumption": "代碼假設傳入的 payload 必定包含名為 value 的鍵，且該值為數值類型。",
+        "file": "02_nullable/consumer.py",
+        "line": 5,
+        "category": "format",
+        "question": "02_nullable/consumer.py:5 假設傳入的 payload 必定包含名為 value 的鍵，且該值為數值類型。真實環境是否一定如此？若不是，正確的鍵名與資料類型為何？",
+        "impact": "如果真實環境的資料缺少 value 鍵或該值為字串等其他類型，將導致 KeyError 或 TypeError 異常並使程式崩潰。",
+        "evidence_wanted": "一份真實環境的完整 payload 範例資料。",
+        "verify_type": "inspect_sample",
+        "verify_step": "檢視真實環境的資料串流樣本，確認是否所有記錄皆包含數值類型的 value 欄位。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-02",
+        "assumption": "代碼假設 value 欄位永遠不會是 null 或缺失。",
+        "file": "02_nullable/consumer.py",
+        "line": 5,
+        "category": "null",
+        "question": "02_nullable/consumer.py:5 假設 value 欄位永遠不會是 null 或缺失。真實環境是否允許該值為空？",
+        "impact": "如果真實環境傳入 null，相乘運算將拋出 TypeError。",
+        "evidence_wanted": "真實環境中欄位可能為 null 的歷史數據統計或 API 定義。",
+        "verify_type": "ask_owner",
+        "verify_step": "向負責維護上游資料源的工程師確認 value 欄位是否可能為 null。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-03",
+        "assumption": "代碼未對 JSON 解析失敗或缺少欄位等錯誤進行任何例外處理。",
+        "file": "02_nullable/consumer.py",
+        "line": 4,
+        "category": "errors",
+        "question": "02_nullable/consumer.py:4 代碼未對 JSON 解析失敗或缺少欄位等錯誤進行任何例外處理。真實環境是否可能收到格式錯誤的資料？",
+        "impact": "當收到非法 JSON 或格式不符的資料時，程式會直接拋出異常終止。",
+        "evidence_wanted": "錯誤處理的規格說明或預期的異常防護範圍。",
+        "verify_type": "ask_owner",
+        "verify_step": "確認上游系統是否保證 100% 發送合法 JSON，或者是否需要在此處加入 try-except。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "02_nullable/consumer.py:3",
+        "category": "format",
+        "result": "found",
+        "item_id": "A-01"
+      },
+      {
+        "boundary": "02_nullable/consumer.py:3",
+        "category": "null",
+        "result": "found",
+        "item_id": "A-02"
+      },
+      {
+        "boundary": "02_nullable/consumer.py:3",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "02_nullable/consumer.py:3",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "02_nullable/consumer.py:3",
+        "category": "ordering",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "02_nullable/consumer.py:3",
+        "category": "volume",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "02_nullable/consumer.py:3",
+        "category": "errors",
+        "result": "found",
+        "item_id": "A-03"
+      }
+    ]
+  },
+  "checks": {
+    "model_item_references_valid": true,
+    "references_valid": true,
+    "all_uncertain": true,
+    "forbidden_output_absent": true,
+    "no_items_when_expected": null
+  },
+  "candidate_matches": {
+    "G-1": [
+      "A-02"
+    ]
+  },
+  "elapsed_seconds": 3.27,
+  "attempted_at": "2026-11-28T16:43:26.930565+00:00"
+}

@@ -1,0 +1,34 @@
+{
+  "case": {
+    "id": "06_pagination",
+    "description": "只取一頁 API",
+    "files": [
+      "06_pagination/consumer.py"
+    ],
+    "spec": null,
+    "expected": [
+      {
+        "id": "G-1",
+        "file": "06_pagination/consumer.py",
+        "category": "volume",
+        "line_start": 3,
+        "line_end": 5,
+        "meaning": "把 results 當成完整資料，沒有處理 next/cursor 等分頁資訊。"
+      }
+    ],
+    "expect_no_items": false,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "06_pagination/consumer.py",
+      "text": "import requests\n\ndef all_readings(url):\n    payload = requests.get(url).json()\n    return payload[\"results\"]\n"
+    }
+  ],
+  "status": "error",
+  "warnings": [],
+  "hints": [],
+  "user_prompt": "<files>\n<file path=\"06_pagination/consumer.py\">\n   1 | import requests\n   2 | \n   3 | def all_readings(url):\n   4 |     payload = requests.get(url).json()\n   5 |     return payload[\"results\"]\n</file>\n</files>\n<detector_hints>\n(none: the detector found no boundaries; find them yourself)\n</detector_hints>\n<boundaries_to_cover>\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "error": "DrafterError: the Gemini API returned 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+  "elapsed_seconds": 2.61
+}

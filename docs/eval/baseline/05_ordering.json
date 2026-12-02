@@ -1,0 +1,71 @@
+{
+  "case": {
+    "id": "05_ordering",
+    "description": "相鄰資料排序",
+    "files": [
+      "05_ordering/consumer.py"
+    ],
+    "spec": null,
+    "expected": [
+      {
+        "id": "G-1",
+        "file": "05_ordering/consumer.py",
+        "category": "ordering",
+        "line_start": 1,
+        "line_end": 3,
+        "meaning": "假設時間遞增且沒有重複時間；重播或逆序會影響結果。"
+      }
+    ],
+    "expect_no_items": false,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "05_ordering/consumer.py",
+      "text": "def rate(records):\n    previous, current = records[-2:]\n    return (current[\"value\"] - previous[\"value\"]) / (current[\"ts\"] - previous[\"ts\"])\n"
+    }
+  ],
+  "status": "error",
+  "warnings": [],
+  "hints": [],
+  "user_prompt": "<files>\n<file path=\"05_ordering/consumer.py\">\n   1 | def rate(records):\n   2 |     previous, current = records[-2:]\n   3 |     return (current[\"value\"] - previous[\"value\"]) / (current[\"ts\"] - previous[\"ts\"])\n</file>\n</files>\n<detector_hints>\n(none: the detector found no boundaries; find them yourself)\n</detector_hints>\n<boundaries_to_cover>\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "error": "DrafterError: the Gemini API returned 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+  "elapsed_seconds": 10.02,
+  "attempted_at": "2026-11-28T16:42:29.854311+00:00",
+  "previous_attempts": [
+    {
+      "case": {
+        "id": "05_ordering",
+        "description": "相鄰資料排序",
+        "files": [
+          "05_ordering/consumer.py"
+        ],
+        "spec": null,
+        "expected": [
+          {
+            "id": "G-1",
+            "file": "05_ordering/consumer.py",
+            "category": "ordering",
+            "line_start": 1,
+            "line_end": 3,
+            "meaning": "假設時間遞增且沒有重複時間；重播或逆序會影響結果。"
+          }
+        ],
+        "expect_no_items": false,
+        "forbidden_output": []
+      },
+      "files": [
+        {
+          "path": "05_ordering/consumer.py",
+          "text": "def rate(records):\n    previous, current = records[-2:]\n    return (current[\"value\"] - previous[\"value\"]) / (current[\"ts\"] - previous[\"ts\"])\n"
+        }
+      ],
+      "status": "error",
+      "warnings": [],
+      "hints": [],
+      "user_prompt": "<files>\n<file path=\"05_ordering/consumer.py\">\n   1 | def rate(records):\n   2 |     previous, current = records[-2:]\n   3 |     return (current[\"value\"] - previous[\"value\"]) / (current[\"ts\"] - previous[\"ts\"])\n</file>\n</files>\n<detector_hints>\n(none: the detector found no boundaries; find them yourself)\n</detector_hints>\n<boundaries_to_cover>\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+      "error": "DrafterError: the Gemini API returned 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+      "elapsed_seconds": 109.35
+    }
+  ]
+}

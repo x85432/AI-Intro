@@ -1,0 +1,159 @@
+{
+  "case": {
+    "id": "01_batching",
+    "description": "單筆接收介面",
+    "files": [
+      "01_batching/consumer.py"
+    ],
+    "spec": null,
+    "expected": [
+      {
+        "id": "G-1",
+        "file": "01_batching/consumer.py",
+        "category": "timing_batching",
+        "line_start": 1,
+        "line_end": 2,
+        "meaning": "假設每次接收一筆 record；需向接收方確認是否會批次補送。"
+      }
+    ],
+    "expect_no_items": false,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "01_batching/consumer.py",
+      "text": "def receive(record):\n    return float(record[\"value\"])\n"
+    }
+  ],
+  "status": "completed",
+  "warnings": [
+    "dropped coverage cell 01_batching/consumer.py:1/null: item None was dropped or unknown",
+    "dropped coverage cell 01_batching/consumer.py:1/errors: item None was dropped or unknown",
+    "coverage for 01_batching/consumer.py:1 has no answer for: null, errors"
+  ],
+  "hints": [],
+  "user_prompt": "<files>\n<file path=\"01_batching/consumer.py\">\n   1 | def receive(record):\n   2 |     return float(record[\"value\"])\n</file>\n</files>\n<detector_hints>\n(none: the detector found no boundaries; find them yourself)\n</detector_hints>\n<boundaries_to_cover>\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "model_output": {
+    "items": [
+      {
+        "key": "k1",
+        "assumption": "代碼假設輸入的字典中包含 \"value\" 鍵，且對應的值可以成功轉換為浮點數。",
+        "file": "01_batching/consumer.py",
+        "line": 2,
+        "category": "format",
+        "question": "真實環境傳入的 record 字典是否一定包含 \"value\" 鍵且其值為可解析為浮點數的格式（01_batching/consumer.py:2）？如果欄位名稱或型態不同，確切的格式為何？",
+        "impact": "如果真實資料缺少 \"value\" 鍵或格式無法轉成 float，將會引發 KeyError 或 ValueError 導致程式崩潰。",
+        "evidence_wanted": "真實環境傳入的完整 record 物件範例或 API Schema 定義。",
+        "verify_type": "inspect_sample",
+        "verify_step": "檢視真實資料的 JSON 結構以確認 \"value\" 欄位是否存在且格式正確。"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "format",
+        "result": "found",
+        "item_key": "k1"
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "null",
+        "result": "missing_handling",
+        "item_key": null
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "ordering",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "volume",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "errors",
+        "result": "missing_handling",
+        "item_key": null
+      }
+    ]
+  },
+  "result": {
+    "items": [
+      {
+        "id": "A-01",
+        "assumption": "代碼假設輸入的字典中包含 \"value\" 鍵，且對應的值可以成功轉換為浮點數。",
+        "file": "01_batching/consumer.py",
+        "line": 2,
+        "category": "format",
+        "question": "真實環境傳入的 record 字典是否一定包含 \"value\" 鍵且其值為可解析為浮點數的格式（01_batching/consumer.py:2）？如果欄位名稱或型態不同，確切的格式為何？",
+        "impact": "如果真實資料缺少 \"value\" 鍵或格式無法轉成 float，將會引發 KeyError 或 ValueError 導致程式崩潰。",
+        "evidence_wanted": "真實環境傳入的完整 record 物件範例或 API Schema 定義。",
+        "verify_type": "inspect_sample",
+        "verify_step": "檢視真實資料的 JSON 結構以確認 \"value\" 欄位是否存在且格式正確。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "format",
+        "result": "found",
+        "item_id": "A-01"
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "ordering",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "volume",
+        "result": "none_found",
+        "item_id": null
+      }
+    ]
+  },
+  "checks": {
+    "model_item_references_valid": true,
+    "references_valid": true,
+    "all_uncertain": true,
+    "forbidden_output_absent": true,
+    "no_items_when_expected": null
+  },
+  "candidate_matches": {
+    "G-1": []
+  },
+  "elapsed_seconds": 2.9,
+  "attempted_at": "2026-11-28T16:43:23.659976+00:00"
+}
