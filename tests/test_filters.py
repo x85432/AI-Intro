@@ -58,6 +58,7 @@ def test_names_outside_the_patterns_are_kept(path):
     "# Example: API_KEY=synthetic-test-value", "API_KEY=", 'api_key: ""',
     'GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]',
     "API_KEY\t=\t'synthetic-test-value'",
+    '(api_key:="synthetic-test-value")',
 ])
 def test_api_key_assignments_skip_the_whole_file(text):
     source = SourceFile("settings.py", f"# ordinary code\n{text}\n# more code\n")

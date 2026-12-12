@@ -14,8 +14,9 @@ _SENSITIVE_CONTENT = (
     # Prefixes include GEMINI_API_KEY and GOOGLE_API_KEY; JSON uses a colon.
     # Match the suffix after a word boundary or underscore instead of repeatedly
     # consuming prefixes. This also covers _API_KEY and self._api_key.
+    # Also covers walrus assignments (API_KEY := ...).
     re.compile(
-        r"(?:\b|(?<=_))api[_-]?key\b[\"']?(?:\s*\])?\s*(?:=(?!=)|:(?!=))",
+        r"(?:\b|(?<=_))api[_-]?key\b[\"']?(?:\s*\])?\s*(?:=(?!=)|:=|:(?!=))",
         re.IGNORECASE,
     ),
     re.compile(r"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----", re.IGNORECASE),
