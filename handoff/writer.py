@@ -427,7 +427,7 @@ def _replace_status_line(text: str, counts: Counter) -> str:
 
 # Evidence that says nothing (DECISIONS.md, 2026-11-24, "What `mark` records").
 # Compared after removing spaces and punctuation, so "OK!" and "沒問題。" match too.
-LINK_RE = re.compile(r"https?://\S+")
+LINK_RE = re.compile(r"https?://\S+", re.IGNORECASE)
 
 EMPTY_EVIDENCE = {"ok", "okay", "lgtm", "looksgood", "fine", "checked", "done",
                   "沒問題", "確認過", "已確認", "沒事", "正常", "可以"}

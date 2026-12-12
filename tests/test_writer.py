@@ -253,6 +253,15 @@ def test_mark_verified_ask_owner_accepts_a_bare_link(tmp_path):
     assert item.evidence == f"[ask_owner] {link}"
 
 
+@pytest.mark.parametrize("link", ["HTTPS://discord.com/channels/1/2/3", "Http://example.com/issue/7"])
+def test_mark_verified_ask_owner_accepts_a_link_with_an_upper_case_scheme(tmp_path, link):
+    """The scheme of a URL is not case sensitive, so a real link must not be refused."""
+    out = write_to(tmp_path)
+    writer.mark(str(out), "A-01", "verified", f"雲端團隊 11/26 的回覆 {link}",
+                evidence_type="ask_owner")
+    assert writer.parse(str(out))[0].status == "verified"
+
+
 @pytest.mark.parametrize("status", ["mismatch", "uncertain"])
 def test_the_link_rule_is_only_for_verified(tmp_path, status):
     out = write_to(tmp_path)
