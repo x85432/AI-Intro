@@ -88,6 +88,12 @@ a fresh full run in a new directory; do not mix different models into one baseli
 - `review.md`: human scoring worksheet. Read every expected finding and emitted
   item; candidate matches based on file/category/line are not semantic scores.
 
+Git metadata is optional: when Git is unavailable, the folder is not a repository,
+or a Git metadata command fails, the runner warns and records `commit: null` and
+`dirty_worktree: null`. This also applies to new resume entries. Unknown state is
+not recorded as a clean working tree. Source archives can therefore run without
+a `.git` directory; normal clones still record their commit and clean/dirty flag.
+
 For expected rows, enter `hit` or `miss`, the corresponding item IDs, and a reason.
 Count each expected finding once, including when several output items repeat it.
 For every output item, enter `matched`, `valid_extra`, `noise`, or `duplicate`, and
