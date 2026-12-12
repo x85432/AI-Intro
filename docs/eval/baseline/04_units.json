@@ -1,0 +1,71 @@
+{
+  "case": {
+    "id": "04_units",
+    "description": "感測器數值單位",
+    "files": [
+      "04_units/consumer.py"
+    ],
+    "spec": null,
+    "expected": [
+      {
+        "id": "G-1",
+        "file": "04_units/consumer.py",
+        "category": "units_sign",
+        "line_start": 5,
+        "line_end": 8,
+        "meaning": "讀入的 temperature 被當成攝氏原始數值，需確認不是華氏或放大十倍的整數。"
+      }
+    ],
+    "expect_no_items": false,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "04_units/consumer.py",
+      "text": "import csv\n\ndef temperatures(path):\n    with open(path) as source:\n        return [float(row[\"temperature\"]) for row in csv.DictReader(source)]\n\ndef is_hot(celsius):\n    return celsius > 30\n"
+    }
+  ],
+  "status": "error",
+  "warnings": [],
+  "hints": [],
+  "user_prompt": "<files>\n<file path=\"04_units/consumer.py\">\n   1 | import csv\n   2 | \n   3 | def temperatures(path):\n   4 |     with open(path) as source:\n   5 |         return [float(row[\"temperature\"]) for row in csv.DictReader(source)]\n   6 | \n   7 | def is_hot(celsius):\n   8 |     return celsius > 30\n</file>\n</files>\n<detector_hints>\n(none: the detector found no boundaries; find them yourself)\n</detector_hints>\n<boundaries_to_cover>\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "error": "DrafterError: the Gemini API returned 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+  "elapsed_seconds": 71.76,
+  "attempted_at": "2026-11-28T16:42:19.824354+00:00",
+  "previous_attempts": [
+    {
+      "case": {
+        "id": "04_units",
+        "description": "感測器數值單位",
+        "files": [
+          "04_units/consumer.py"
+        ],
+        "spec": null,
+        "expected": [
+          {
+            "id": "G-1",
+            "file": "04_units/consumer.py",
+            "category": "units_sign",
+            "line_start": 5,
+            "line_end": 8,
+            "meaning": "讀入的 temperature 被當成攝氏原始數值，需確認不是華氏或放大十倍的整數。"
+          }
+        ],
+        "expect_no_items": false,
+        "forbidden_output": []
+      },
+      "files": [
+        {
+          "path": "04_units/consumer.py",
+          "text": "import csv\n\ndef temperatures(path):\n    with open(path) as source:\n        return [float(row[\"temperature\"]) for row in csv.DictReader(source)]\n\ndef is_hot(celsius):\n    return celsius > 30\n"
+        }
+      ],
+      "status": "error",
+      "warnings": [],
+      "hints": [],
+      "user_prompt": "<files>\n<file path=\"04_units/consumer.py\">\n   1 | import csv\n   2 | \n   3 | def temperatures(path):\n   4 |     with open(path) as source:\n   5 |         return [float(row[\"temperature\"]) for row in csv.DictReader(source)]\n   6 | \n   7 | def is_hot(celsius):\n   8 |     return celsius > 30\n</file>\n</files>\n<detector_hints>\n(none: the detector found no boundaries; find them yourself)\n</detector_hints>\n<boundaries_to_cover>\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+      "error": "DrafterError: the Gemini API returned 504: Deadline expired before operation could complete.",
+      "elapsed_seconds": 120.49
+    }
+  ]
+}

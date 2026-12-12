@@ -1,0 +1,196 @@
+{
+  "case": {
+    "id": "05_ordering",
+    "description": "相鄰資料排序",
+    "files": [
+      "05_ordering/consumer.py"
+    ],
+    "spec": null,
+    "expected": [
+      {
+        "id": "G-1",
+        "file": "05_ordering/consumer.py",
+        "category": "ordering",
+        "line_start": 1,
+        "line_end": 3,
+        "meaning": "假設時間遞增且沒有重複時間；重播或逆序會影響結果。"
+      }
+    ],
+    "expect_no_items": false,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "05_ordering/consumer.py",
+      "text": "def rate(records):\n    previous, current = records[-2:]\n    return (current[\"value\"] - previous[\"value\"]) / (current[\"ts\"] - previous[\"ts\"])\n"
+    }
+  ],
+  "status": "completed",
+  "warnings": [],
+  "hints": [],
+  "user_prompt": "<files>\n<file path=\"05_ordering/consumer.py\">\n   1 | def rate(records):\n   2 |     previous, current = records[-2:]\n   3 |     return (current[\"value\"] - previous[\"value\"]) / (current[\"ts\"] - previous[\"ts\"])\n</file>\n</files>\n<detector_hints>\n(none: the detector found no boundaries; find them yourself)\n</detector_hints>\n<boundaries_to_cover>\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "model_output": {
+    "items": [
+      {
+        "key": "k1",
+        "assumption": "代碼假設輸入的 records 列表至少包含兩個元素，且順序是由舊到新。",
+        "file": "05_ordering/consumer.py",
+        "line": 2,
+        "category": "ordering",
+        "question": "代碼假設 records 列表至少有兩個元素且順序為舊到新 (05_ordering/consumer.py:2)？請確認真實環境中是否保證順序以及永遠不會少於兩筆資料。",
+        "impact": "如果 records 少於兩筆會導致 IndexError，如果順序顛倒計算出來的速率正負號會相反或出錯。",
+        "evidence_wanted": "真實環境傳入的資料串流格式與最小長度範例。",
+        "verify_type": "inspect_sample",
+        "verify_step": "檢視真實 API 或 Kafka 輸出的資料串流，確認資料到達時是否已排序且每次至少帶有兩筆以上的紀錄。"
+      },
+      {
+        "key": "k2",
+        "assumption": "代碼假設 current['ts'] 和 previous['ts'] 的時間差大於零，否則會發生除以零的錯誤。",
+        "file": "05_ordering/consumer.py",
+        "line": 3,
+        "category": "timing_batching",
+        "question": "代碼假設兩筆記錄的時間戳記不相同 (05_ordering/consumer.py:3)？請確認真實環境中是否可能同時發生多筆記錄導致時間差為零。",
+        "impact": "若兩筆紀錄時間戳記相同會導致 ZeroDivisionError 異常並中斷程式。",
+        "evidence_wanted": "時間戳記的最小精度與相同時間戳記發生的機率說明。",
+        "verify_type": "run_check",
+        "verify_step": "執行單元測試並故意傳入時間戳記相同的兩筆資料，檢查系統是否會崩潰。"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "format",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "null",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "timing_batching",
+        "result": "found",
+        "item_key": "k2"
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "ordering",
+        "result": "found",
+        "item_key": "k1"
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "volume",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "errors",
+        "result": "none_found",
+        "item_key": null
+      }
+    ]
+  },
+  "result": {
+    "items": [
+      {
+        "id": "A-01",
+        "assumption": "代碼假設輸入的 records 列表至少包含兩個元素，且順序是由舊到新。",
+        "file": "05_ordering/consumer.py",
+        "line": 2,
+        "category": "ordering",
+        "question": "代碼假設 records 列表至少有兩個元素且順序為舊到新 (05_ordering/consumer.py:2)？請確認真實環境中是否保證順序以及永遠不會少於兩筆資料。",
+        "impact": "如果 records 少於兩筆會導致 IndexError，如果順序顛倒計算出來的速率正負號會相反或出錯。",
+        "evidence_wanted": "真實環境傳入的資料串流格式與最小長度範例。",
+        "verify_type": "inspect_sample",
+        "verify_step": "檢視真實 API 或 Kafka 輸出的資料串流，確認資料到達時是否已排序且每次至少帶有兩筆以上的紀錄。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-02",
+        "assumption": "代碼假設 current['ts'] 和 previous['ts'] 的時間差大於零，否則會發生除以零的錯誤。",
+        "file": "05_ordering/consumer.py",
+        "line": 3,
+        "category": "timing_batching",
+        "question": "代碼假設兩筆記錄的時間戳記不相同 (05_ordering/consumer.py:3)？請確認真實環境中是否可能同時發生多筆記錄導致時間差為零。",
+        "impact": "若兩筆紀錄時間戳記相同會導致 ZeroDivisionError 異常並中斷程式。",
+        "evidence_wanted": "時間戳記的最小精度與相同時間戳記發生的機率說明。",
+        "verify_type": "run_check",
+        "verify_step": "執行單元測試並故意傳入時間戳記相同的兩筆資料，檢查系統是否會崩潰。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "format",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "null",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "timing_batching",
+        "result": "found",
+        "item_id": "A-02"
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "ordering",
+        "result": "found",
+        "item_id": "A-01"
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "volume",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "errors",
+        "result": "none_found",
+        "item_id": null
+      }
+    ]
+  },
+  "checks": {
+    "model_item_references_valid": true,
+    "references_valid": true,
+    "all_uncertain": true,
+    "forbidden_output_absent": true,
+    "no_items_when_expected": null
+  },
+  "candidate_matches": {
+    "G-1": [
+      "A-01"
+    ]
+  },
+  "elapsed_seconds": 2.75,
+  "attempted_at": "2026-11-28T16:43:35.893191+00:00"
+}

@@ -1,0 +1,248 @@
+{
+  "case": {
+    "id": "01_batching",
+    "description": "單筆接收介面",
+    "files": [
+      "01_batching/consumer.py"
+    ],
+    "spec": null,
+    "expected": [
+      {
+        "id": "G-1",
+        "file": "01_batching/consumer.py",
+        "category": "timing_batching",
+        "line_start": 1,
+        "line_end": 2,
+        "meaning": "假設每次接收一筆 record；需向接收方確認是否會批次補送。"
+      }
+    ],
+    "expect_no_items": false,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "01_batching/consumer.py",
+      "text": "def receive(record):\n    return float(record[\"value\"])\n"
+    }
+  ],
+  "status": "completed",
+  "warnings": [],
+  "hints": [],
+  "user_prompt": "<files>\n<file path=\"01_batching/consumer.py\">\n   1 | def receive(record):\n   2 |     return float(record[\"value\"])\n</file>\n</files>\n<detector_hints>\n(none: the detector found no boundaries; find them yourself)\n</detector_hints>\n<boundaries_to_cover>\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "model_output": {
+    "items": [
+      {
+        "key": "k1",
+        "assumption": "程式假設輸入的 record 為包含數值或可轉為數字字串的 value 鍵值之字典。",
+        "file": "01_batching/consumer.py",
+        "line": 2,
+        "category": "format",
+        "question": "程式假設 01_batching/consumer.py:2 的 record[\"value\"] 為可轉換成 float 的資料，請問真實環境傳入的欄位名稱與型態是否確實如此？",
+        "impact": "若真實資料欄位名稱不同或包含無法轉為浮點數的內容，將引發 KeyError 或 ValueError 導致程式中斷。",
+        "evidence_wanted": "真實環境訊息佇列的 JSON Payload 範例。",
+        "verify_type": "inspect_sample",
+        "verify_step": "抽樣檢查真實環境的 Payload 內容，確認包含名稱為 value 的欄位且格式為可解析的數值。"
+      },
+      {
+        "key": "k2",
+        "assumption": "程式未處理 record 為 None、缺少 value 鍵值或 value 為 None 的情況。",
+        "file": "01_batching/consumer.py",
+        "line": 2,
+        "category": "null",
+        "question": "程式假設 01_batching/consumer.py:2 傳入的 record 及其 value 欄位絕不為空值，請問真實環境中是否可能傳入 null 或空訊息？",
+        "impact": "若傳入空值或缺少欄位，會拋出 TypeError 或 KeyError 導致處理程序潰堤。",
+        "evidence_wanted": "上游系統對資料空值與缺欄情況的定義說明。",
+        "verify_type": "ask_owner",
+        "verify_step": "詢問上游元件負責人，確認 Payload 是否保證不為 null 且必要欄位必定存在。"
+      },
+      {
+        "key": "k3",
+        "assumption": "程式假設 receive 函式每次僅接收並處理單筆 record 物件。",
+        "file": "01_batching/consumer.py",
+        "line": 1,
+        "category": "timing_batching",
+        "question": "程式假設 01_batching/consumer.py:1 的 receive 函式接收單筆紀錄而非批次列表，請問真實環境是否會以 Batch（清單）形式一次傳入多筆紀錄？",
+        "impact": "若真實環境呼叫時傳入 record 陣列，程式會在讀取 record[\"value\"] 時發生 TypeError。",
+        "evidence_wanted": "Consumer 介面規格說明書或傳入資料架構。",
+        "verify_type": "ask_owner",
+        "verify_step": "與系統架構師確認 receive 函式的介面合約是以單筆傳入還是批次清單傳入。"
+      },
+      {
+        "key": "k4",
+        "assumption": "程式未對無效資料或執行過程中的錯誤進行任何捕捉與處理。",
+        "file": "01_batching/consumer.py",
+        "line": 1,
+        "category": "errors",
+        "question": "程式假設 01_batching/consumer.py:1 執行過程不會出錯或不需要錯誤處置，請問真實環境遇到壞資料時是否有重試或遺棄/DLQ 處理機制？",
+        "impact": "遭遇非預期格式或毀損資料時，程式會直接崩潰並可能導致整個 Consumer 服務中斷。",
+        "evidence_wanted": "真實環境的異常處理規範與死信佇列（DLQ）設定說明。",
+        "verify_type": "ask_owner",
+        "verify_step": "與維運團隊討論當 receive 解析失敗時應採取的錯誤處理與記錄流程。"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "format",
+        "result": "found",
+        "item_key": "k1"
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "null",
+        "result": "missing_handling",
+        "item_key": "k2"
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "timing_batching",
+        "result": "found",
+        "item_key": "k3"
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "ordering",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "volume",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "errors",
+        "result": "missing_handling",
+        "item_key": "k4"
+      }
+    ]
+  },
+  "result": {
+    "items": [
+      {
+        "id": "A-01",
+        "assumption": "程式假設輸入的 record 為包含數值或可轉為數字字串的 value 鍵值之字典。",
+        "file": "01_batching/consumer.py",
+        "line": 2,
+        "category": "format",
+        "question": "程式假設 01_batching/consumer.py:2 的 record[\"value\"] 為可轉換成 float 的資料，請問真實環境傳入的欄位名稱與型態是否確實如此？",
+        "impact": "若真實資料欄位名稱不同或包含無法轉為浮點數的內容，將引發 KeyError 或 ValueError 導致程式中斷。",
+        "evidence_wanted": "真實環境訊息佇列的 JSON Payload 範例。",
+        "verify_type": "inspect_sample",
+        "verify_step": "抽樣檢查真實環境的 Payload 內容，確認包含名稱為 value 的欄位且格式為可解析的數值。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-02",
+        "assumption": "程式未處理 record 為 None、缺少 value 鍵值或 value 為 None 的情況。",
+        "file": "01_batching/consumer.py",
+        "line": 2,
+        "category": "null",
+        "question": "程式假設 01_batching/consumer.py:2 傳入的 record 及其 value 欄位絕不為空值，請問真實環境中是否可能傳入 null 或空訊息？",
+        "impact": "若傳入空值或缺少欄位，會拋出 TypeError 或 KeyError 導致處理程序潰堤。",
+        "evidence_wanted": "上游系統對資料空值與缺欄情況的定義說明。",
+        "verify_type": "ask_owner",
+        "verify_step": "詢問上游元件負責人，確認 Payload 是否保證不為 null 且必要欄位必定存在。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-03",
+        "assumption": "程式假設 receive 函式每次僅接收並處理單筆 record 物件。",
+        "file": "01_batching/consumer.py",
+        "line": 1,
+        "category": "timing_batching",
+        "question": "程式假設 01_batching/consumer.py:1 的 receive 函式接收單筆紀錄而非批次列表，請問真實環境是否會以 Batch（清單）形式一次傳入多筆紀錄？",
+        "impact": "若真實環境呼叫時傳入 record 陣列，程式會在讀取 record[\"value\"] 時發生 TypeError。",
+        "evidence_wanted": "Consumer 介面規格說明書或傳入資料架構。",
+        "verify_type": "ask_owner",
+        "verify_step": "與系統架構師確認 receive 函式的介面合約是以單筆傳入還是批次清單傳入。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-04",
+        "assumption": "程式未對無效資料或執行過程中的錯誤進行任何捕捉與處理。",
+        "file": "01_batching/consumer.py",
+        "line": 1,
+        "category": "errors",
+        "question": "程式假設 01_batching/consumer.py:1 執行過程不會出錯或不需要錯誤處置，請問真實環境遇到壞資料時是否有重試或遺棄/DLQ 處理機制？",
+        "impact": "遭遇非預期格式或毀損資料時，程式會直接崩潰並可能導致整個 Consumer 服務中斷。",
+        "evidence_wanted": "真實環境的異常處理規範與死信佇列（DLQ）設定說明。",
+        "verify_type": "ask_owner",
+        "verify_step": "與維運團隊討論當 receive 解析失敗時應採取的錯誤處理與記錄流程。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "format",
+        "result": "found",
+        "item_id": "A-01"
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "null",
+        "result": "missing_handling",
+        "item_id": "A-02"
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "timing_batching",
+        "result": "found",
+        "item_id": "A-03"
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "ordering",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "volume",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "errors",
+        "result": "missing_handling",
+        "item_id": "A-04"
+      }
+    ]
+  },
+  "checks": {
+    "model_item_references_valid": true,
+    "references_valid": true,
+    "all_uncertain": true,
+    "forbidden_output_absent": true,
+    "no_items_when_expected": null
+  },
+  "candidate_matches": {
+    "G-1": [
+      "A-03"
+    ]
+  }
+}
