@@ -10,7 +10,6 @@ from __future__ import annotations
 import difflib
 import os
 import re
-import sys
 import tempfile
 from collections import Counter
 from typing import Optional
@@ -188,7 +187,8 @@ APPENDIX = [
     "### 狀態",
     "",
     "- `uncertain`：還沒驗證。",
-    "- `verified`：在真實環境確認過，假設成立，並附上證據。只能由人標記。",
+    "- `verified`：在真實環境確認過，假設成立，並附上別人能重現的證據（見證據規範）。"
+    "只能由人標記。",
     "- `mismatch`：確認過，真實環境和假設不一樣，並附上證據。",
     "",
     "狀態請用 `python -m handoff mark` 修改，不要直接改 status 那一行。",
@@ -213,6 +213,9 @@ APPENDIX = [
     "| `ask_owner` | 誰回答（角色或團隊）、什麼時候、在哪裡 | 對方的回答，盡量照原話 |",
     "| `inspect_sample` | 樣本從哪裡撈、存在哪裡（只存去識別化的片段） | 看到什麼，要帶數字 |",
     "| `run_check` | 跑了什麼指令、哪個版本 | 輸出結果 |",
+    "",
+    "標成 `verified` 時，`ask_owner` 的證據一定要附連結（Discord 訊息、issue 等），"
+    "讓別人能自己去看；截圖只能當 `uncertain` 或 `mismatch` 的參考，不能用來標 `verified`。",
     "",
     "### 手動新增項目",
     "",
@@ -360,13 +363,14 @@ def mark(path: str, item_id: str, status: str, evidence: str,
          evidence_type: Optional[str] = None) -> None:
     """Update one item's status and evidence in HANDOFF.md.
 
-    Four layers: check the arguments and find the item (1), apply the evidence
-    rules (2), ask a person to confirm before `verified` (4), then rewrite only
+    Three layers: check the arguments and find the item (1), apply the evidence
+    rules, including the stricter ones for `verified` (2), then rewrite only
     this item's two lines and the status counts (3).
 
-    CP2 version: `evidence_type` is kept at the front of the evidence text, and
-    who marked it and when are not recorded yet; both wait for the proposed
-    interface change (DECISIONS.md, 2026-11-24).
+    `evidence_type` is kept at the front of the evidence text; who marked it and
+    when are left to git (DECISIONS.md, 2026-12-02). The code cannot tell a person
+    from an AI, so "the AI never marks `verified`" is a rule checked in the diff
+    and in PR review, not here.
     """
     # Layer 1: check the arguments, then find the item. cli.py also limits
     # `status`, but tests and the runner call mark directly, so check here too.
@@ -383,12 +387,6 @@ def mark(path: str, item_id: str, status: str, evidence: str,
     # Layer 2: the evidence rules; `evidence` becomes the text that is written.
     evidence = _evidence_text(status, evidence, evidence_type)
 
-    # Layer 4: only a person marks an item verified (CP1 human-AI boundary).
-    # Runs before layer 3, so a "no" leaves the file untouched.
-    if status == "verified":
-        item = next(item for item in items if item.id == item_id)
-        _confirm_verified(item, evidence)
-
     # Layer 3: change only this item's status and evidence lines and the status
     # counts at the top. The coverage table, hand-added items and any other
     # edits stay exactly as they were. Same safety as write: check, then swap in.
@@ -397,31 +395,6 @@ def mark(path: str, item_id: str, status: str, evidence: str,
     new_text = _replace_status_line(new_text, counts)
     _parse_text(new_text, f"{path}（未寫出）")
     _atomic_write(path, new_text)
-
-
-def _interactive() -> bool:
-    """True when a person is typing in a terminal.
-
-    AI agents usually run commands without one, so this is the check that
-    actually stops them; piping "y" in (`echo y | ...`) does not count either.
-    """
-    return sys.stdin.isatty()
-
-
-def _confirm_verified(item: Assumption, evidence: str) -> None:
-    """Show the item and the evidence, then ask [y/N]. Raise unless the answer is yes."""
-    if not _interactive():
-        raise ValueError(f"標成 verified 要由人在終端機按 y 確認，這次不是在互動式終端機執行，"
-                         f"所以沒有改動 {item.id}。可以先標 mismatch，或保留 uncertain 並附上證據。")
-    print(f"{item.id} · {item.category} · {item.file}:{item.line}")
-    print(f"問題：{item.question}")
-    print(f"證據：{evidence}")
-    try:
-        answer = input("標成 verified 代表你在真實環境確認過，假設成立。確定嗎？[y/N] ")
-    except EOFError:
-        answer = ""
-    if answer.strip().lower() not in ("y", "yes"):
-        raise ValueError(f"已取消，{item.id} 沒有改動。")
 
 
 def _replace_fields(text: str, item_id: str, values: dict[str, str]) -> str:
@@ -454,6 +427,8 @@ def _replace_status_line(text: str, counts: Counter) -> str:
 
 # Evidence that says nothing (DECISIONS.md, 2026-11-24, "What `mark` records").
 # Compared after removing spaces and punctuation, so "OK!" and "沒問題。" match too.
+LINK_RE = re.compile(r"https?://\S+")
+
 EMPTY_EVIDENCE = {"ok", "okay", "lgtm", "looksgood", "fine", "checked", "done",
                   "沒問題", "確認過", "已確認", "沒事", "正常", "可以"}
 
@@ -477,6 +452,11 @@ def _evidence_text(status: str, evidence: Optional[str],
         if re.sub(r"[\W_]+", "", text).lower() in EMPTY_EVIDENCE:
             raise ValueError(f"「{text}」不算證據：要寫來源和具體結果（數字、格式或例子），"
                              "規範在 HANDOFF.md 的附錄")
+    if status == "verified" and evidence_type == "ask_owner" and not LINK_RE.search(text):
+        # Only checks that a link is there, not what is behind it (DECISIONS.md,
+        # 2026-12-02); PR review covers the rest.
+        raise ValueError("標成 verified 的 ask_owner 證據要附連結（例如 Discord 訊息或 issue 的網址），"
+                         "讓別人能自己去看；沒有連結的回答可以先附在 uncertain 或 mismatch 上")
     if evidence_type is not None and text:
         text = f"[{evidence_type}] {text}"
     return text

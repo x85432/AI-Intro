@@ -210,56 +210,49 @@ def test_mark_back_to_uncertain_may_clear_the_evidence(tmp_path):
     assert writer.parse(str(out))[1].evidence == ""
 
 
-VERIFIED_EVIDENCE = "雲端團隊 11/26 在 Discord 回覆：斷線後一次最多補送 120 筆"
+VERIFIED_EVIDENCE = ("雲端團隊 11/26 在 Discord 回覆：斷線後一次最多補送 120 筆 "
+                     "https://discord.com/channels/1/2/3")
 
 
-def answer(monkeypatch, interactive, reply=None):
-    """Pretend a person is (or is not) at a terminal and types `reply`."""
-    monkeypatch.setattr(writer, "_interactive", lambda: interactive)
+def test_mark_verified_with_a_reproducible_type_needs_no_terminal(tmp_path, monkeypatch):
+    """DECISIONS 2026-12-02: no prompt and no tty check; the evidence rules are the gate."""
+    monkeypatch.setattr("builtins.input", lambda *a: pytest.fail("mark should not ask"))
+    for item_id, kind in (("A-01", "run_check"), ("A-02", "inspect_sample")):
+        folder = tmp_path / kind
+        folder.mkdir()
+        out = write_to(folder)
+        writer.mark(str(out), item_id, "verified", GOOD_EVIDENCE, evidence_type=kind)
+        assert writer.parse(str(out))[int(item_id[-1]) - 1].status == "verified"
 
-    def fake_input(prompt):
-        if reply is None:
-            raise AssertionError("mark should not have asked")
-        return reply
-    monkeypatch.setattr("builtins.input", fake_input)
 
-
-def test_mark_refuses_verified_without_a_terminal(tmp_path, monkeypatch):
-    answer(monkeypatch, interactive=False)
+def test_mark_verified_ask_owner_needs_a_link(tmp_path):
     out = write_to(tmp_path)
     before = out.read_text(encoding="utf-8")
-    with pytest.raises(ValueError, match="互動式終端機"):
-        writer.mark(str(out), "A-01", "verified", VERIFIED_EVIDENCE, evidence_type="ask_owner")
+    with pytest.raises(ValueError, match="連結"):
+        writer.mark(str(out), "A-01", "verified", "雲端團隊 11/26 說最多補送 120 筆",
+                    evidence_type="ask_owner")
     assert out.read_text(encoding="utf-8") == before
 
 
-@pytest.mark.parametrize("reply", ["y", "Y", " yes "])
-def test_mark_verified_after_a_person_says_yes(tmp_path, monkeypatch, capsys, reply):
-    answer(monkeypatch, interactive=True, reply=reply)
+def test_mark_verified_ask_owner_with_a_link_updates_the_item_and_counts(tmp_path):
     out = write_to(tmp_path)
     writer.mark(str(out), "A-01", "verified", VERIFIED_EVIDENCE, evidence_type="ask_owner")
-    shown = capsys.readouterr().out
-    assert "我的程式假設每次只收到一筆資料" in shown          # the question
-    assert f"[ask_owner] {VERIFIED_EVIDENCE}" in shown       # the evidence about to be written
-    assert writer.parse(str(out))[0].status == "verified"
+    assert writer.parse(str(out))[0].evidence == f"[ask_owner] {VERIFIED_EVIDENCE}"
     assert "- 狀態：uncertain 2｜verified 1｜mismatch 0" in out.read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("reply", ["", "n", "no", "好"])
-def test_mark_verified_cancelled_leaves_the_file_alone(tmp_path, monkeypatch, reply):
-    answer(monkeypatch, interactive=True, reply=reply)
+@pytest.mark.parametrize("status", ["mismatch", "uncertain"])
+def test_the_link_rule_is_only_for_verified(tmp_path, status):
     out = write_to(tmp_path)
-    before = out.read_text(encoding="utf-8")
-    with pytest.raises(ValueError, match="已取消"):
-        writer.mark(str(out), "A-01", "verified", VERIFIED_EVIDENCE, evidence_type="ask_owner")
-    assert out.read_text(encoding="utf-8") == before
+    writer.mark(str(out), "A-01", status, "雲端團隊 11/26 說最多補送 120 筆",
+                evidence_type="ask_owner")
+    assert writer.parse(str(out))[0].status == status
 
 
-def test_mark_mismatch_never_asks(tmp_path, monkeypatch):
-    answer(monkeypatch, interactive=False)  # input() would fail the test if called
-    out = write_to(tmp_path)
-    writer.mark(str(out), "A-01", "mismatch", GOOD_EVIDENCE, evidence_type="inspect_sample")
-    assert writer.parse(str(out))[0].status == "mismatch"
+def test_the_appendix_states_the_verified_rule(tmp_path):
+    text = write_to(tmp_path).read_text(encoding="utf-8")
+    assert "一定要附連結" in text and "不能用來標 `verified`" in text
+
 
 
 def test_write_refuses_to_overwrite_and_says_how_many_items_are_marked(tmp_path):
