@@ -241,6 +241,18 @@ def test_mark_verified_ask_owner_with_a_link_updates_the_item_and_counts(tmp_pat
     assert "- 狀態：uncertain 2｜verified 1｜mismatch 0" in out.read_text(encoding="utf-8")
 
 
+def test_mark_verified_ask_owner_accepts_a_bare_link(tmp_path):
+    """A link alone is enough on purpose (DECISIONS.md, 2026-12-02): the program checks
+    that a link is there, not what is behind it, and the original message is better
+    evidence than a retelling. PR review covers the rest."""
+    out = write_to(tmp_path)
+    link = "https://discord.com/channels/1/2/3"
+    writer.mark(str(out), "A-01", "verified", link, evidence_type="ask_owner")
+    item = writer.parse(str(out))[0]
+    assert item.status == "verified"
+    assert item.evidence == f"[ask_owner] {link}"
+
+
 @pytest.mark.parametrize("status", ["mismatch", "uncertain"])
 def test_the_link_rule_is_only_for_verified(tmp_path, status):
     out = write_to(tmp_path)
