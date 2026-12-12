@@ -69,3 +69,16 @@ versus changed. Add new entries at the bottom.
 - **What I kept or changed:** I kept the generated code. I wrote and added two tests myself: `test_requests_patch_is_boundary_not_mock` and `test_requests_get_from_import_is_boundary`. Both compare the whole result set with `==` instead of `in`, so the first one fails if an extra `mock` hit appears. The AI did not write these tests.
 - **Verification:** The two new tests fail on the old detector and pass on the fixed one. All 47 tests pass. I also tried `from requests import get as g`, `import requests as r` and `from unittest.mock import patch` by hand: aliases are found, and a real `patch` is still labelled mock.
 - **Known limitations:** Re-assigning a name (`g = requests.get`) is still not resolved. Aliases are collected for the whole file without regard to scope.
+
+## Entry 7: CLI pipeline and `--force` forwarding (#26)
+
+- **Date:** 2026-11-28 to 2026-11-29 (commit b1697fb); integration tests added on 2026-12-12
+- **Author:** Cactex
+- **Tool and model:** GPT-6.1 Sol (initial implementation), OpenAI Codex (GPT-6, CLI split), Claude Opus 5.5 (integration tests).
+- **Prompt:** Implement `scan` and `mark` in `handoff/cli.py` following plan §1.1. Run the pipeline in the specified order, report read/skipped files, forward `--force`, and add regression tests. For the split, build on the Inputs branch, preserve local changes, and publish only with my approval.
+- **Output:** `handoff/cli.py` and `tests/test_cli.py` (56 tests). Added two real-writer integration tests covering overwrite refusal and `--force` overwrite.
+- **What I kept or changed:**
+  - Kept the original pipeline design and `--spec` restriction.
+  - Read and kept the generated integration tests.
+- **Verification:** Initial: 88 passed, 2 skipped. After merging `main`: 290 passed, 2 skipped. `git diff --check` passed. Removing `force=args.force` causes the integration test to fail.
+- **Known limitations:** No full pipeline test with a real LLM. `--spec` still requires `--fake`. Three encoding-related test failures without `-X utf8` are pre-existing issues on `main` (Windows cp950).
