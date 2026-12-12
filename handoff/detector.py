@@ -72,14 +72,15 @@ def _detect_file(f: SourceFile) -> list[MockHit]:
                     add(number, kind)
         return found
 
+    aliases = _import_aliases(tree)
     for node in ast.walk(tree):
         if isinstance(node, (ast.For, ast.AsyncFor, ast.While)) and _loop_is_simulation(node):
             add(node.lineno, "simulation")
         elif isinstance(node, ast.Call):
-            name = _dotted_name(node.func)
+            name = _resolve_name(_dotted_name(node.func), aliases)
             if _is_boundary_call(name):
                 add(node.lineno, "boundary")
-            if name.split(".")[-1] in MOCK_CALLS:
+            elif name.split(".")[-1] in MOCK_CALLS:
                 add(node.lineno, "mock")
         elif isinstance(node, ast.Import):
             if any(a.name in ("mock", "unittest.mock") for a in node.names):
@@ -116,6 +117,30 @@ def _dotted_name(node: ast.AST) -> str:
         parts.append(node.id)
         return ".".join(reversed(parts))
     return ""
+
+
+def _import_aliases(tree: ast.AST) -> dict[str, str]:
+    """Map a name used in the file to the full name it was imported as.
+
+    `from requests import get` -> {"get": "requests.get"};
+    `import requests as r` -> {"r": "requests"}. Relative imports are skipped.
+    """
+    aliases: dict[str, str] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for a in node.names:
+                aliases[a.asname or a.name.split(".")[0]] = a.name if a.asname else a.name.split(".")[0]
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            for a in node.names:
+                if a.name != "*":
+                    aliases[a.asname or a.name] = f"{node.module}.{a.name}"
+    return aliases
+
+
+def _resolve_name(name: str, aliases: dict[str, str]) -> str:
+    """Replace the first part of a dotted name with what it was imported as."""
+    head, dot, rest = name.partition(".")
+    return aliases[head] + dot + rest if head in aliases else name
 
 
 def _is_boundary_call(name: str) -> bool:

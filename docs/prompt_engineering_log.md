@@ -36,3 +36,14 @@ versus changed. Add new entries at the bottom.
 - **What I kept or changed:** I read all generated files and kept the code. I made one change after generation: the AI had added an extra `basis` field to each `expected.json` entry. I had it removed, because that field is not in the agreed format and could break the prompt-test runner. G-1 is from Interview 2 and G-2 to G-6 are illustrative; this is stated in the PR description instead.
 - **Verification:** Ran `python simulator.py` and saw `rising`, `flat` and `falling` outputs. Checked that every `line` in `expected.json` points to the intended line in `trend.py` and that every entry has exactly the six agreed fields.
 - **Known limitations:** The assumptions are planted by the AI's design, so the same kind of tool may find them more easily than a real project's. Line numbers must be updated if `trend.py` changes.
+
+## Entry 6: Detector fix for `requests.patch` and import aliases (#28 review)
+
+- **Date:** 2026-12-12
+- **Author:** DanielTeng0811
+- **Tool and model:** Claude Code, Sonnet 5.5
+- **Prompt:** 「我要改」 (“I want to fix it”), in response to x85432's two inline review comments on #28: `requests.patch(url)` was labelled both boundary and mock, and `from requests import get` followed by `get(url)` was not detected. The request was to fix both in `handoff/detector.py`.
+- **Output:** In `handoff/detector.py`: the boundary and mock checks became `if … elif`, so a call already labelled boundary is not labelled mock; new helpers `_import_aliases` and `_resolve_name` map an imported name back to its full name before matching.
+- **What I kept or changed:** I kept the generated code. I wrote and added two tests myself: `test_requests_patch_is_boundary_not_mock` and `test_requests_get_from_import_is_boundary`. Both compare the whole result set with `==` instead of `in`, so the first one fails if an extra `mock` hit appears. The AI did not write these tests.
+- **Verification:** The two new tests fail on the old detector and pass on the fixed one. All 47 tests pass. I also tried `from requests import get as g`, `import requests as r` and `from unittest.mock import patch` by hand: aliases are found, and a real `patch` is still labelled mock.
+- **Known limitations:** Re-assigning a name (`g = requests.get`) is still not resolved. Aliases are collected for the whole file without regard to scope.

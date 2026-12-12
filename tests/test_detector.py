@@ -107,3 +107,21 @@ def test_requests_post_is_boundary():
     )
     got = keys(detect([SourceFile(path="post.py", text=text)]))
     assert ("post.py", 2, "boundary") in got
+
+
+def test_requests_patch_is_boundary_not_mock():
+    text = (
+        "import requests\n"
+        "requests.patch('http://x', data={})\n"
+    )
+    got = keys(detect([SourceFile(path="patch.py", text=text)]))
+    assert got == {("patch.py", 2, "boundary")}
+
+
+def test_requests_get_from_import_is_boundary():
+    text = (
+        "from requests import get\n"
+        "get('http://x')\n"
+    )
+    got = keys(detect([SourceFile(path="get.py", text=text)]))
+    assert got == {("get.py", 2, "boundary")}
