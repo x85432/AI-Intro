@@ -391,3 +391,53 @@ def test_module_entry_reports_unfinished_filter_without_bypassing(
     assert "filters.split_sensitive unfinished" in captured.err
     assert "Traceback" not in captured.err
     assert not output.exists()
+
+# ---- Integration with the real writer (review on #26: mocks cannot catch
+# an interface mismatch between cli and writer.write).
+
+@pytest.fixture
+def real_writer_pipeline(tmp_path, monkeypatch):
+    """Replace everything before the writer; keep writer.write real."""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "code.py").write_text("print('demo')", encoding="utf-8")
+    monkeypatch.setattr(cli.filters, "split_sensitive", lambda files: (files, []))
+    monkeypatch.setattr(
+        cli.detector, "detect",
+        lambda files: [MockHit(files[0].path, 1, files[0].text, "boundary")],
+    )
+    monkeypatch.setattr(
+        cli.drafter, "draft",
+        lambda files, hits, spec=None, fake=False: DraftResult(
+            items=[replace(FAKE_RESULT.items[0], file="src/code.py", line=1)]
+        ),
+    )
+    return tmp_path
+
+
+def test_real_writer_refuses_existing_output_without_force(real_writer_pipeline, capsys):
+    output = real_writer_pipeline / "HANDOFF.md"
+    before = b"existing handoff\n- evidence: sample has 120 records\n"
+    output.write_bytes(before)
+
+    with pytest.raises(SystemExit) as error:
+        cli.main(["scan", "src", "--fake"])
+
+    assert error.value.code == 1
+    assert output.read_bytes() == before
+    err = capsys.readouterr().err
+    assert "handoff: error:" in err
+    assert "--force" in err
+
+
+def test_real_writer_overwrites_existing_output_with_force(real_writer_pipeline, capsys):
+    output = real_writer_pipeline / "HANDOFF.md"
+    output.write_bytes(b"existing handoff\n")
+
+    cli.main(["scan", "src", "--fake", "--force"])
+
+    text = output.read_text(encoding="utf-8")
+    assert text != "existing handoff\n"
+    assert text.startswith("# HANDOFF.md")
+    assert "src/code.py:1" in text
+    assert "Wrote 1 item(s) to HANDOFF.md" in capsys.readouterr().out
