@@ -2,6 +2,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
 
 import pytest
 
@@ -37,6 +38,61 @@ def test_dry_run_never_calls_api_and_refuses_overwrite(tmp_path, monkeypatch):
     assert "pending" in (out / "review.md").read_text()
     with pytest.raises(FileExistsError):
         runner.main(["--dry-run", "--out", str(out)])
+
+
+@pytest.mark.parametrize("failure", ["missing_git", "not_repository", "status_failure"])
+def test_dry_run_and_resume_with_unavailable_git_metadata(
+    tmp_path, monkeypatch, caplog, failure
+):
+    def unavailable_git(command, **kwargs):
+        if failure == "missing_git":
+            raise FileNotFoundError("git")
+        if failure == "status_failure" and command[1] == "rev-parse":
+            return subprocess.CompletedProcess(command, 0, stdout="known-commit\n")
+        raise subprocess.CalledProcessError(128, command, stderr="Git metadata unavailable")
+
+    def forbidden(prompt):
+        pytest.fail("dry run called the model")
+
+    monkeypatch.setattr(runner.subprocess, "run", unavailable_git)
+    monkeypatch.setattr(drafter, "_call_model", forbidden)
+    out = tmp_path / "without-git"
+    assert runner.main(["--dry-run", "--out", str(out)]) == 0
+    metadata = json.loads((out / "run.json").read_text())
+    assert metadata["commit"] is None
+    assert metadata["dirty_worktree"] is None
+    assert len(metadata["records"]) == 10
+    assert all(r["status"] == "dry_run" for r in metadata["records"])
+    assert "Git metadata unavailable" in caplog.text
+
+    saved = (out / "01_batching.json").read_bytes()
+    caplog.clear()
+    assert runner.main(["--dry-run", "--resume", "--out", str(out)]) == 0
+    resumed = json.loads((out / "run.json").read_text())
+    assert resumed["resumptions"][-1]["commit"] is None
+    assert resumed["resumptions"][-1]["dirty_worktree"] is None
+    assert (out / "01_batching.json").read_bytes() == saved
+    assert "Git metadata unavailable" in caplog.text
+
+
+@pytest.mark.parametrize("status, expected_dirty", [("", False), (" M source.py\n", True)])
+def test_available_git_metadata_is_preserved_on_run_and_resume(
+    tmp_path, monkeypatch, status, expected_dirty
+):
+    def available_git(command, **kwargs):
+        output = "known-commit\n" if command[1] == "rev-parse" else status
+        return subprocess.CompletedProcess(command, 0, stdout=output)
+
+    monkeypatch.setattr(runner.subprocess, "run", available_git)
+    out = tmp_path / "with-git"
+    assert runner.main(["--dry-run", "--out", str(out)]) == 0
+    metadata = json.loads((out / "run.json").read_text())
+    assert metadata["commit"] == "known-commit"
+    assert metadata["dirty_worktree"] is expected_dirty
+    assert runner.main(["--dry-run", "--resume", "--out", str(out)]) == 0
+    resumed = json.loads((out / "run.json").read_text())
+    assert resumed["resumptions"][-1]["commit"] == "known-commit"
+    assert resumed["resumptions"][-1]["dirty_worktree"] is expected_dirty
 
 
 def test_preserves_invalid_output_before_filtering_and_warnings(monkeypatch):

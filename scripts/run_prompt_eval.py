@@ -147,13 +147,18 @@ def main(argv=None):
         parser.error("set GEMINI_API_KEY or GOOGLE_API_KEY in the environment, or use --dry-run")
     if not args.resume:
         args.out.mkdir(parents=True, exist_ok=False)
-    commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT,
-                            capture_output=True, text=True, check=True).stdout.strip()
-    dirty = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
-                           capture_output=True, text=True, check=True).stdout.strip()
+    try:
+        commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT,
+                                capture_output=True, text=True, check=True).stdout.strip()
+        status = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
+                                capture_output=True, text=True, check=True).stdout.strip()
+        dirty = bool(status)
+    except (FileNotFoundError, subprocess.CalledProcessError):
+        commit, dirty = None, None
+        logging.warning("Git metadata unavailable; recording null values.")
     metadata = {
         "started_at": datetime.now(timezone.utc).isoformat(), "commit": commit,
-        "dirty_worktree": bool(dirty), "dry_run": args.dry_run, "hints_mode": args.hints,
+        "dirty_worktree": dirty, "dry_run": args.dry_run, "hints_mode": args.hints,
         "model": os.environ.get("HANDOFF_MODEL", drafter.DEFAULT_MODEL),
         "temperature": 0, "max_output_tokens": drafter.MAX_TOKENS,
         "api_timeout_ms": 120_000, "api_attempts": 1,
@@ -179,7 +184,7 @@ def main(argv=None):
         metadata = previous
         metadata.setdefault("resumptions", []).append({
             "at": datetime.now(timezone.utc).isoformat(), "commit": commit,
-            "dirty_worktree": bool(dirty), "api_timeout_ms": 120_000, "api_attempts": 1,
+            "dirty_worktree": dirty, "api_timeout_ms": 120_000, "api_attempts": 1,
             "retry_errors": args.retry_errors,
         })
         metadata["records"] = []
