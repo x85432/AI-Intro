@@ -69,3 +69,14 @@ versus changed. Add new entries at the bottom.
 - **What I kept or changed:** I kept the generated code. I wrote and added two tests myself: `test_requests_patch_is_boundary_not_mock` and `test_requests_get_from_import_is_boundary`. Both compare the whole result set with `==` instead of `in`, so the first one fails if an extra `mock` hit appears. The AI did not write these tests.
 - **Verification:** The two new tests fail on the old detector and pass on the fixed one. All 47 tests pass. I also tried `from requests import get as g`, `import requests as r` and `from unittest.mock import patch` by hand: aliases are found, and a real `patch` is still labelled mock.
 - **Known limitations:** Re-assigning a name (`g = requests.get`) is still not resolved. Aliases are collected for the whole file without regard to scope.
+
+## Entry 9: PR template checks (#21)
+
+- **Date:** 2026-11-25 (commit e884c96); this entry was added on 2026-12-12 after bonginn's review of #21
+- **Author:** x85432
+- **Tool and model:** Claude Code, Opus 5.5
+- **Prompt:** 「根據 finding 4，我們應該要修改什麼東西？」 (“Based on finding 4, what should we change?”). Finding 4 is from Group 11's review: #13 was merged with placeholder text still in its description (issue #19).
+- **Output:** Edits to `.github/pull_request_template.md`: a "Prompt log entry" line, a checkbox for leftover placeholder text, a hint under "What I changed afterwards", and a note that an approval needs a comment on a specific file or line. Claude also fixed the formatting of the #21 description from my draft.
+- **What I kept or changed:** Nothing changed. I read the diff and it covers what finding 4 asks for.
+- **Verification:** Read the diff. No tests: the change is only the PR template.
+- **Known limitations:** GitHub does not enforce any of these checks; the author and the steward have to follow them.
