@@ -21,7 +21,7 @@ def test_function_signatures_match_the_plan():
     assert params(filters.split_sensitive) == ["files"]
     assert params(detector.detect) == ["files"]
     assert params(drafter.draft) == ["files", "hits", "spec", "fake"]
-    assert params(writer.write) == ["result", "out_path", "scope"]
+    assert params(writer.write) == ["result", "out_path", "scope", "force"]
     assert params(writer.parse) == ["path"]
     assert params(writer.mark) == ["path", "item_id", "status", "evidence", "evidence_type"]
 
