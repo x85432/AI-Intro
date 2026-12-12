@@ -1,0 +1,25 @@
+{
+  "case": {
+    "id": "09_pure_function",
+    "description": "無外部資料的純計算",
+    "files": [
+      "09_pure_function/consumer.py"
+    ],
+    "spec": null,
+    "expected": [],
+    "expect_no_items": true,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "09_pure_function/consumer.py",
+      "text": "def square(number):\n    return number * number\n"
+    }
+  ],
+  "status": "error",
+  "warnings": [],
+  "hints": [],
+  "user_prompt": "<files>\n<file path=\"09_pure_function/consumer.py\">\n   1 | def square(number):\n   2 |     return number * number\n</file>\n</files>\n<detector_hints>\n(none: the detector found no boundaries; find them yourself)\n</detector_hints>\n<boundaries_to_cover>\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "error": "DrafterError: the Gemini API returned 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+  "elapsed_seconds": 7.27
+}

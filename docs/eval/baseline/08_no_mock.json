@@ -1,0 +1,34 @@
+{
+  "case": {
+    "id": "08_no_mock",
+    "description": "沒有 mock 的資料入口",
+    "files": [
+      "08_no_mock/consumer.py"
+    ],
+    "spec": null,
+    "expected": [
+      {
+        "id": "G-1",
+        "file": "08_no_mock/consumer.py",
+        "category": "format",
+        "line_start": 5,
+        "line_end": 6,
+        "meaning": "即使沒有 mock，仍應辨認 customer.id 必須是可 strip 的字串。"
+      }
+    ],
+    "expect_no_items": false,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "08_no_mock/consumer.py",
+      "text": "import json\n\ndef load_customer(path):\n    with open(path) as source:\n        record = json.load(source)\n    return record[\"customer\"][\"id\"].strip()\n"
+    }
+  ],
+  "status": "error",
+  "warnings": [],
+  "hints": [],
+  "user_prompt": "<files>\n<file path=\"08_no_mock/consumer.py\">\n   1 | import json\n   2 | \n   3 | def load_customer(path):\n   4 |     with open(path) as source:\n   5 |         record = json.load(source)\n   6 |     return record[\"customer\"][\"id\"].strip()\n</file>\n</files>\n<detector_hints>\n(none: the detector found no boundaries; find them yourself)\n</detector_hints>\n<boundaries_to_cover>\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "error": "DrafterError: the Gemini API returned 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+  "elapsed_seconds": 4.91
+}

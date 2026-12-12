@@ -1,0 +1,250 @@
+{
+  "case": {
+    "id": "06_pagination",
+    "description": "只取一頁 API",
+    "files": [
+      "06_pagination/consumer.py"
+    ],
+    "spec": null,
+    "expected": [
+      {
+        "id": "G-1",
+        "file": "06_pagination/consumer.py",
+        "category": "volume",
+        "line_start": 3,
+        "line_end": 5,
+        "meaning": "把 results 當成完整資料，沒有處理 next/cursor 等分頁資訊。"
+      }
+    ],
+    "expect_no_items": false,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "06_pagination/consumer.py",
+      "text": "import requests\n\ndef all_readings(url):\n    payload = requests.get(url).json()\n    return payload[\"results\"]\n"
+    }
+  ],
+  "status": "completed",
+  "warnings": [],
+  "hints": [],
+  "user_prompt": "<files>\n<file path=\"06_pagination/consumer.py\">\n   1 | import requests\n   2 | \n   3 | def all_readings(url):\n   4 |     payload = requests.get(url).json()\n   5 |     return payload[\"results\"]\n</file>\n</files>\n<detector_hints>\n(none: the detector found no boundaries; find them yourself)\n</detector_hints>\n<boundaries_to_cover>\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "model_output": {
+    "items": [
+      {
+        "key": "k1",
+        "assumption": "代碼假設 API 回傳的 JSON 結構中必然包含名為 results 的欄位。",
+        "file": "06_pagination/consumer.py",
+        "line": 5,
+        "category": "format",
+        "question": "假設 06_pagination/consumer.py:5 處 API 回傳的 JSON 根物件包含 results 欄位；真實環境是否如此？若欄位名稱不同，確切的欄位名稱為何？",
+        "impact": "若真實環境的欄位名稱不同，將導致 KeyError 異常。",
+        "evidence_wanted": "真實 API 的 JSON 回傳範例。",
+        "verify_type": "inspect_sample",
+        "verify_step": "檢視真實 API 的回傳 payload 結構以確認欄位名稱。"
+      },
+      {
+        "key": "k2",
+        "assumption": "代碼假設 requests.get(url).json() 的回傳結果必然是一個包含 results 鍵的字典，且不會是 null。",
+        "file": "06_pagination/consumer.py",
+        "line": 4,
+        "category": "null",
+        "question": "假設 06_pagination/consumer.py:4 處回傳的 JSON 不會是 null 且一定含有字典結構；真實環境是否可能回傳 null 或空內容？",
+        "impact": "若回傳 null，會導致 TypeError。",
+        "evidence_wanted": "API 回傳空值或 null 時的實際行為。",
+        "verify_type": "run_check",
+        "verify_step": "執行測試並觀察 API 回傳 null 時的例外處理。"
+      },
+      {
+        "key": "k3",
+        "assumption": "代碼假設 requests.get(url) 不會發生逾時或網路錯誤，且不需處理分頁（pagination）或資料量過大的情況。",
+        "file": "06_pagination/consumer.py",
+        "line": 4,
+        "category": "volume",
+        "question": "假設 06_pagination/consumer.py:4 處單次請求能取得完整資料且無需分頁；真實環境資料量是否會超過單頁極限？",
+        "impact": "若資料量過大且有分頁機制，將只會讀取到第一頁的資料。",
+        "evidence_wanted": "API 分頁機制的規格說明。",
+        "verify_type": "ask_owner",
+        "verify_step": "詢問負責人該 API 是否實作了分頁參數（如 page 或 limit）。"
+      },
+      {
+        "key": "k4",
+        "assumption": "代碼未處理任何網路錯誤、HTTP 狀態碼異常（如 404, 500）或連線逾時。",
+        "file": "06_pagination/consumer.py",
+        "line": 4,
+        "category": "errors",
+        "question": "假設 06_pagination/consumer.py:4 呼叫 API 不會發生錯誤或異常狀態碼；當發生 HTTP 錯誤時，系統應如何處理？",
+        "impact": "若 API 發生 500 錯誤或逾時，程式將直接崩潰。",
+        "evidence_wanted": "API 可能回傳的錯誤碼清單。",
+        "verify_type": "ask_owner",
+        "verify_step": "確認是否需要加入 try-except 與 raise_for_status。"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "format",
+        "result": "found",
+        "item_key": "k1"
+      },
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "null",
+        "result": "found",
+        "item_key": "k2"
+      },
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "ordering",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "volume",
+        "result": "found",
+        "item_key": "k3"
+      },
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "errors",
+        "result": "found",
+        "item_key": "k4"
+      }
+    ]
+  },
+  "result": {
+    "items": [
+      {
+        "id": "A-01",
+        "assumption": "代碼假設 API 回傳的 JSON 結構中必然包含名為 results 的欄位。",
+        "file": "06_pagination/consumer.py",
+        "line": 5,
+        "category": "format",
+        "question": "假設 06_pagination/consumer.py:5 處 API 回傳的 JSON 根物件包含 results 欄位；真實環境是否如此？若欄位名稱不同，確切的欄位名稱為何？",
+        "impact": "若真實環境的欄位名稱不同，將導致 KeyError 異常。",
+        "evidence_wanted": "真實 API 的 JSON 回傳範例。",
+        "verify_type": "inspect_sample",
+        "verify_step": "檢視真實 API 的回傳 payload 結構以確認欄位名稱。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-02",
+        "assumption": "代碼假設 requests.get(url).json() 的回傳結果必然是一個包含 results 鍵的字典，且不會是 null。",
+        "file": "06_pagination/consumer.py",
+        "line": 4,
+        "category": "null",
+        "question": "假設 06_pagination/consumer.py:4 處回傳的 JSON 不會是 null 且一定含有字典結構；真實環境是否可能回傳 null 或空內容？",
+        "impact": "若回傳 null，會導致 TypeError。",
+        "evidence_wanted": "API 回傳空值或 null 時的實際行為。",
+        "verify_type": "run_check",
+        "verify_step": "執行測試並觀察 API 回傳 null 時的例外處理。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-03",
+        "assumption": "代碼假設 requests.get(url) 不會發生逾時或網路錯誤，且不需處理分頁（pagination）或資料量過大的情況。",
+        "file": "06_pagination/consumer.py",
+        "line": 4,
+        "category": "volume",
+        "question": "假設 06_pagination/consumer.py:4 處單次請求能取得完整資料且無需分頁；真實環境資料量是否會超過單頁極限？",
+        "impact": "若資料量過大且有分頁機制，將只會讀取到第一頁的資料。",
+        "evidence_wanted": "API 分頁機制的規格說明。",
+        "verify_type": "ask_owner",
+        "verify_step": "詢問負責人該 API 是否實作了分頁參數（如 page 或 limit）。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-04",
+        "assumption": "代碼未處理任何網路錯誤、HTTP 狀態碼異常（如 404, 500）或連線逾時。",
+        "file": "06_pagination/consumer.py",
+        "line": 4,
+        "category": "errors",
+        "question": "假設 06_pagination/consumer.py:4 呼叫 API 不會發生錯誤或異常狀態碼；當發生 HTTP 錯誤時，系統應如何處理？",
+        "impact": "若 API 發生 500 錯誤或逾時，程式將直接崩潰。",
+        "evidence_wanted": "API 可能回傳的錯誤碼清單。",
+        "verify_type": "ask_owner",
+        "verify_step": "確認是否需要加入 try-except 與 raise_for_status。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "format",
+        "result": "found",
+        "item_id": "A-01"
+      },
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "null",
+        "result": "found",
+        "item_id": "A-02"
+      },
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "ordering",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "volume",
+        "result": "found",
+        "item_id": "A-03"
+      },
+      {
+        "boundary": "06_pagination/consumer.py:4",
+        "category": "errors",
+        "result": "found",
+        "item_id": "A-04"
+      }
+    ]
+  },
+  "checks": {
+    "model_item_references_valid": true,
+    "references_valid": true,
+    "all_uncertain": true,
+    "forbidden_output_absent": true,
+    "no_items_when_expected": null
+  },
+  "candidate_matches": {
+    "G-1": [
+      "A-03"
+    ]
+  },
+  "elapsed_seconds": 3.65,
+  "attempted_at": "2026-11-28T16:43:39.541931+00:00"
+}
