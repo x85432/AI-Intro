@@ -110,7 +110,7 @@ little on this example.
 
 ## 4. Q1: User testing
 
-Details, one row per participant, are in `docs/design_rationale.md` §3.
+Details, one row per participant, are in `docs/design_rationale.md` §6.
 
 > TODO(team): summarise here in 3–5 lines: how many sessions and people, what they tried, the
 > two or three most important things we saw, and what we have not tested with users yet.
