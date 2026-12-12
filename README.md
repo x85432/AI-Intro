@@ -1,8 +1,14 @@
 # AI-Intro — Mock-to-Real Handoff Checklist (Group 23, CSIC30216 Fall 2026)
  
-> **Status (2026-11-23): not runnable yet.** `main` currently contains only design and
-> process documents. There is no executable code. See "Plan to get it running" below.
- 
+> **Status (2026-12-12):** file input, secret filtering, the detector, the LLM drafter (Gemini) and
+> the `HANDOFF.md` writer are on `main`. The command line (`scan`,
+> [#26](https://github.com/x85432/AI-Intro/pull/26)) and `mark`
+> ([#31](https://github.com/x85432/AI-Intro/pull/31)) are still in open PRs, so the commands in
+> "How to run" do not work on `main` yet. What we have and have not tested:
+> `docs/evaluation_report.md`.
+> TODO: after #26 and #31 are merged, check every command in "How to run" on a fresh clone and
+> update this status.
+
 ## The problem
  
 An engineer who develops against a mock or a local simulation builds assumptions into the
@@ -19,7 +25,7 @@ one record at a time; in the cloud, data arrived in batches of up to two hours. 
 took 2–3 rounds of about one week each. We have **not yet interviewed anyone from the
 receiving side**.
  
-## What the tool will do
+## What the tool does
  
 A Python-focused CLI that scans a project **before integration** and drafts a
 `HANDOFF.md` checklist for humans to review.
@@ -33,17 +39,20 @@ A Python-focused CLI that scans a project **before integration** and drafts a
    `HANDOFF.md` in the PR.
 2. **Receiving engineer** (real-environment side) checks each item against the real
    environment and records evidence or a question.
-3. The author resolves the open items. Rescanning flags changed entries for rechecking.
+3. The author resolves the open items. *(Planned: rescanning flags changed entries for
+   rechecking. For now a second scan refuses to overwrite an existing `HANDOFF.md`.)*
 4. The handoff is done when every item is `verified`.
 
 ![How a reviewed HANDOFF.md closes the gap before deployment](docs/images/solution.gif)
 
-### Planned pipeline (first end-to-end version)
+### Pipeline
  
 ```
-[1] select input files  →  [2] find mocks / fixtures / hard-coded sample data
-    →  [3] LLM drafts assumptions + verification steps  →  [4] write HANDOFF.md
+[1] select input files (+ skip secret-looking files)  →  [2] find mocks / fixtures / hard-coded sample data
+    →  [3] LLM drafts assumptions + verification steps  →  [4] write HANDOFF.md  →  mark (receiver)
 ```
+
+Each step with its input and output: [`docs/images/pipeline_io.svg`](docs/images/pipeline_io.svg).
  
 ## Where AI is used, and what happens when it is wrong
  
@@ -56,20 +65,76 @@ access credentials, deploy or merge PRs.
 | AI flags something that is not a real assumption (false positive) | The author deletes or edits the item before the handoff. |
 | AI misses an assumption (false negative) | `HANDOFF.md` is marked "AI-drafted, may be incomplete". The author adds items by hand, and the receiving engineer can add items too. |
 | LLM call fails, times out or returns malformed output | The CLI stops with a clear error, writes no partial `HANDOFF.md`, and still lists the mocks/fixtures found in step [2] so the author can write items by hand. |
-| Input contains secrets (`.env`, keys) | Sensitive files are filtered out before anything is sent to the LLM. *(Filter rules still to be defined — see DECISIONS.md.)* |
+| Someone (or an AI agent) tries to mark an item `verified` | `mark` ([#31](https://github.com/x85432/AI-Intro/pull/31)) refuses `verified` without evidence others can reproduce. It cannot tell a person from an AI, so "the AI never marks `verified`" is a team rule, checked in the diff at commit time and in PR review. |
+| Input contains secrets (`.env`, keys) | Secret-looking files are skipped whole and listed before anything is sent to the LLM. The rules can miss secrets, so choose your input paths with care. `--spec` files are not checked yet, so `--spec` only works with `--fake`. |
  
 ## How to run
- 
-*Not available yet.* Target: a first end-to-end run (pipeline steps 1–4 on our sample
-project) by the walking skeleton session. See `DECISIONS.md` → "Plan to get the main task running".
- 
+
+Tested with Python 3.15 (2026-11-29).
+
+```bash
+git clone https://github.com/x85432/AI-Intro.git
+cd AI-Intro
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+**1. Try it without an API key** (`--fake` returns fixed sample items, no LLM call):
+
+```bash
+python -m handoff scan examples/stream_demo/trend.py examples/stream_demo/simulator.py --fake -o HANDOFF.md
+```
+
+Expected: `Read 2 text file(s).` and `Wrote 3 item(s) to HANDOFF.md.` Open `HANDOFF.md`: a notice,
+the coverage table, three items (`A-01` …) and an appendix.
+
+**2. Run the real drafter** (Gemini). Put the key in an environment variable, never in a file in the
+repo:
+
+```bash
+export GEMINI_API_KEY=your-key-here
+python -m handoff scan examples/stream_demo/trend.py examples/stream_demo/simulator.py -o HANDOFF.md --force
+```
+
+Scan the code files, not the whole `examples/stream_demo/` folder: the folder also holds
+`expected.json`, the answer key we use to score the tool. `HANDOFF_MODEL` overrides the default
+model (`gemini-3.5-flash-lite`). If `HANDOFF.md` already exists, `scan` refuses to overwrite it;
+pass `--force` or another `-o` path.
+
+**3. Record evidence as the receiving engineer:**
+
+```bash
+python -m handoff mark A-01 mismatch --evidence "Sample after the 11/25 disconnect: 120 records in one push" --type inspect_sample -f HANDOFF.md
+```
+
+`--type` is one of `ask_owner`, `inspect_sample`, `run_check`. For `verified`, the
+evidence must be something others can reproduce; with `ask_owner` it must include a link.
+
+**4. Run the tests** (no API key needed, no LLM calls):
+
+```bash
+pytest
+```
+
 ## Repository guide
- 
-- `DECISIONS.md` — decision log (code steward, evaluation design, Phase 2 plan)
-- `AI_GUIDELINES.md` — how our team uses AI tools
+
+- `handoff/` — the tool (`cli.py`, `inputs.py`, `filters.py`, `detector.py`, `drafter.py`,
+  `writer.py`; shared types in `models.py`). `handoff/README.md` explains who owns which piece.
+- `CLAUDE.md` — the drafter's system prompt, sent to the model as is
+- `examples/stream_demo/` — sample project with six planted assumptions and its answer key
+- `tests/` — unit and contract tests; `tests/prompt_cases/` — the 10-case prompt test suite
+- `docs/prompt_card.md`, `docs/prompt_revisions.md`, `docs/eval/` — what the AI does, how it
+  fails, and the prompt test results
+- `docs/design_rationale.md` — interaction design decisions and user-testing findings
+- `docs/evaluation_report.md` — interim evaluation (CP2), including what is not tested
+- `docs/walking_skeleton.md`, `docs/merge_day.md` — team-session worksheets
+- `DECISIONS.md` — decision log; `AI_GUIDELINES.md` — how our team uses AI tools
+- `docs/CP2_PLAN.md` — the Phase 2 work plan
 - `DRAFT_PLAN.md` — early Phase 1 draft. **Superseded by CP1** for participant numbers
   (we now plan 4 participants, 2 per condition).
-- `.github/PULL_REQUEST_TEMPLATE.md` — PR template
+- `.github/pull_request_template.md` — PR template
+
 ## Team
  
 吳弘叡 (x85432), 鐘邦郡 (bonginn), 鄧皓澤 (DanielTeng0811), 方騏為 (Cactex)
