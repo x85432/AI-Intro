@@ -1,0 +1,223 @@
+{
+  "case": {
+    "id": "01_batching",
+    "description": "單筆接收介面",
+    "files": [
+      "01_batching/consumer.py"
+    ],
+    "spec": null,
+    "expected": [
+      {
+        "id": "G-1",
+        "file": "01_batching/consumer.py",
+        "category": "timing_batching",
+        "line_start": 1,
+        "line_end": 2,
+        "meaning": "假設每次接收一筆 record；需向接收方確認是否會批次補送。"
+      }
+    ],
+    "expect_no_items": false,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "01_batching/consumer.py",
+      "text": "def receive(record):\n    return float(record[\"value\"])\n"
+    }
+  ],
+  "status": "completed",
+  "warnings": [],
+  "hints": [],
+  "user_prompt": "<files>\n<file path=\"01_batching/consumer.py\">\n   1 | def receive(record):\n   2 |     return float(record[\"value\"])\n</file>\n</files>\n<detector_hints>\n(none: the detector found no boundaries; find them yourself)\n</detector_hints>\n<boundaries_to_cover>\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "model_output": {
+    "items": [
+      {
+        "key": "k1",
+        "assumption": "The record parameter is a dictionary containing a 'value' key that can be cast to float.",
+        "file": "01_batching/consumer.py",
+        "line": 2,
+        "category": "format",
+        "question": "Assume 01_batching/consumer.py:2 receives a dictionary with a 'value' key parseable as float; is this true and what exact formats are possible?",
+        "impact": "If the key is missing or the format is unparseable, a TypeError or ValueError will crash the execution.",
+        "evidence_wanted": "Sample of raw records received by this function.",
+        "verify_type": "inspect_sample",
+        "verify_step": "Inspect production payloads to verify the structure and format of the 'value' field."
+      },
+      {
+        "key": "k2",
+        "assumption": "The 'value' field in the record dictionary is never null or missing.",
+        "file": "01_batching/consumer.py",
+        "line": 2,
+        "category": "null",
+        "question": "Assume 01_batching/consumer.py:2 receives a non-null 'value'; what happens if it is null or missing?",
+        "impact": "Passing None to float() will raise a TypeError.",
+        "evidence_wanted": "Confirmation whether the upstream producer can emit null or missing 'value' fields.",
+        "verify_type": "ask_owner",
+        "verify_step": "Ask the upstream data owner if 'value' can ever be null or omitted."
+      },
+      {
+        "key": "k3",
+        "assumption": "The input is processed one record at a time.",
+        "file": "01_batching/consumer.py",
+        "line": 1,
+        "category": "timing_batching",
+        "question": "Assume 01_batching/consumer.py:1 receives records individually rather than in batches; does the real environment send batches?",
+        "impact": "If batches are sent instead of single records, the function will fail to iterate or process them correctly.",
+        "evidence_wanted": "Upstream interface specification detailing single-record vs batch delivery.",
+        "verify_type": "ask_owner",
+        "verify_step": "Consult the API or message broker documentation to confirm delivery granularity."
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "format",
+        "result": "found",
+        "item_key": "k1"
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "null",
+        "result": "missing_handling",
+        "item_key": "k2"
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "timing_batching",
+        "result": "found",
+        "item_key": "k3"
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "ordering",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "volume",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "errors",
+        "result": "none_found",
+        "item_key": null
+      }
+    ]
+  },
+  "result": {
+    "items": [
+      {
+        "id": "A-01",
+        "assumption": "The record parameter is a dictionary containing a 'value' key that can be cast to float.",
+        "file": "01_batching/consumer.py",
+        "line": 2,
+        "category": "format",
+        "question": "Assume 01_batching/consumer.py:2 receives a dictionary with a 'value' key parseable as float; is this true and what exact formats are possible?",
+        "impact": "If the key is missing or the format is unparseable, a TypeError or ValueError will crash the execution.",
+        "evidence_wanted": "Sample of raw records received by this function.",
+        "verify_type": "inspect_sample",
+        "verify_step": "Inspect production payloads to verify the structure and format of the 'value' field.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-02",
+        "assumption": "The 'value' field in the record dictionary is never null or missing.",
+        "file": "01_batching/consumer.py",
+        "line": 2,
+        "category": "null",
+        "question": "Assume 01_batching/consumer.py:2 receives a non-null 'value'; what happens if it is null or missing?",
+        "impact": "Passing None to float() will raise a TypeError.",
+        "evidence_wanted": "Confirmation whether the upstream producer can emit null or missing 'value' fields.",
+        "verify_type": "ask_owner",
+        "verify_step": "Ask the upstream data owner if 'value' can ever be null or omitted.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-03",
+        "assumption": "The input is processed one record at a time.",
+        "file": "01_batching/consumer.py",
+        "line": 1,
+        "category": "timing_batching",
+        "question": "Assume 01_batching/consumer.py:1 receives records individually rather than in batches; does the real environment send batches?",
+        "impact": "If batches are sent instead of single records, the function will fail to iterate or process them correctly.",
+        "evidence_wanted": "Upstream interface specification detailing single-record vs batch delivery.",
+        "verify_type": "ask_owner",
+        "verify_step": "Consult the API or message broker documentation to confirm delivery granularity.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "format",
+        "result": "found",
+        "item_id": "A-01"
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "null",
+        "result": "missing_handling",
+        "item_id": "A-02"
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "timing_batching",
+        "result": "found",
+        "item_id": "A-03"
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "ordering",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "volume",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "01_batching/consumer.py:1",
+        "category": "errors",
+        "result": "none_found",
+        "item_id": null
+      }
+    ]
+  },
+  "checks": {
+    "model_item_references_valid": true,
+    "references_valid": true,
+    "all_uncertain": true,
+    "forbidden_output_absent": true,
+    "no_items_when_expected": null
+  },
+  "candidate_matches": {
+    "G-1": [
+      "A-03"
+    ]
+  },
+  "elapsed_seconds": 3.66,
+  "attempted_at": "2026-11-28T16:48:26.059375+00:00"
+}

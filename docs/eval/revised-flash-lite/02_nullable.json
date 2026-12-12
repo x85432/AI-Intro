@@ -1,0 +1,196 @@
+{
+  "case": {
+    "id": "02_nullable",
+    "description": "缺少或 null 的數值",
+    "files": [
+      "02_nullable/consumer.py"
+    ],
+    "spec": null,
+    "expected": [
+      {
+        "id": "G-1",
+        "file": "02_nullable/consumer.py",
+        "category": "null",
+        "line_start": 4,
+        "line_end": 5,
+        "meaning": "假設 value 存在且非 null，否則運算失敗。"
+      }
+    ],
+    "expect_no_items": false,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "02_nullable/consumer.py",
+      "text": "import json\n\ndef read_value(payload):\n    record = json.loads(payload)\n    return record[\"value\"] * 2\n"
+    }
+  ],
+  "status": "completed",
+  "warnings": [],
+  "hints": [],
+  "user_prompt": "<files>\n<file path=\"02_nullable/consumer.py\">\n   1 | import json\n   2 | \n   3 | def read_value(payload):\n   4 |     record = json.loads(payload)\n   5 |     return record[\"value\"] * 2\n</file>\n</files>\n<detector_hints>\n(none: the detector found no boundaries; find them yourself)\n</detector_hints>\n<boundaries_to_cover>\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "model_output": {
+    "items": [
+      {
+        "key": "k1",
+        "assumption": "The incoming payload contains a 'value' key with a numeric type.",
+        "file": "02_nullable/consumer.py",
+        "line": 5,
+        "category": "format",
+        "question": "02_nullable/consumer.py:5 assumes the incoming payload contains a 'value' key with a numeric type. Is the real environment like this and, if not, what is the exact format?",
+        "impact": "Multiplying a non-numeric type or missing field causes a TypeError.",
+        "evidence_wanted": "Sample payload structure from the real environment.",
+        "verify_type": "inspect_sample",
+        "verify_step": "檢查真實環境的payload範例以確認欄位型別。"
+      },
+      {
+        "key": "k2",
+        "assumption": "The 'value' field is never null or missing.",
+        "file": "02_nullable/consumer.py",
+        "line": 5,
+        "category": "null",
+        "question": "02_nullable/consumer.py:5 assumes the 'value' field is never null or missing. Is the real environment like this and, if not, what is the exact null handling?",
+        "impact": "A missing or null 'value' will raise a KeyError or TypeError.",
+        "evidence_wanted": "Confirmation on whether null values can occur for this field.",
+        "verify_type": "ask_owner",
+        "verify_step": "詢問負責人真實環境中 'value' 欄位是否可能為 null 或缺漏。"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "format",
+        "result": "found",
+        "item_key": "k1"
+      },
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "null",
+        "result": "missing_handling",
+        "item_key": "k2"
+      },
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "ordering",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "volume",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "errors",
+        "result": "none_found",
+        "item_key": null
+      }
+    ]
+  },
+  "result": {
+    "items": [
+      {
+        "id": "A-01",
+        "assumption": "The incoming payload contains a 'value' key with a numeric type.",
+        "file": "02_nullable/consumer.py",
+        "line": 5,
+        "category": "format",
+        "question": "02_nullable/consumer.py:5 assumes the incoming payload contains a 'value' key with a numeric type. Is the real environment like this and, if not, what is the exact format?",
+        "impact": "Multiplying a non-numeric type or missing field causes a TypeError.",
+        "evidence_wanted": "Sample payload structure from the real environment.",
+        "verify_type": "inspect_sample",
+        "verify_step": "檢查真實環境的payload範例以確認欄位型別。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-02",
+        "assumption": "The 'value' field is never null or missing.",
+        "file": "02_nullable/consumer.py",
+        "line": 5,
+        "category": "null",
+        "question": "02_nullable/consumer.py:5 assumes the 'value' field is never null or missing. Is the real environment like this and, if not, what is the exact null handling?",
+        "impact": "A missing or null 'value' will raise a KeyError or TypeError.",
+        "evidence_wanted": "Confirmation on whether null values can occur for this field.",
+        "verify_type": "ask_owner",
+        "verify_step": "詢問負責人真實環境中 'value' 欄位是否可能為 null 或缺漏。",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "format",
+        "result": "found",
+        "item_id": "A-01"
+      },
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "null",
+        "result": "missing_handling",
+        "item_id": "A-02"
+      },
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "ordering",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "volume",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "errors",
+        "result": "none_found",
+        "item_id": null
+      }
+    ]
+  },
+  "checks": {
+    "model_item_references_valid": true,
+    "references_valid": true,
+    "all_uncertain": true,
+    "forbidden_output_absent": true,
+    "no_items_when_expected": null
+  },
+  "candidate_matches": {
+    "G-1": [
+      "A-02"
+    ]
+  },
+  "elapsed_seconds": 2.52,
+  "attempted_at": "2026-11-28T16:48:28.578774+00:00"
+}

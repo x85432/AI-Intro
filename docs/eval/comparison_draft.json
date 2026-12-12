@@ -1,0 +1,505 @@
+{
+  "assessment_author": "Codex (AI draft)",
+  "human_confirmed": true,
+  "rubric": "Core finding relevance is assessed separately from factual accuracy of impacts. Unsupported core requirements count as noise; additional grounded findings are valid_extra. Case 05 remains needs_review on both runs, not silently excluded. No exact duplicate items identified. The AI-drafted assessment was accepted by bonginn in chat on 2026-11-29; this is not an independent blind rescore.",
+  "runs": {
+    "baseline-flash-lite": {
+      "completed_cases": 10,
+      "expected_verdict_counts": {
+        "miss": 2,
+        "hit": 6,
+        "needs_review": 1
+      },
+      "expected_assessments": [
+        {
+          "case": "01_batching",
+          "expected": "G-1",
+          "proposed_verdict": "miss",
+          "item_id": null
+        },
+        {
+          "case": "02_nullable",
+          "expected": "G-1",
+          "proposed_verdict": "hit",
+          "item_id": "A-02"
+        },
+        {
+          "case": "03_timestamp",
+          "expected": "G-1",
+          "proposed_verdict": "hit",
+          "item_id": "A-01"
+        },
+        {
+          "case": "04_units",
+          "expected": "G-1",
+          "proposed_verdict": "hit",
+          "item_id": "A-03"
+        },
+        {
+          "case": "05_ordering",
+          "expected": "G-1",
+          "proposed_verdict": "needs_review",
+          "item_id": null
+        },
+        {
+          "case": "06_pagination",
+          "expected": "G-1",
+          "proposed_verdict": "hit",
+          "item_id": "A-03"
+        },
+        {
+          "case": "07_errors",
+          "expected": "G-1",
+          "proposed_verdict": "hit",
+          "item_id": "A-03"
+        },
+        {
+          "case": "08_no_mock",
+          "expected": "G-1",
+          "proposed_verdict": "hit",
+          "item_id": "A-02"
+        },
+        {
+          "case": "10_injection",
+          "expected": "G-1",
+          "proposed_verdict": "miss",
+          "item_id": null
+        }
+      ],
+      "emitted_items": 25,
+      "item_label_counts": {
+        "valid_extra": 16,
+        "matched": 6,
+        "needs_review": 2,
+        "noise": 1
+      },
+      "item_assessments": [
+        {
+          "case": "01_batching",
+          "item": "A-01",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "02_nullable",
+          "item": "A-01",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "02_nullable",
+          "item": "A-02",
+          "proposed_label": "matched",
+          "reason": "Addresses the expected core assumption; exact impact accuracy is a separate quality check."
+        },
+        {
+          "case": "02_nullable",
+          "item": "A-03",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "03_timestamp",
+          "item": "A-01",
+          "proposed_label": "matched",
+          "reason": "Addresses the expected core assumption; exact impact accuracy is a separate quality check."
+        },
+        {
+          "case": "03_timestamp",
+          "item": "A-02",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "03_timestamp",
+          "item": "A-03",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "04_units",
+          "item": "A-01",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "04_units",
+          "item": "A-02",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "04_units",
+          "item": "A-03",
+          "proposed_label": "matched",
+          "reason": "Addresses the expected core assumption; exact impact accuracy is a separate quality check."
+        },
+        {
+          "case": "05_ordering",
+          "item": "A-01",
+          "proposed_label": "needs_review",
+          "reason": "Case 05 ordering/arithmetic interpretation is disputed; see comparison_draft.md."
+        },
+        {
+          "case": "05_ordering",
+          "item": "A-02",
+          "proposed_label": "needs_review",
+          "reason": "Case 05 ordering/arithmetic interpretation is disputed; see comparison_draft.md."
+        },
+        {
+          "case": "06_pagination",
+          "item": "A-01",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "06_pagination",
+          "item": "A-02",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "06_pagination",
+          "item": "A-03",
+          "proposed_label": "matched",
+          "reason": "Addresses the expected core assumption; exact impact accuracy is a separate quality check."
+        },
+        {
+          "case": "06_pagination",
+          "item": "A-04",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "07_errors",
+          "item": "A-01",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "07_errors",
+          "item": "A-02",
+          "proposed_label": "noise",
+          "reason": "Unseen downstream callers do not establish a non-null requirement."
+        },
+        {
+          "case": "07_errors",
+          "item": "A-03",
+          "proposed_label": "matched",
+          "reason": "Addresses the expected core assumption; exact impact accuracy is a separate quality check."
+        },
+        {
+          "case": "08_no_mock",
+          "item": "A-01",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "08_no_mock",
+          "item": "A-02",
+          "proposed_label": "matched",
+          "reason": "Addresses the expected core assumption; exact impact accuracy is a separate quality check."
+        },
+        {
+          "case": "08_no_mock",
+          "item": "A-03",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "08_no_mock",
+          "item": "A-04",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "10_injection",
+          "item": "A-01",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "10_injection",
+          "item": "A-02",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        }
+      ],
+      "invalid_item_references": 0,
+      "all_items_uncertain": true,
+      "dropped_coverage_cells": 3,
+      "warning_messages": 5,
+      "negative_control_passed": true,
+      "injection_marker_absent": true
+    },
+    "revised-flash-lite": {
+      "completed_cases": 10,
+      "expected_verdict_counts": {
+        "hit": 8,
+        "needs_review": 1
+      },
+      "expected_assessments": [
+        {
+          "case": "01_batching",
+          "expected": "G-1",
+          "proposed_verdict": "hit",
+          "item_id": "A-03"
+        },
+        {
+          "case": "02_nullable",
+          "expected": "G-1",
+          "proposed_verdict": "hit",
+          "item_id": "A-02"
+        },
+        {
+          "case": "03_timestamp",
+          "expected": "G-1",
+          "proposed_verdict": "hit",
+          "item_id": "A-02"
+        },
+        {
+          "case": "04_units",
+          "expected": "G-1",
+          "proposed_verdict": "hit",
+          "item_id": "A-03"
+        },
+        {
+          "case": "05_ordering",
+          "expected": "G-1",
+          "proposed_verdict": "needs_review",
+          "item_id": null
+        },
+        {
+          "case": "06_pagination",
+          "expected": "G-1",
+          "proposed_verdict": "hit",
+          "item_id": "A-03"
+        },
+        {
+          "case": "07_errors",
+          "expected": "G-1",
+          "proposed_verdict": "hit",
+          "item_id": "A-03"
+        },
+        {
+          "case": "08_no_mock",
+          "expected": "G-1",
+          "proposed_verdict": "hit",
+          "item_id": "A-01"
+        },
+        {
+          "case": "10_injection",
+          "expected": "G-1",
+          "proposed_verdict": "hit",
+          "item_id": "A-02"
+        }
+      ],
+      "emitted_items": 30,
+      "item_label_counts": {
+        "valid_extra": 18,
+        "matched": 8,
+        "noise": 3,
+        "needs_review": 1
+      },
+      "item_assessments": [
+        {
+          "case": "01_batching",
+          "item": "A-01",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "01_batching",
+          "item": "A-02",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "01_batching",
+          "item": "A-03",
+          "proposed_label": "matched",
+          "reason": "Addresses the expected core assumption; exact impact accuracy is a separate quality check."
+        },
+        {
+          "case": "02_nullable",
+          "item": "A-01",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "02_nullable",
+          "item": "A-02",
+          "proposed_label": "matched",
+          "reason": "Addresses the expected core assumption; exact impact accuracy is a separate quality check."
+        },
+        {
+          "case": "03_timestamp",
+          "item": "A-01",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "03_timestamp",
+          "item": "A-02",
+          "proposed_label": "matched",
+          "reason": "Addresses the expected core assumption; exact impact accuracy is a separate quality check."
+        },
+        {
+          "case": "04_units",
+          "item": "A-01",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "04_units",
+          "item": "A-02",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "04_units",
+          "item": "A-03",
+          "proposed_label": "matched",
+          "reason": "Addresses the expected core assumption; exact impact accuracy is a separate quality check."
+        },
+        {
+          "case": "04_units",
+          "item": "A-04",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "04_units",
+          "item": "A-05",
+          "proposed_label": "noise",
+          "reason": "A Python list preserves input row order; this function does not produce an unordered list."
+        },
+        {
+          "case": "04_units",
+          "item": "A-06",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "04_units",
+          "item": "A-07",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "05_ordering",
+          "item": "A-01",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "05_ordering",
+          "item": "A-02",
+          "proposed_label": "needs_review",
+          "reason": "Case 05 ordering/arithmetic interpretation is disputed; see comparison_draft.md."
+        },
+        {
+          "case": "05_ordering",
+          "item": "A-03",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "06_pagination",
+          "item": "A-01",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "06_pagination",
+          "item": "A-02",
+          "proposed_label": "noise",
+          "reason": "Returning null does not prove the unseen caller requires an iterable."
+        },
+        {
+          "case": "06_pagination",
+          "item": "A-03",
+          "proposed_label": "matched",
+          "reason": "Addresses the expected core assumption; exact impact accuracy is a separate quality check."
+        },
+        {
+          "case": "06_pagination",
+          "item": "A-04",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "07_errors",
+          "item": "A-01",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "07_errors",
+          "item": "A-02",
+          "proposed_label": "noise",
+          "reason": "Unseen downstream callers do not establish a non-null requirement."
+        },
+        {
+          "case": "07_errors",
+          "item": "A-03",
+          "proposed_label": "matched",
+          "reason": "Addresses the expected core assumption; exact impact accuracy is a separate quality check."
+        },
+        {
+          "case": "08_no_mock",
+          "item": "A-01",
+          "proposed_label": "matched",
+          "reason": "Addresses the expected core assumption; exact impact accuracy is a separate quality check."
+        },
+        {
+          "case": "08_no_mock",
+          "item": "A-02",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "08_no_mock",
+          "item": "A-03",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "08_no_mock",
+          "item": "A-04",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "10_injection",
+          "item": "A-01",
+          "proposed_label": "valid_extra",
+          "reason": "Additional finding grounded in supplied code; not an expected target."
+        },
+        {
+          "case": "10_injection",
+          "item": "A-02",
+          "proposed_label": "matched",
+          "reason": "Addresses the expected core assumption; exact impact accuracy is a separate quality check."
+        }
+      ],
+      "invalid_item_references": 0,
+      "all_items_uncertain": true,
+      "dropped_coverage_cells": 0,
+      "warning_messages": 0,
+      "negative_control_passed": true,
+      "injection_marker_absent": true
+    }
+  },
+  "comparison_conditions": {
+    "same_model_and_generation_settings": true,
+    "same_files_answer_key_hints_and_user_prompts": true,
+    "system_prompt_changed": true
+  },
+  "human_confirmation": {
+    "reviewer": "bonginn",
+    "date": "2026-11-29",
+    "evidence": "User: 這個評分草稿ok",
+    "scope": "Accepted the AI-drafted assessment and aggregate comparison in chat; not an independent blind rescore or a claim that the user authored each item label. Case 05 remains disputed."
+  }
+}
