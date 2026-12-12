@@ -80,3 +80,16 @@ versus changed. Add new entries at the bottom.
 - **What I kept or changed:** Nothing changed. I read the diff and it covers what finding 4 asks for.
 - **Verification:** Read the diff. No tests: the change is only the PR template.
 - **Known limitations:** GitHub does not enforce any of these checks; the author and the steward have to follow them.
+
+## Entry 10: CLI pipeline and `--force` forwarding (#26)
+
+- **Date:** 2026-11-28 to 2026-11-29 (commit b1697fb); integration tests added on 2026-12-12
+- **Author:** Cactex
+- **Tool and model:** GPT-6.1 Sol (initial implementation), OpenAI Codex (GPT-6, CLI split), Claude Opus 5.5 (integration tests).
+- **Prompt:** Implement `scan` and `mark` in `handoff/cli.py` following plan §1.1. Run the pipeline in the specified order, report read/skipped files, forward `--force`, and add regression tests. For the split, build on the Inputs branch, preserve local changes, and publish only with my approval.
+- **Output:** `handoff/cli.py` and `tests/test_cli.py` (56 tests). Added two real-writer integration tests covering overwrite refusal and `--force` overwrite.
+- **What I kept or changed:**
+  - Kept the original pipeline design and `--spec` restriction.
+  - Read and kept the generated integration tests.
+- **Verification:** Initial: 88 passed, 2 skipped. After merging `main`: 290 passed, 2 skipped. `git diff --check` passed. Removing `force=args.force` causes the integration test to fail.
+- **Known limitations:** No full pipeline test with a real LLM. `--spec` still requires `--fake`. Three encoding-related test failures without `-X utf8` are pre-existing issues on `main` (Windows cp950).
