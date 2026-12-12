@@ -83,9 +83,13 @@ Result on the temporary merge: the run **failed** at two points where the pieces
    parameter, so the scan stops with a `TypeError`. This is the interface change proposed in
    `DECISIONS.md` on 2026-11-24 that was never agreed.
 
+Update (2026-12-12): both causes are fixed on `main`, the filter in #29 and the `force` parameter
+in #24. We have not repeated this run on `main`, because the CLI (#26) is not merged yet.
+
 With both worked around by hand, the run wrote a 3-item `HANDOFF.md` (coverage table, items,
 appendix) and `mark` changed one item to `mismatch` with its evidence. Marking an item `verified`
-from a non-interactive shell was refused with a clear message, as designed. Two problems showed up:
+from a non-interactive shell was refused with a clear message, as designed at that time (the terminal
+confirmation was dropped on 2026-12-02, see `DECISIONS.md`). Two problems showed up:
 
 - Running `scan` a second time **silently overwrote** the existing `HANDOFF.md`. `DECISIONS.md`
   (2026-11-24) says it must refuse unless `--force` is given; DanielTeng0811 raised the same point
@@ -135,7 +139,7 @@ software; session 2's spec contained the answers. These are early observations o
 | The real LLM through `scan` on `stream_demo` | Q2 used the drafter alone; nobody has seen a real `HANDOFF.md` yet | First thing after merge day (bonginn) |
 | A held-out example project | We tuned the prompt on all 10 cases; CP2_PLAN asked for 3 example projects with 1 kept back, and only `stream_demo` exists | Phase 3 (DanielTeng0811) |
 | `stream_demo` as a test leaks its answer key | Scanning the folder also reads `expected.json`, which contains the planted assumptions and the real environment. A real run would send the answers to the model | Move `expected.json` out of the scanned folder, or scan only `trend.py` and `simulator.py` |
-| Secret filtering | Not implemented. CP1 promised it before user testing with the code version. For now `--spec` is refused without `--fake` | Cactex, before any test with real code |
+| Secret filtering in a full scan | Implemented with unit tests in #29 (merged 2026-12-12), but not yet run through `scan` on `main`. `--spec` files are not checked, so `--spec` is refused without `--fake` (#26) | Cactex, before any test with real code |
 | Repeated runs and an independent scorer | One run per prompt, scored by AI and accepted by its author | Phase 3 |
 | Output language | The revised prompt answers in English in 9 of 9 cases | Next prompt revision |
 | A real receiving engineer | P1 played the receiver in session 2. TODO(team): say whether P1 actually received that project in real life; if not, we still have no one who did a real handoff from the receiving side (same gap as CP1) | Phase 3 |

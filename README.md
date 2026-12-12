@@ -1,10 +1,13 @@
 # AI-Intro — Mock-to-Real Handoff Checklist (Group 23, CSIC30216 Fall 2026)
  
-> **Status (2026-11-29, after merge day):** the pipeline runs end to end with `--fake`
-> (fixed sample answers) and with the real LLM (Gemini). Secret filtering is not finished, and the
-> tool has not been evaluated with real users yet: see `docs/evaluation_report.md`.
-> TODO(merge day): check every command in "How to run" on a fresh clone and fix this line if it is
-> not true.
+> **Status (2026-12-12):** file input, secret filtering, the detector, the LLM drafter (Gemini) and
+> the `HANDOFF.md` writer are on `main`. The command line (`scan`,
+> [#26](https://github.com/x85432/AI-Intro/pull/26)) and `mark`
+> ([#31](https://github.com/x85432/AI-Intro/pull/31)) are still in open PRs, so the commands in
+> "How to run" do not work on `main` yet. What we have and have not tested:
+> `docs/evaluation_report.md`.
+> TODO: after #26 and #31 are merged, check every command in "How to run" on a fresh clone and
+> update this status.
 
 ## The problem
  
@@ -62,8 +65,8 @@ access credentials, deploy or merge PRs.
 | AI flags something that is not a real assumption (false positive) | The author deletes or edits the item before the handoff. |
 | AI misses an assumption (false negative) | `HANDOFF.md` is marked "AI-drafted, may be incomplete". The author adds items by hand, and the receiving engineer can add items too. |
 | LLM call fails, times out or returns malformed output | The CLI stops with a clear error, writes no partial `HANDOFF.md`, and still lists the mocks/fixtures found in step [2] so the author can write items by hand. |
-| Someone (or an AI agent) tries to mark an item `verified` | `mark` asks a person to confirm with `y` in an interactive terminal; without a terminal it refuses. |
-| Input contains secrets (`.env`, keys) | Planned: secret-looking files are skipped whole and listed before anything is sent to the LLM. **Not implemented yet**; until then `--spec` only works with `--fake`. Choose your input paths with care. |
+| Someone (or an AI agent) tries to mark an item `verified` | `mark` ([#31](https://github.com/x85432/AI-Intro/pull/31)) refuses `verified` without evidence others can reproduce. It cannot tell a person from an AI, so "the AI never marks `verified`" is a team rule, checked in the diff at commit time and in PR review. |
+| Input contains secrets (`.env`, keys) | Secret-looking files are skipped whole and listed before anything is sent to the LLM. The rules can miss secrets, so choose your input paths with care. `--spec` files are not checked yet, so `--spec` only works with `--fake`. |
  
 ## How to run
 
@@ -105,8 +108,8 @@ pass `--force` or another `-o` path.
 python -m handoff mark A-01 mismatch --evidence "Sample after the 11/25 disconnect: 120 records in one push" --type inspect_sample -f HANDOFF.md
 ```
 
-`--type` is one of `ask_owner`, `inspect_sample`, `run_check`. Marking `verified` asks you to
-confirm with `y`, so run it in a terminal yourself.
+`--type` is one of `ask_owner`, `inspect_sample`, `run_check`. For `verified`, the
+evidence must be something others can reproduce; with `ask_owner` it must include a link.
 
 **4. Run the tests** (no API key needed, no LLM calls):
 
