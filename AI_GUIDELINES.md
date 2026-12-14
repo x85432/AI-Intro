@@ -18,6 +18,8 @@
 
 8. **We never use AI** to write our PR descriptions or the reasoning in `DECISIONS.md`, and we never paste API keys, passwords, `.env` files, or personal data into any AI tool.
 
+9. **For `HANDOFF.md` statuses**, AI never marks an item `verified` and never edits the `status` or `evidence` lines by hand; a person changes them with `python -m handoff mark` and reads the diff before committing. `mark` accepts `verified` only with `run_check` or `inspect_sample` evidence, or `ask_owner` evidence that includes a link. The program cannot tell a person from an AI, so the PR reviewer checks every `verified` line in the diff: who ran the check, and whether someone else can repeat it from the evidence.
+
 ---
 
 # Section 2 - How we will document AI interactions
@@ -51,3 +53,5 @@
 # Revision history
 
 - **2026-11-25 (Week 12 lab):** rewrote Section 1 #4, Section 1 #5 and Section 2 #5 so a teammate can check each one from a PR. Evidence: the approvals on #9–#13 had no comment, and #13 was merged two minutes after it was opened; #12 and #15 say "What I changed afterwards: None"; #9–#11 say nothing about AI use, and only #14 links a prompt-log entry; Group 11's review found unfilled placeholder text in #13 (issue #19).
+
+- **2026-12-02:** added Section 1 #9, the rule for marking `verified`. Evidence: DanielTeng0811 asked on #31 (`writer.py:402`) whether the `isatty()` check stops an agent running in a pty, and it does not; we dropped the terminal confirmation (`DECISIONS.md`, 2026-12-02), so the boundary is now this rule plus review of the diff.

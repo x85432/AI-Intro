@@ -70,6 +70,28 @@ versus changed. Add new entries at the bottom.
 - **Verification:** The two new tests fail on the old detector and pass on the fixed one. All 47 tests pass. I also tried `from requests import get as g`, `import requests as r` and `from unittest.mock import patch` by hand: aliases are found, and a real `patch` is still labelled mock.
 - **Known limitations:** Re-assigning a name (`g = requests.get`) is still not resolved. Aliases are collected for the whole file without regard to scope.
 
+## Entry 7: `writer.mark` (CP2 version)
+
+- **Date:** 2026-11-28; merge fix on 2026-12-02
+- **Author:** x85432
+- **Tool and model:** Claude Code, Opus 5.5
+- **Prompt:** (Summary, not the original wording.) Implement `writer.mark` according to the two 2026-11-24 entries in `DECISIONS.md` (the evidence rules, and the AI never marks an item verified), in four layers: check the arguments and find the item, apply the evidence rules, rewrite only that item and the status counts, and ask a person to confirm before `verified`. On 2026-12-02: redo the merge of `x85432-test` into this branch and keep both sides.
+- **Output:** `writer.mark` and its helpers in `handoff/writer.py`, and 14 tests in `tests/test_writer.py`. On 2026-12-02: the conflict resolution in the same two files.
+- **What I kept or changed:** My first merge of `x85432-test` kept only that side of both conflicts, so `_status_line` and all 14 `mark` tests were lost and 11 tests failed. Claude redid the merge in a copy, keeping both sides; after 71 tests passed I amended the merge commit.
+- **Verification:** `pytest`: 71 passed on this branch (2026-12-02). In a temporary merge with #26 (CLI), `python -m handoff mark A-01 mismatch --evidence "..." --type inspect_sample` updated the item and the status counts, and marking `verified` without an interactive terminal was refused.
+- **Known limitations:** The evidence type is kept at the front of the evidence text, and who marked an item and when are not recorded, until the `models.py` change proposed in `DECISIONS.md` (2026-11-24) is agreed.
+
+## Entry 8: `mark` drops the terminal confirmation (#31)
+
+- **Date:** 2026-12-12
+- **Author:** x85432
+- **Tool and model:** Claude Code, Sonnet 5.5
+- **Prompt:** (Summary, not the original wording.) Change `writer.mark` in #31 to follow the 2026-12-02 entry in `DECISIONS.md`: remove the terminal check and the `[y/N]` confirmation for `verified`, and accept `verified` only with `run_check` or `inspect_sample` evidence, or `ask_owner` evidence that includes a link. Replace the tests of the old confirmation. Then add the rule for marking `verified` to `AI_GUIDELINES.md` as Section 1 #9 with a revision-history entry. I asked which cases of the link rule were worth a test of my own; I chose a bare link is accepted. While checking edge cases I found that an upper-case scheme (`HTTPS://…`) was refused, and asked for a test of that too.
+- **Output:** `handoff/writer.py` (removed `_interactive`, `_confirm_verified` and `import sys`; added `LINK_RE` (case-insensitive) and the link check; two lines in the appendix; the `mark` docstring), `tests/test_writer.py` (the three confirmation tests replaced by five new tests, plus `test_mark_verified_ask_owner_accepts_a_bare_link` and `test_mark_verified_ask_owner_accepts_a_link_with_an_upper_case_scheme`), `AI_GUIDELINES.md` (Section 1 #9 and the 2026-12-02 revision entry). Commits 3f14c7b, 5693026 and 49276df; the upper-case scheme fix is in the commit after them.
+- **What I kept or changed:** I read the diff and kept the code, the other five new tests and the `AI_GUIDELINES.md` text as generated. I made two decisions. The bare-link test: I decided that a link alone is enough for `ask_owner` evidence, so the test pins that behaviour down. The reason is the one in `DECISIONS.md` (2026-12-02): the program checks that a link is there, not what is behind it, and PR review covers the rest. The upper-case test: the scheme of a URL is not case sensitive, so a real link must not be refused. I asked for the test first; it failed on 2 cases (`HTTPS://…` and `Http://…`), and then Claude added `re.IGNORECASE` to `LINK_RE`. Claude also wrote the comment above that test; it is a summary of that entry.
+- **Verification:** `pytest` on this branch: 71 passed (71 before the change; the upper-case test failed before the fix and passed after). In a temporary local merge with #24, #26, #28, #29 and this branch: 307 passed (re-run after the upper-case fix, with the uncommitted files copied in). With `python -m handoff scan examples/stream_demo --fake` and `python -m handoff mark` on that merge: `verified` + `ask_owner` without a link is refused with a message asking for a link; the same with only a link is accepted; the same with an upper-case `HTTPS://` link and a description is accepted; a description with a link that has no scheme is refused; `verified` without `--type` is refused; `verified` with the evidence `LGTM` is refused; `verified` + `run_check` with a command and result is accepted. The status line ended as `uncertain 0｜verified 3｜mismatch 0`, and a second `scan` was refused because 3/3 items were already marked. These runs used `--fake`; no real LLM call was made.
+- **Known limitations:** The link check only looks for `http://` or `https://` (any case) in the text, so a link without a scheme, like `discord.com/channels/1/2/3`, is refused even though it is a real link. It does not look at what is behind the link. "A screenshot cannot mark an item `verified`" is written in the appendix only; the program cannot check it. The code cannot tell a person from an AI, so "the AI never marks `verified`" is checked by the reviewer in the diff (`AI_GUIDELINES.md` Section 1 #9). The `AI_GUIDELINES.md` text and the comment above the new test were drafted by Claude.
+
 ## Entry 9: PR template checks (#21)
 
 - **Date:** 2026-11-25 (commit e884c96); this entry was added on 2026-12-12 after bonginn's review of #21
@@ -93,3 +115,16 @@ versus changed. Add new entries at the bottom.
   - Read and kept the generated integration tests.
 - **Verification:** Initial: 88 passed, 2 skipped. After merging `main`: 290 passed, 2 skipped. `git diff --check` passed. Removing `force=args.force` causes the integration test to fail.
 - **Known limitations:** No full pipeline test with a real LLM. `--spec` still requires `--fake`. Three encoding-related test failures without `-X utf8` are pre-existing issues on `main` (Windows cp950).
+
+## Entry 11: Bring `writer.mark` into `main` (#31 was merged into `x85432-test`)
+
+- **Date:** 2026-12-14
+- **Author:** x85432
+- **Tool and model:** Claude Code (Claude Sonnet 5.5).
+- **Prompt:** Check whether `main` runs from scan to mark on a fresh clone; if `mark` is missing, open a PR that brings it into `main` and update the README status.
+- **Output:** Merge of `origin/x85432-test` into a branch cut from `main`, resolution of the one conflict in this log, and a rewritten status block in `README.md`.
+- **What I kept or changed:**
+  - Kept both sides of the log conflict and renumbered the entries 1 to 10 in order (the AI had left them as 9, 10, 7, 8).
+  - The README status says what was not re-run (the real Gemini drafter, no outside author and receiver yet) instead of a plain "works".
+- **Verification:** On a fresh clone, `pytest` gives 317 passed. `scan examples/stream_demo --fake` wrote 3 items. `mark` refused `verified` with evidence `LGTM`, and accepted `mismatch` with `inspect_sample` and `verified` with `ask_owner` plus a link. No real LLM call was made.
+- **Known limitations:** The real Gemini path was not run (no API key). The tests in `tests/test_cli.py` replace `writer.mark` with a fake, so they would not have caught the missing `mark` on `main`; a test that runs the real `mark` through the CLI is still to be added.

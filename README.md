@@ -1,13 +1,11 @@
 # AI-Intro — Mock-to-Real Handoff Checklist (Group 23, CSIC30216 Fall 2026)
  
-> **Status (2026-12-12):** file input, secret filtering, the detector, the LLM drafter (Gemini) and
-> the `HANDOFF.md` writer are on `main`. The command line (`scan`,
-> [#26](https://github.com/x85432/AI-Intro/pull/26)) and `mark`
-> ([#31](https://github.com/x85432/AI-Intro/pull/31)) are still in open PRs, so the commands in
-> "How to run" do not work on `main` yet. What we have and have not tested:
+> **Status (2026-12-14):** the whole path is on `main`: file input, secret filtering, the
+> detector, the LLM drafter (Gemini), the `HANDOFF.md` writer, `scan` and `mark`. On a fresh
+> clone, `scan --fake` followed by `mark` runs end to end (steps 1 and 3 in "How to run"), and
+> `pytest` passes. We have **not** re-run step 2 (the real Gemini drafter) after merging, and no
+> outside author and receiver have used the whole path yet. What we have and have not tested:
 > `docs/evaluation_report.md`.
-> TODO: after #26 and #31 are merged, check every command in "How to run" on a fresh clone and
-> update this status.
 
 ## The problem
  
@@ -70,7 +68,7 @@ access credentials, deploy or merge PRs.
  
 ## How to run
 
-Tested with Python 3.15 (2026-11-29).
+Tested with Python 3.15 (2026-12-14, steps 1, 3 and 4).
 
 ```bash
 git clone https://github.com/x85432/AI-Intro.git
