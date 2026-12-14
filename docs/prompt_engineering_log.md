@@ -115,3 +115,16 @@ versus changed. Add new entries at the bottom.
   - Read and kept the generated integration tests.
 - **Verification:** Initial: 88 passed, 2 skipped. After merging `main`: 290 passed, 2 skipped. `git diff --check` passed. Removing `force=args.force` causes the integration test to fail.
 - **Known limitations:** No full pipeline test with a real LLM. `--spec` still requires `--fake`. Three encoding-related test failures without `-X utf8` are pre-existing issues on `main` (Windows cp950).
+
+## Entry 11: Bring `writer.mark` into `main` (#31 was merged into `x85432-test`)
+
+- **Date:** 2026-12-14
+- **Author:** x85432
+- **Tool and model:** Claude Code (Claude Sonnet 5.5).
+- **Prompt:** Check whether `main` runs from scan to mark on a fresh clone; if `mark` is missing, open a PR that brings it into `main` and update the README status.
+- **Output:** Merge of `origin/x85432-test` into a branch cut from `main`, resolution of the one conflict in this log, and a rewritten status block in `README.md`.
+- **What I kept or changed:**
+  - Kept both sides of the log conflict and renumbered the entries 1 to 10 in order (the AI had left them as 9, 10, 7, 8).
+  - The README status says what was not re-run (the real Gemini drafter, no outside author and receiver yet) instead of a plain "works".
+- **Verification:** On a fresh clone, `pytest` gives 317 passed. `scan examples/stream_demo --fake` wrote 3 items. `mark` refused `verified` with evidence `LGTM`, and accepted `mismatch` with `inspect_sample` and `verified` with `ask_owner` plus a link. No real LLM call was made.
+- **Known limitations:** The real Gemini path was not run (no API key). The tests in `tests/test_cli.py` replace `writer.mark` with a fake, so they would not have caught the missing `mark` on `main`; a test that runs the real `mark` through the CLI is still to be added.
