@@ -77,6 +77,14 @@ def write(result: DraftResult, out_path: str, scope: list[str],
     _atomic_write(out_path, text)
 
 
+STATUS_LINE_PREFIX = "- 狀態："
+
+
+def _status_line(counts: Counter) -> str:
+    """'- 狀態：uncertain 3｜verified 0｜mismatch 0'. Used by write and by mark."""
+    return STATUS_LINE_PREFIX + "｜".join(f"{s} {counts[s]}" for s in STATUSES)
+
+
 def _refusal_message(path: str) -> str:
     """Say how many items of the existing file a person has already marked."""
     try:
@@ -103,7 +111,7 @@ def _render(result: DraftResult, scope: list[str]) -> str:
         "> 作者請審過一遍，刪掉不對的、補上漏掉的；接收者請逐項驗證。名詞定義和證據規範在文末附錄。",
         "",
         "- 掃描範圍：" + ("、".join(_one_line(s) for s in scope) or "（未提供）"),
-        "- 狀態：" + "｜".join(f"{s} {counts[s]}" for s in STATUSES),
+        _status_line(counts),
         "",
         "## 涵蓋表",
         "",
@@ -179,7 +187,8 @@ APPENDIX = [
     "### 狀態",
     "",
     "- `uncertain`：還沒驗證。",
-    "- `verified`：在真實環境確認過，假設成立，並附上證據。只能由人標記。",
+    "- `verified`：在真實環境確認過，假設成立，並附上別人能重現的證據（見證據規範）。"
+    "只能由人標記。",
     "- `mismatch`：確認過，真實環境和假設不一樣，並附上證據。",
     "",
     "狀態請用 `python -m handoff mark` 修改，不要直接改 status 那一行。",
@@ -204,6 +213,9 @@ APPENDIX = [
     "| `ask_owner` | 誰回答（角色或團隊）、什麼時候、在哪裡 | 對方的回答，盡量照原話 |",
     "| `inspect_sample` | 樣本從哪裡撈、存在哪裡（只存去識別化的片段） | 看到什麼，要帶數字 |",
     "| `run_check` | 跑了什麼指令、哪個版本 | 輸出結果 |",
+    "",
+    "標成 `verified` 時，`ask_owner` 的證據一定要附連結（Discord 訊息、issue 等），"
+    "讓別人能自己去看；截圖只能當 `uncertain` 或 `mismatch` 的參考，不能用來標 `verified`。",
     "",
     "### 手動新增項目",
     "",
@@ -349,9 +361,102 @@ def _parse_item(heading_lineno: int, heading: str, body: list[tuple[int, str]],
 
 def mark(path: str, item_id: str, status: str, evidence: str,
          evidence_type: Optional[str] = None) -> None:
-    """Update one item's status and evidence, noting who changed it and when.
+    """Update one item's status and evidence in HANDOFF.md.
 
-    For humans only: the AI never marks an item verified (CP1 human-AI boundary).
-    Reject unknown ids and statuses outside models.STATUSES.
+    Three layers: check the arguments and find the item (1), apply the evidence
+    rules, including the stricter ones for `verified` (2), then rewrite only
+    this item's two lines and the status counts (3).
+
+    `evidence_type` is kept at the front of the evidence text; who marked it and
+    when are left to git (DECISIONS.md, 2026-12-02). The code cannot tell a person
+    from an AI, so "the AI never marks `verified`" is a rule checked in the diff
+    and in PR review, not here.
     """
-    raise NotImplementedError("④ writer.mark: to be implemented by x85432 in PR 2")
+    # Layer 1: check the arguments, then find the item. cli.py also limits
+    # `status`, but tests and the runner call mark directly, so check here too.
+    if status not in STATUSES:
+        raise ValueError(f"status 寫的是 {status!r}，只能是：{', '.join(STATUSES)}")
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    items = _parse_text(text, path)  # a malformed file stops here, before anything changes
+    ids = [item.id for item in items]
+    if item_id not in ids:
+        existing = "、".join(ids) or "（沒有任何項目）"
+        raise ValueError(f"{path} 裡找不到 {item_id}，現有的是：{existing}")
+
+    # Layer 2: the evidence rules; `evidence` becomes the text that is written.
+    evidence = _evidence_text(status, evidence, evidence_type)
+
+    # Layer 3: change only this item's status and evidence lines and the status
+    # counts at the top. The coverage table, hand-added items and any other
+    # edits stay exactly as they were. Same safety as write: check, then swap in.
+    new_text = _replace_fields(text, item_id, {"status": status, "evidence": evidence})
+    counts = Counter(status if item.id == item_id else item.status for item in items)
+    new_text = _replace_status_line(new_text, counts)
+    _parse_text(new_text, f"{path}（未寫出）")
+    _atomic_write(path, new_text)
+
+
+def _replace_fields(text: str, item_id: str, values: dict[str, str]) -> str:
+    """Replace machine fields (`- **status**: ...`) inside one item's section.
+
+    Only called on text that `parse` accepted, so the item and its fields exist.
+    """
+    lines = text.split("\n")
+    start = lines.index(ITEMS_HEADING)
+    heading = next(i for i in range(start + 1, len(lines))
+                   if (m := HEADING_RE.match(lines[i])) and m["id"] == item_id)
+    end = next((i for i in range(heading + 1, len(lines))
+                if lines[i].startswith(("### ", "## "))), len(lines))
+    for i in range(heading + 1, end):
+        m = META_RE.match(lines[i])
+        if m and m["label"] in values:
+            lines[i] = f"- **{m['label']}**: {values[m['label']]}".rstrip()
+    return "\n".join(lines)
+
+
+def _replace_status_line(text: str, counts: Counter) -> str:
+    """Update "- 狀態：..." above "## 項目". If someone deleted it, leave it out."""
+    lines = text.split("\n")
+    for i in range(lines.index(ITEMS_HEADING)):
+        if lines[i].startswith(STATUS_LINE_PREFIX):
+            lines[i] = _status_line(counts)
+            break
+    return "\n".join(lines)
+
+
+# Evidence that says nothing (DECISIONS.md, 2026-11-24, "What `mark` records").
+# Compared after removing spaces and punctuation, so "OK!" and "沒問題。" match too.
+LINK_RE = re.compile(r"https?://\S+", re.IGNORECASE)
+
+EMPTY_EVIDENCE = {"ok", "okay", "lgtm", "looksgood", "fine", "checked", "done",
+                  "沒問題", "確認過", "已確認", "沒事", "正常", "可以"}
+
+
+def _evidence_text(status: str, evidence: Optional[str],
+                   evidence_type: Optional[str]) -> str:
+    """Check the evidence and return the one line `mark` writes.
+
+    `verified` and `mismatch` need `evidence_type` and real evidence. Until the
+    interface change adds an `evidence_type` field, the type is kept at the
+    front of the text: "[inspect_sample] 撈 11/25 資料，一次 120 筆".
+    """
+    text = _one_line(evidence or "")
+    if evidence_type is not None and evidence_type not in VERIFY_TYPES:
+        raise ValueError(f"--type 寫的是 {evidence_type!r}，只能是：{', '.join(VERIFY_TYPES)}")
+    if status in ("verified", "mismatch"):
+        if evidence_type is None:
+            raise ValueError(f"標成 {status} 要附 --type，只能是：{', '.join(VERIFY_TYPES)}")
+        if not text:
+            raise ValueError(f"標成 {status} 要附證據：寫來源和具體結果（數字、格式或例子）")
+        if re.sub(r"[\W_]+", "", text).lower() in EMPTY_EVIDENCE:
+            raise ValueError(f"「{text}」不算證據：要寫來源和具體結果（數字、格式或例子），"
+                             "規範在 HANDOFF.md 的附錄")
+    if status == "verified" and evidence_type == "ask_owner" and not LINK_RE.search(text):
+        # Only checks that a link is there, not what is behind it (DECISIONS.md,
+        # 2026-12-02); PR review covers the rest.
+        raise ValueError("標成 verified 的 ask_owner 證據要附連結（例如 Discord 訊息或 issue 的網址），"
+                         "讓別人能自己去看；沒有連結的回答可以先附在 uncertain 或 mismatch 上")
+    if evidence_type is not None and text:
+        text = f"[{evidence_type}] {text}"
+    return text
