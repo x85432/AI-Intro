@@ -75,6 +75,24 @@ HANDOFF_MODEL=gemini-4-neon python scripts/run_prompt_eval.py --manifest tests/r
 - 兩個模型的結果都要報告，flash-lite 的 2 of 6 不會被取代。
 - 解讀方式先定好：neon 比 flash-lite 多抓到至少 2 題，才說「模型等級有明顯影響」。差距在 1 題以內，就說「看不出模型等級的差別」。
 
+### 更正：neon 跑不了，改用 `gemma-4-31b-it`（2026-12-15，跑之前定好）
+
+- neon 的 7 題全部在 1 秒內被拒絕（429），錯誤訊息寫免費額度上限為 0（`limit: 0 ... on Free Tier`）。所以 neon 沒有任何輸出，也不評分。這次失敗的紀錄留在 `docs/eval/real-issues-4-neon/`。
+- 我們對 key 能看到的每個文字模型各送一個很短的請求。結果：
+  - 現在能用：`gemini-3.5-flash-lite`、`gemma-4-26b-a4b-it`、`gemma-4-31b-it`
+  - 有額度，但當時一直回 503 或逾時：`gemini-3.5`～`3.8-flash`、`gemini-4-hydrogen`
+  - 沒有免費額度（429）：`gemini-4-neon`、`gemini-4-carbon`、`gemini-omni-flash-preview`
+  - 找不到（404）：`gemini-2.5` 系列、`gemini-4-argon`
+- 改用 `gemma-4-31b-it`，只跑這一個，不會再換。我們不確定它比 flash-lite 強，所以這是「換一個不同的模型」，不是「換更強的模型」。
+- 其他規則照上面不變。指令：
+
+```bash
+HANDOFF_MODEL=gemma-4-31b-it python scripts/run_prompt_eval.py --manifest tests/real_issue_cases/cases.json --out docs/eval/real-issues-gemma-4-31b
+```
+
+- 遇到 503 或逾時，用 `--resume --retry-errors` 繼續跑同一個模型。如果模型本身不支援 Handoff 的設定（例如 system instruction、JSON schema 或輸出上限），就照實記錄為「無法執行」，不為了這個模型修改 Handoff。
+- 解讀方式改成：兩個模型差距至少 2 題，才說「換模型結果明顯不同」。差距在 1 題以內，就說「這兩個模型看不出差別」。不推論到「更強的模型會不會比較好」。
+
 ## 限制
 
 - 每題只把有 bug 的檔案交給工具，等於幫它縮小了範圍；實際使用時會掃更多檔案。
