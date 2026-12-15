@@ -60,6 +60,21 @@ python scripts/run_prompt_eval.py --manifest tests/real_issue_cases/cases.json -
 
 主要結果只算 r01–r06：「Handoff flagged X of 6」。r07 另外寫。不論 X 是多少都照實寫，並附上這個資料夾的連結。
 
+## 換模型比較（2026-12-15 加入，跑之前定好）
+
+`gemini-3.5-flash-lite` 的結果出來後（`docs/eval/real-issues-flash-lite/`），我們想知道沒抓到的題目是因為模型太弱，還是因為只看程式碼本來就看不出來。所以再用一個更強的模型跑同樣的題目。
+
+- 只加試一個模型：`gemini-4-neon`。這是我們的 API key 能用的模型中，我們判斷最強的一個。不會再試其他模型，也不會挑分數好的那個來報告。
+- 題目、評分標準、`--hints none`、temperature 0 都不變，只換模型：
+
+```bash
+HANDOFF_MODEL=gemini-4-neon python scripts/run_prompt_eval.py --manifest tests/real_issue_cases/cases.json --out docs/eval/real-issues-4-neon
+```
+
+- 評分用上面同一份標準。第一個評分者已經看過 flash-lite 的結果，所以最好由沒看過的組員評分，或請組員另外獨立評一份。
+- 兩個模型的結果都要報告，flash-lite 的 2 of 6 不會被取代。
+- 解讀方式先定好：neon 比 flash-lite 多抓到至少 2 題，才說「模型等級有明顯影響」。差距在 1 題以內，就說「看不出模型等級的差別」。
+
 ## 限制
 
 - 每題只把有 bug 的檔案交給工具，等於幫它縮小了範圍；實際使用時會掃更多檔案。
