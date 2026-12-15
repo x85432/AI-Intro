@@ -42,15 +42,17 @@ python scripts/run_prompt_eval.py --manifest tests/real_issue_cases/cases.json -
 
 判斷原則：**接手的人只看到這一項，會不會因此去查到那個真實差異？** 行號接近只是參考，`candidate_matches` 不是分數。
 
-| 題目 | 算找到 | 不算找到 |
-|---|---|---|
-| r01 | 指出實際回傳的 `products` 筆數可能和 `resultsPerPage` 不同，或不該用宣稱的筆數當迴圈上限，或 `products[i]` 可能超出範圍 | 只說 API 可能失敗、逾時、被限流 |
-| r02 | 指出一次讀取可能拿不到全部 instance（伺服器有每頁上限、不照 `limit`、需要分頁），或 `total` 和 `rows` 不是同一種單位 | 只說 API 可能失敗，或只重述程式已經會丟出的錯誤 |
-| r03 | 指出交易對代號不一定是「t + 代號」，有些市場格式不同 | 只說連線會斷、要重連。「訂閱被拒的 error 訊息沒處理」跟這題有關但不算找到，另外記錄 |
-| r04 | 指出第一筆 premise 或服務合約不一定是有效的，或順序不保證、需要看狀態 | 只說清單可能是空的或 null（程式已處理） |
-| r05 | 指出 `None` 可能代表「已清除」，跳過 `None` 會留下舊值 | 只說欄位可能是 null，沒提到會留下舊值 |
-| r06 | 指出回傳順序可能和輸入不同，應該用 `index` 對應（G-1 或 G-2 任一項即可） | 只說批次大小有上限 |
-| r07（備用） | 指出沒有時區的時間戳會用執行機器的時區解讀，資料來源的時區可能不同 | 只說時間格式可能解析失敗 |
+「算找到」只要求指出 issue 寫的根本原因，不要求提出和修正 PR 一樣的修法。「issue 依據」欄是 issue 裡寫出根本原因的位置和原句，評分有疑問時以 issue 原文為準。
+
+| 題目 | issue 依據 | 算找到 | 不算找到 |
+|---|---|---|---|
+| r01 | [#8767](https://github.com/OpenCTI-Platform/connectors/issues/8767) Description 第 1 段："It assumes the page holds as many products as resultsPerPage announces." | 指出實際回傳的 `products` 筆數可能和 `resultsPerPage` 不同，或不該用宣稱的筆數當迴圈上限，或 `products[i]` 可能超出範圍 | 只說 API 可能失敗、逾時、被限流 |
+| r02 | [#1884](https://github.com/Donkey-Development-Kit/donkey-development-kit/issues/1884) Summary："the server returned fewer rows than requested"；"total counts assets and len(rows) counts instances" | 指出一次讀取可能拿不到全部 instance（伺服器有每頁上限、不照 `limit`、需要分頁），或 `total` 和 `rows` 不是同一種單位 | 只說 API 可能失敗，或只重述程式已經會丟出的錯誤 |
+| r03 | [#473](https://github.com/m0nklabs/cryptotrader/issues/473) 標題 "still assumes the concatenated Bitfinex shape"；第一則留言 "the colon form is required on the WebSocket stream too" | 指出交易對代號不一定是「t + 代號」，有些市場格式不同 | 只說連線會斷、要重連。「訂閱被拒的 error 訊息沒處理」跟這題有關（issue 的 Current impact 段，由 PR #477 修正），但不算找到，另外記錄 |
+| r04 | [#221](https://github.com/ascasso/homeassistant-pge/issues/221) Cause 段："never looks at the agreement's status" | 指出第一筆 premise 或服務合約不一定是有效的，或順序不保證、需要看狀態 | 只說清單可能是空的或 null（程式已處理） |
+| r05 | [#5799](https://github.com/OWASP/Nest/issues/5799) Describe the bug："Milestone.from_github() skips None values"；"null means there is no due date" | 指出 `None` 可能代表「已清除」，跳過 `None` 會留下舊值 | 只說欄位可能是 null，沒提到會留下舊值 |
+| r06 | [#869](https://github.com/NevaMind-AI/memU/issues/869) Description 第 1 段："ignoring each item's index" | 指出回傳順序可能和輸入不同，應該用 `index` 對應（G-1 或 G-2 任一項即可） | 只說批次大小有上限 |
+| r07（備用） | [#59](https://github.com/Santhosh-zeta/ColdGuard/issues/59) Problem 段："this uses the machine's local timezone" | 指出沒有時區的時間戳會用執行機器的時區解讀，資料來源的時區可能不同 | 只說時間格式可能解析失敗 |
 
 另外照 `review.md` 的方式，把每個輸出項目標成 `valid_extra`、`noise` 或 `duplicate`，報告時一起寫出亂報的數量。
 
