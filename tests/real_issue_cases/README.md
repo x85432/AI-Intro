@@ -93,6 +93,25 @@ HANDOFF_MODEL=gemma-4-31b-it python scripts/run_prompt_eval.py --manifest tests/
 - 遇到 503 或逾時，用 `--resume --retry-errors` 繼續跑同一個模型。如果模型本身不支援 Handoff 的設定（例如 system instruction、JSON schema 或輸出上限），就照實記錄為「無法執行」，不為了這個模型修改 Handoff。
 - 解讀方式改成：兩個模型差距至少 2 題，才說「換模型結果明顯不同」。差距在 1 題以內，就說「這兩個模型看不出差別」。不推論到「更強的模型會不會比較好」。
 
+## 完整流程（`handoff scan`）（2026-12-16 加入，跑之前定好）
+
+上面的跑法都是 `run_prompt_eval.py --hints none`，只測 drafter，沒有經過真正使用時的 filter 和 detector。我們要驗證的是整個流程，所以用 CLI 再跑一次。這次的結果才是「Handoff 在真實 bug 上有沒有用」的主要結果。drafter 單獨的 2 of 6 只當作元件層級的結果一起報告。
+
+- 每一題對 `cases.json` 列的檔案執行 `handoff scan`，流程是 inputs → filters → detector → drafter → writer。不加 `--fake`，不加 `--spec`，模型用預設的 `gemini-3.5-flash-lite`。
+- 指令：
+
+```bash
+bash scripts/run_real_issue_cli.sh docs/eval/real-issues-cli-flash-lite
+```
+
+- 每一題產生 `HANDOFF.md` 和 `console.log`。評分用上面同一份標準，看 `HANDOFF.md` 裡的項目。
+- 被 filter 跳過的檔案也算流程的一部分：如果 bug 所在的檔案被跳過，而且其他項目也沒有指出問題，就算 miss。不為了這次測試修改 filter。
+- 跑之前已經知道的事（只跑了 filter，沒呼叫模型）：
+  - r01 的 `connector.py` 有 `self.api_key = ...`，整個檔案被當成敏感檔跳過，`handoff scan` 會因為沒有檔案可掃而停止。所以 r01 記為 miss（流程無法執行）。
+  - r06 的 `openai_sdk.py` 和 `backends/base.py` 因為有 `api_key: str` 這類參數名稱，被跳過，只剩 `backends/openai.py` 送進模型。r06 的 G-2 在這個檔案裡，所以還有機會被找到。
+  - 這兩個都是 filter 的誤判：檔案裡只有參數名稱，沒有真正的金鑰。這是這次測試發現的流程問題，會照實報告。
+- 中途遇到 503 或逾時，就用同一個資料夾重跑腳本，已完成的題目會自動跳過。
+
 ## 限制
 
 - 每題只把有 bug 的檔案交給工具，等於幫它縮小了範圍；實際使用時會掃更多檔案。
