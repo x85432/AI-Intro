@@ -128,3 +128,14 @@ versus changed. Add new entries at the bottom.
   - The README status says what was not re-run (the real Gemini drafter, no outside author and receiver yet) instead of a plain "works".
 - **Verification:** On a fresh clone, `pytest` gives 317 passed. `scan examples/stream_demo --fake` wrote 3 items. `mark` refused `verified` with evidence `LGTM`, and accepted `mismatch` with `inspect_sample` and `verified` with `ask_owner` plus a link. No real LLM call was made.
 - **Known limitations:** The real Gemini path was not run (no API key). The tests in `tests/test_cli.py` replace `writer.mark` with a fake, so they would not have caught the missing `mark` on `main`; a test that runs the real `mark` through the CLI is still to be added.
+
+## Entry 12: `stream_demo` divide-by-zero fix (#27 review)
+
+- **Date:** 2026-12-22
+- **Author:** DanielTeng0811
+- **Tool and model:** Claude Code, Opus 5.6
+- **Prompt:** 「幫我修」 (“Fix it for me”), for the problem x85432 raised on #27: `minutes` can be 0 in `trend.py`.
+- **Output:** A guard in `examples/stream_demo/trend.py` that returns `flat` when two records share a timestamp, and `tests/test_stream_demo.py` with one test. Claude also wrote this entry, the commit and the first version of the PR description, at my request.
+- **What I kept or changed:** Nothing changed yet.
+- **Verification:** The new test fails with `ZeroDivisionError` on the old code and passes on the fixed code. All 318 tests pass. The demo output is unchanged, and every `line` in `expected.json` still points to the intended line.
+- **Known limitations:** Only equal timestamps are handled. Records that arrive in reverse order still give a negative interval; that is planted assumption G-4 and is left in on purpose.
