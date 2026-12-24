@@ -19,6 +19,8 @@ class TrendTracker:
             self.last_ts, self.last_avg = ts, avg
             return 'flat'
         minutes = (ts - self.last_ts).total_seconds() / 60
+        if minutes == 0:
+            return 'flat'
         change = (avg - self.last_avg) / minutes
         self.last_ts, self.last_avg = ts, avg
         if change > FLAT_THRESHOLD:
