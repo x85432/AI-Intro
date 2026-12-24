@@ -1,0 +1,5 @@
+Skipped tests/real_issue_cases/r06_memu_embedding/embedding/backends/base.py: sensitive file
+Skipped tests/real_issue_cases/r06_memu_embedding/embedding/openai_sdk.py: sensitive file
+Read 3 text file(s).
+Wrote 3 item(s) to docs/eval/real-issues-cli-flash-lite/r06_memu_embedding/HANDOFF.md.
+exit: 0
