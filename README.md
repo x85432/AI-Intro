@@ -64,7 +64,7 @@ access credentials, deploy or merge PRs.
 | AI misses an assumption (false negative) | `HANDOFF.md` is marked "AI-drafted, may be incomplete". The author adds items by hand, and the receiving engineer can add items too. |
 | LLM call fails, times out or returns malformed output | The CLI stops with a clear error, writes no partial `HANDOFF.md`, and still lists the mocks/fixtures found in step [2] so the author can write items by hand. |
 | Someone (or an AI agent) tries to mark an item `verified` | `mark` ([#31](https://github.com/x85432/AI-Intro/pull/31)) refuses `verified` without evidence others can reproduce. It cannot tell a person from an AI, so "the AI never marks `verified`" is a team rule, checked in the diff at commit time and in PR review. |
-| Input contains secrets (`.env`, keys) | Secret-looking files are skipped whole and listed before anything is sent to the LLM. The rules can miss secrets, so choose your input paths with care. `--spec` files are not checked yet, so `--spec` only works with `--fake`. |
+| Input contains secrets (`.env`, keys) | Secret-looking files are skipped whole and listed before anything is sent to the LLM, and sensitive `--spec` files are rejected before drafting. The rules can miss secrets, so choose your input paths with care. |
  
 ## How to run
 

@@ -139,3 +139,16 @@ versus changed. Add new entries at the bottom.
 - **What I kept or changed:** I kept the fix. I added a second test with my own numbers (18, 0, -18), because the first test only covered a rising temperature. Claude suggested testing a fall and wrote the code from my numbers.
 - **Verification:** The new test fails with `ZeroDivisionError` on the old code and passes on the fixed code. All 319 tests pass. The demo output is unchanged, and every `line` in `expected.json` still points to the intended line.
 - **Known limitations:** Only equal timestamps are handled. Records that arrive in reverse order still give a negative interval; that is planted assumption G-4 and is left in on purpose.
+
+## Entry 13: Filter `--spec` through `split_sensitive` and add CLI e2e tests
+
+- **Date:** 2026-12-24
+- **Author:** Cactex
+- **Tool and model:** Antigravity (Gemini)
+- **Prompt:** Check what PR I should add for CP3 after #34; implement `--spec` secret filtering in `handoff/cli.py` (removing the `--fake`-only restriction) and add real end-to-end CLI tests (`scan --fake` -> `mark`) in `tests/test_cli.py`.
+- **Output:** Updated `handoff/cli.py` so `--spec` passes through `filters.split_sensitive` in both real and fake modes and rejects sensitive specs; updated existing `--spec` unit tests and added end-to-end CLI tests in `tests/test_cli.py`.
+- **What I kept or changed:**
+  - Kept the `--spec` filtering flow and the generated end-to-end tests.
+  - Added `test_end_to_end_rescan_without_force_preserves_marked_evidence` myself to verify that re-running `scan` without `--force` after `mark` reports the marked count (`1/3`) and preserves the recorded evidence.
+- **Verification:** Ran `pytest` locally (`324 passed, 2 skipped`) and `git diff --check` (clean). No live Gemini API call was made.
+- **Known limitations:** End-to-end tests use --fake for drafting to avoid live API calls.

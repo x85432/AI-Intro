@@ -8,7 +8,7 @@ from unittest.mock import Mock, call
 
 import pytest
 
-from handoff import cli, inputs
+from handoff import cli, inputs, writer
 from handoff.fakes import FAKE_RESULT
 from handoff.models import DraftResult, MockHit, SourceFile
 
@@ -79,6 +79,10 @@ def test_scan_spec_and_output_arguments(pipeline, tmp_path):
     cli.main(["scan", "src", "--spec", "spec.md", "-o", "review.md", "--fake"])
 
     assert pipeline.collect.call_args_list == [call(["spec.md"]), call(["src"])]
+    assert pipeline.split_sensitive.call_args_list == [
+        call([SourceFile("spec.md", "規格\n")]),
+        call([SourceFile("src/code.py", "print('demo')")]),
+    ]
     assert pipeline.draft.call_args.kwargs == {"spec": "規格\n", "fake": True}
     assert pipeline.write.call_args == call(
         pipeline.draft.return_value, "review.md", scope=["src/code.py"], force=False
@@ -150,15 +154,37 @@ def test_scan_accepts_empty_spec_in_fake_mode(pipeline, tmp_path):
     assert pipeline.draft.call_args.kwargs["spec"] == ""
 
 
-def test_scan_blocks_unvalidated_spec_before_real_drafting(pipeline, tmp_path, capsys):
+def test_scan_accepts_non_sensitive_spec_for_real_drafting(pipeline, tmp_path):
     (tmp_path / "spec.md").write_text("synthetic spec", encoding="utf-8")
 
+    cli.main(["scan", "src", "--spec", "spec.md"])
+
+    assert pipeline.split_sensitive.call_args_list == [
+        call([SourceFile("spec.md", "synthetic spec")]),
+        call([SourceFile("src/code.py", "print('demo')")]),
+    ]
+    assert pipeline.draft.call_args.kwargs == {"spec": "synthetic spec", "fake": False}
+
+
+@pytest.mark.parametrize("fake", [False, True])
+def test_scan_rejects_sensitive_spec_before_drafting(pipeline, tmp_path, capsys, fake):
+    (tmp_path / "spec.md").write_text("synthetic secret marker", encoding="utf-8")
+    pipeline.split_sensitive.side_effect = lambda files: ([], [files[0].path])
+    argv = ["scan", "src", "--spec", "spec.md"] + (["--fake"] if fake else [])
+
     with pytest.raises(SystemExit) as error:
-        cli.main(["scan", "src", "--spec", "spec.md"])
+        cli.main(argv)
 
     assert error.value.code == 1
-    assert pipeline.mock_calls == []
-    assert "--spec requires --fake until PR 2" in capsys.readouterr().err
+    pipeline.split_sensitive.assert_called_once_with(
+        [SourceFile("spec.md", "synthetic secret marker")]
+    )
+    pipeline.detect.assert_not_called()
+    pipeline.draft.assert_not_called()
+    pipeline.write.assert_not_called()
+    err = capsys.readouterr().err
+    assert "--spec rejected sensitive file" in err
+    assert "synthetic secret marker" not in err
 
 
 @pytest.mark.parametrize("kind", ["missing", "directory", "binary", "oversized"])
@@ -441,3 +467,131 @@ def test_real_writer_overwrites_existing_output_with_force(real_writer_pipeline,
     assert text.startswith("# HANDOFF.md")
     assert "src/code.py:1" in text
     assert "Wrote 1 item(s) to HANDOFF.md" in capsys.readouterr().out
+
+
+# ---- End-to-end CLI integration tests (no mocked modules; uses --fake only to
+# avoid live LLM network calls).
+
+def test_end_to_end_scan_fake_and_mark_through_cli(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "consumer.py").write_text(
+        "def handle(record):\n    return record['value'] / 10\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "src" / ".env").write_text("GEMINI_API_KEY=not-for-llm\n", encoding="utf-8")
+    (tmp_path / "spec.md").write_text("Records arrive once per minute.\n", encoding="utf-8")
+    output = tmp_path / "HANDOFF.md"
+
+    cli.main(["scan", "src", "--spec", "spec.md", "--fake", "-o", str(output)])
+
+    scan_io = capsys.readouterr()
+    assert "Read 2 text file(s)." in scan_io.out
+    assert "Wrote 3 item(s) to" in scan_io.out
+    assert "Skipped src/.env: sensitive file" in scan_io.err
+    assert "not-for-llm" not in scan_io.err
+
+    cli.main([
+        "mark", "A-01", "mismatch",
+        "--evidence", "Sample after disconnect: 120 records in one push",
+        "--type", "inspect_sample",
+        "-f", str(output),
+    ])
+
+    mark_io = capsys.readouterr()
+    assert "Marked A-01 as mismatch" in mark_io.out
+    items = {item.id: item for item in writer.parse(str(output))}
+    assert items["A-01"].status == "mismatch"
+    assert items["A-01"].evidence == "[inspect_sample] Sample after disconnect: 120 records in one push"
+    assert "- 狀態：uncertain 2｜verified 0｜mismatch 1" in output.read_text(encoding="utf-8")
+
+
+def test_end_to_end_mark_enforces_verified_evidence_rules(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "consumer.py").write_text("x = 1\n", encoding="utf-8")
+    output = tmp_path / "HANDOFF.md"
+    cli.main(["scan", "src", "--fake", "-o", str(output)])
+    capsys.readouterr()
+    before = output.read_bytes()
+
+    with pytest.raises(SystemExit) as empty_err:
+        cli.main([
+            "mark", "A-01", "verified",
+            "--evidence", "LGTM",
+            "--type", "inspect_sample",
+            "-f", str(output),
+        ])
+    assert empty_err.value.code == 1
+    assert output.read_bytes() == before
+    assert "handoff: error:" in capsys.readouterr().err
+
+    with pytest.raises(SystemExit) as no_link_err:
+        cli.main([
+            "mark", "A-01", "verified",
+            "--evidence", "Cloud team confirmed on Discord",
+            "--type", "ask_owner",
+            "-f", str(output),
+        ])
+    assert no_link_err.value.code == 1
+    assert output.read_bytes() == before
+    assert "handoff: error:" in capsys.readouterr().err
+
+    cli.main([
+        "mark", "A-01", "verified",
+        "--evidence", "Cloud team confirmed in https://example.com/issues/1",
+        "--type", "ask_owner",
+        "-f", str(output),
+    ])
+    items = {item.id: item for item in writer.parse(str(output))}
+    assert items["A-01"].status == "verified"
+
+
+@pytest.mark.parametrize("filename, content", [
+    (".env", "normal looking text\n"),
+    ("spec.md", "GEMINI_API_KEY = 'super-secret-value-123'\n"),
+])
+def test_end_to_end_sensitive_spec_rejected_without_leaking_secret(
+    tmp_path, monkeypatch, capsys, filename, content
+):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "consumer.py").write_text("x = 1\n", encoding="utf-8")
+    spec = tmp_path / filename
+    spec.write_text(content, encoding="utf-8")
+    output = tmp_path / "HANDOFF.md"
+
+    with pytest.raises(SystemExit) as error:
+        cli.main(["scan", "src", "--spec", str(spec), "-o", str(output)])
+
+    assert error.value.code == 1
+    assert not output.exists()
+    captured = capsys.readouterr()
+    assert "--spec rejected sensitive file" in captured.err
+    assert "super-secret-value-123" not in captured.out
+    assert "super-secret-value-123" not in captured.err
+
+def test_end_to_end_rescan_without_force_preserves_marked_evidence(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "consumer.py").write_text("x = 1\n", encoding="utf-8")
+    output = tmp_path / "HANDOFF.md"
+
+    cli.main(["scan", "src", "--fake", "-o", str(output)])
+    cli.main([
+        "mark", "A-01", "mismatch",
+        "--evidence", "Sample log shows 50 records per batch",
+        "--type", "inspect_sample",
+        "-f", str(output),
+    ])
+    capsys.readouterr()
+    before = output.read_bytes()
+
+    with pytest.raises(SystemExit) as error:
+        cli.main(["scan", "src", "--fake", "-o", str(output)])
+
+    assert error.value.code == 1
+    assert output.read_bytes() == before
+    err = capsys.readouterr().err
+    assert "1/3" in err
+    assert "--force" in err
