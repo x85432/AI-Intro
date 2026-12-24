@@ -164,6 +164,87 @@ planned in docs/CP2_PLAN.md §4 #6.
 
 **Led by:** 吳弘叡 (x85432)
 
+## Decisions collected from pull requests
+
+> 2026-12-24 補記。CP2 回饋指出有些決定散在 PR 裡，所以把它們收進來。日期是當時的日期；What、Why 和
+> Alternative rejected 整理自各 PR 原文，沒有另外補理由。原文沒寫的就註明沒有記錄。
+
+### 2026-11-23 — Adopt the course PR template (#12)
+
+**What:** Use the course PR template, with our Decision section and a Code steward line added.
+
+**Why:** The course template asks what the AI did and how the change was checked; our old one did not.
+
+**Alternative rejected:** Keeping our Week 3 template; using the course template unchanged, because it has no Decision section.
+
+**Led by:** 鐘邦郡 (bonginn)
+
+### 2026-11-23 — Fix the interface in code first (#13)
+
+**What:** `handoff/models.py` defines the shared formats, each module has stub functions, `handoff/fakes.py` provides fake data, and `tests/test_contract.py` fails if they stop matching.
+
+**Why:** Four of us build in parallel. If each person invents their own formats, the pieces only break when we connect them, which is the same hidden-assumption problem our tool is about.
+
+**Alternative rejected:** Agreeing on formats only in prose, or having one person implement the whole pipeline first.
+
+**Led by:** 吳弘叡 (x85432)
+
+### 2026-11-28 — Default model `gemini-3.5-flash-lite` (#25; updates the 2026-11-23 Gemini entry)
+
+**What:** The default model changes from `gemini-3.6-flash` to `gemini-3.5-flash-lite`.
+
+**Why:** The previous model repeatedly returned 503/504 errors.
+
+**Alternative rejected:** Keep retrying, or mix models within one baseline.
+
+**Led by:** 鐘邦郡 (bonginn)
+
+### 2026-11-29 — Skip a sensitive file whole (#29)
+
+**What:** `filters.py` leaves out the whole file when its name or content looks sensitive, and lists the skipped paths.
+
+**Why:** Partial redaction could leave other sensitive content exposed. Whole-file exclusion also keeps the line numbers of the remaining files correct.
+
+**Alternative rejected:** Redacting only the matching lines.
+
+**Led by:** 方騏為 (Cactex)
+
+### 2026-11-29 — UI for `mark` in Phase 3 (#30)
+
+**What:** Build a UI for `mark` in Phase 3, not in CP2. The evidence rules stay.
+
+**Why:** In user testing, P1 found recording answers with `mark` cumbersome (`docs/design_rationale.md` §6.2, F2).
+
+**Alternative rejected:** Not recorded.
+
+**Status (2026-12-24):** Built as a web interface with an author view and a receiver view, shown in the demo video. PR: [#37](https://github.com/x85432/AI-Intro/pull/37).
+
+**Led by:** 吳弘叡 (x85432)
+
+## Phase 3 decisions
+
+> 2026-12-24 補記，整理方式同上。
+
+### 2026-12-12 — Record missing git metadata as `null` (#32)
+
+**What:** The prompt evaluation runner continues without git. It logs a warning and records `commit` and `dirty_worktree` as `null`. If either git query fails, both are `null`.
+
+**Why:** Evaluation should run in environments without git, and the missing information should stay visible. Using one rule for both fields keeps the fallback simple.
+
+**Alternative rejected:** Failing without git; recording `dirty_worktree` as `false`, which would present an unknown state as clean.
+
+**Led by:** 鐘邦郡 (bonginn)
+
+### 2026-12-14 — Bring `mark` into `main` with a new branch (#33, after CP2 feedback A1 and B4)
+
+**What:** #31 was merged into `x85432-test` by mistake, so `mark` never reached `main`. A new branch cut from `main` merges it, and the README says what was not re-run.
+
+**Why:** 沒有它，`main` 上的 scan → mark 走不完。從 `main` 切分支再合併，diff 只會有 #31 的內容。
+
+**Alternative rejected:** 直接把 `x85432-test` 開 PR 進 `main`，因為它落後 `main` 的 CLI 部分。
+
+**Led by:** 吳弘叡 (x85432)
+
 ## 2026-12-16 — Evaluate on real issues, with the full pipeline as the main result
 
 **What:** 用 6 個別人專案裡真的發生過、已經修好的 issue 測試 Handoff，以完整 `handoff scan` 的結果（0/6）作為主要結果。只跑 drafter 的結果（2/6）當作元件結果一起列出。題目和評分規則在執行前就先 commit。（2026-12-24 補記，[#35](https://github.com/x85432/AI-Intro/pull/35)）
@@ -212,8 +293,12 @@ planned in docs/CP2_PLAN.md §4 #6.
 | [#31](https://github.com/x85432/AI-Intro/pull/31) | x85432 | DanielTeng0811 | DanielTeng0811 | 2026-12-12 |
 | [#32](https://github.com/x85432/AI-Intro/pull/32) | bonginn | DanielTeng0811 | DanielTeng0811 | 2026-12-12 |
 | [#33](https://github.com/x85432/AI-Intro/pull/33) | x85432 | DanielTeng0811 | DanielTeng0811 | 2026-12-14 |
-| [#34](https://github.com/x85432/AI-Intro/pull/34) | DanielTeng0811 | Cactex（2026-12-24 由 x85432 改派） | —（2026-12-24 尚未合併） | — |
-| [#35](https://github.com/x85432/AI-Intro/pull/35) | x85432 | bonginn | —（2026-12-24 尚未合併） | — |
+| [#34](https://github.com/x85432/AI-Intro/pull/34) | DanielTeng0811 | Cactex（2026-12-24 由 x85432 改派） | Cactex | 2026-12-24 |
+| [#35](https://github.com/x85432/AI-Intro/pull/35) | x85432 | bonginn | bonginn | 2026-12-24 |
+| [#36](https://github.com/x85432/AI-Intro/pull/36) | DanielTeng0811 | Cactex | 寫這張表時尚未合併 | — |
+| [#37](https://github.com/x85432/AI-Intro/pull/37) | bonginn | DanielTeng0811 | x85432 | 2026-12-24 |
+| [#38](https://github.com/x85432/AI-Intro/pull/38) | bonginn | x85432 | 寫這張表時尚未合併 | — |
+| [#40](https://github.com/x85432/AI-Intro/pull/40) | Cactex | x85432 | x85432 | 2026-12-24 |
 
 **Why:** CP3 要求每人至少當過兩次 steward，並記在 `DECISIONS.md`；CP2 評語也指出這份紀錄只寫了第一任 steward。所以把散在各 PR 的紀錄整理到一處，並同時列出描述寫的人和實際合併的人，讓讀者自己核對。#34 改派給 Cactex，是因為整理後發現 Cactex 被寫為 steward 的紀錄只有一次。
 
@@ -229,14 +314,14 @@ planned in docs/CP2_PLAN.md §4 #6.
 | DanielTeng0811 | #7 |
 | 未合併 | #3 |
 
-已合併的 PR 裡，每人被寫為 steward 的次數，以及其中由本人合併的次數：
+已合併的 PR 裡（不含寫這張表時還沒合併的 #36、#38），每人被寫為 steward 的次數，以及其中由本人合併的次數：
 
 | 組員 | 被寫為 steward | 其中本人合併 |
 |---|---|---|
-| 吳弘叡 (x85432) | 4（#12、#15、#27、#28） | 3（#12、#27、#28） |
-| 鐘邦郡 (bonginn) | 3（#21、#22、#26） | 3（#21、#22、#26） |
-| 鄧皓澤 (DanielTeng0811) | 7（#23、#24、#25、#29、#31、#32、#33） | 4（#24、#31、#32、#33） |
-| 方騏為 (Cactex) | 1（#30） | 1（#30） |
+| 吳弘叡 (x85432) | 5（#12、#15、#27、#28、#40） | 4（#12、#27、#28、#40） |
+| 鐘邦郡 (bonginn) | 4（#21、#22、#26、#35） | 4（#21、#22、#26、#35） |
+| 鄧皓澤 (DanielTeng0811) | 8（#23、#24、#25、#29、#31、#32、#33、#37） | 4（#24、#31、#32、#33） |
+| 方騏為 (Cactex) | 2（#30、#34） | 2（#30、#34） |
 
 ## 2026-12-24 — CP3 user test: two participants, receiver asks the environment owner (supersedes the 4-participant design)
 
@@ -263,7 +348,7 @@ planned in docs/CP2_PLAN.md §4 #6.
 - 實際上只找到 1 位組外的人願意幫忙測試，由對方擔任接收者，不是計畫的 2 位。作者由組員 bonginn 扮演，正式環境負責人由組員 x85432 扮演。
 - `scan` 由 x85432 執行。作者 bonginn 看過清單的 3 個項目，沒有意見，所以交給接收者的清單和 AI 草稿相同（原記為沒有測到作者審清單，2026-12-24 依 x85432 說明更正）。這場沒有測到作者自己執行工具，也沒有作者修改清單的資料。
 - 接收者使用我們準備的 AI 環境協助：依主持人的提示下 prompt，決定保留哪些項目，由 AI 找證據並整理成文件。開放使用 AI 有兩個原因：可以用 AI，對方比較願意參加；也比較貼近現在的開發情境。原本的流程沒有寫這一點，結果只能算「人加 AI」的表現。
-- 初評：第一段問出 4/6，第二段多問出 1 個（缺值，來自工具列的 A-01）。還沒經過兩位組員各自評分。
+- 初評：第一段問出 4/6，第二段多問出 1 個（缺值，來自工具列的 A-01）。Cactex 之後獨立評分，總數相同，G-1 判為「無法判斷」（`user_testing/cp3_session/results/scoring_Cactex.md`）；還缺第二位組員的獨立評分。
 - 記錄在 `user_testing/cp3_session/results/receiver_record.md`。
 
 （這段補記由 Claude Code 依 x85432 的說明和測試檔案整理。）

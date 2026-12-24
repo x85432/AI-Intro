@@ -1,12 +1,13 @@
 # Walking skeleton worksheet
 
-> TODO(team): say here how this worksheet was made. If the session on 2026-11-23 did not use the
-> E3 worksheet, the course FAQ asks us to fill it in from memory and say so at the top, for
-> example: "Filled in from memory on 2026-11-29; we did not use the worksheet during the session."
-> If the E3 worksheet has different headings, copy them in and move the answers below.
+> We did not fill in this worksheet during the session. The facts below were added afterwards from
+> GitHub and git records (2026-11-29 and 2026-12-24). Where nothing was recorded,
+> we say so; we did not guess.
 
 - **Date:** 2026-11-23 (Mon)
-- **Present:** TODO (all four? who typed?)
+- **Present:** All four of us took part (from DanielTeng0811, 2026-12-24). Git shows commits that day from
+  x85432, bonginn and DanielTeng0811, and a review of #15 by Cactex at 23:06. Who typed was not recorded;
+  x85432 committed the shared interface (#13)
 - **Code steward at the time:** 吳弘叡 (x85432)
 - **Merged PR:** [#13 Skeleton/interface](https://github.com/x85432/AI-Intro/pull/13), merged 2026-11-23
 - **Plan entry:** `DECISIONS.md` → "2026-11-23 — Plan to get the main task running"
@@ -39,19 +40,22 @@ What each person started that day:
 
 | Piece | First PR | What happened next |
 |---|---|---|
-| ① | TODO (#23 was opened on 11/27) | #23, #26 open on 11/29 |
+| ① | #23, opened 11/27; no commit for this piece on 11/23 | #23 merged 12/02, #26 merged 12/12 |
 | ② | #14, opened 11/23 | closed; reopened as #28 (detector) and #27 (`stream_demo`) on 11/29 |
 | ③ | #15, opened 11/23 | changes requested by Cactex (3 issues), fixed, merged 11/29 |
-| ④ | TODO (#24 was opened on 11/28) | #24 open, changes requested by DanielTeng0811 |
+| ④ | #24, opened 11/28; x85432 wrote the shared interface (#13) on 11/23 | changes requested by DanielTeng0811, fixed, merged 12/12 |
 
-**Did it run end to end during the session?** TODO(team). What git shows: after #13, `main`
+**Did it run end to end during the session?** No. What git shows: after #13, `main`
 contained only stubs (`cli.main` itself raised `NotImplementedError`), so no command could run yet. The first time
-all pieces ran together was a temporary merge on 2026-11-29 (`docs/evaluation_report.md` §3.2).
+all pieces ran together was a temporary merge on 2026-11-29 (`docs/evaluation_report.md` §3.2). On `main`, scan to mark first
+worked on 2026-12-14 (`docs/merge_day.md`).
 
 ## 3. Open the PR together; the steward reviews on screen
 
 - PR: #13, opened and merged on 2026-11-23.
-- Review: TODO(team): what was said on screen, and who explained which piece.
+- Review: what was said on screen was not recorded. #13 was opened at 11:40 and merged at 11:42 (Taiwan time).
+  Its description asked for comments before that evening's session and planned to merge after it, so the
+  merge came before the discussion it asked for.
 - What the PR record shows: bonginn approved #13 **without a comment**, and the PR's "AI involvement"
   section still had template placeholder text. Group 11 found the placeholder in the Week 12 peer
   review ([#19](https://github.com/x85432/AI-Intro/issues/19)). This is why we rewrote three rules in
@@ -59,16 +63,19 @@ all pieces ran together was a temporary merge on 2026-11-29 (`docs/evaluation_re
 
 ## 4. Team check
 
-TODO(team): answer in your own words. Short and honest is fine.
+Drafted by Claude from the git record and confirmed by DanielTeng0811 on 2026-12-24. The other members have
+not added their view yet.
 
-- What worked?
-- What was awkward?
-- Who had the least chance to contribute, and why?
-- What would we do differently next time?
+- What worked? We agreed the shared formats and fake data first, so four people could build separately.
+- What was awkward? That day we only had the structure. No command ran yet, and the path first worked from
+  start to end on `main` on 12/14.
+- Who had the least chance to contribute, and why? No one stood out: everyone took part (DanielTeng0811's view).
+- What would we do differently next time? Make `main` run from start to end in the first week, and add
+  features after that.
 
 ## Biggest choice made (one line also goes into DECISIONS.md)
 
-TODO(team): write the one-line `DECISIONS.md` entry yourselves (our `AI_GUIDELINES.md` §1 #8: no AI
-for the reasoning in `DECISIONS.md`). Candidate facts: we faked ② and ③ with `handoff/fakes.py` and
-`--fake` so that ④ could start without waiting; we agreed the shared types before anyone wrote a
-piece.
+We fixed the shared data formats in code before anyone wrote a piece. The reason, as x85432 wrote it in
+[#13](https://github.com/x85432/AI-Intro/pull/13): "If each person invents their own formats, the pieces will
+only break when we connect them, which is the same hidden-assumption problem our tool is about." The rejected
+alternatives were agreeing on formats only in prose, or one person building the whole pipeline first.

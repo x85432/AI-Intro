@@ -153,9 +153,18 @@ versus changed. Add new entries at the bottom.
 - **Verification:** Ran `pytest` locally (`324 passed, 2 skipped`) and `git diff --check` (clean). No live Gemini API call was made.
 - **Known limitations:** End-to-end tests use --fake for drafting to avoid live API calls.
 
-## Entry 15: Real-issue evaluation and evidence index (#35)
+## Entry 14: Fill the gaps in the CP2 documents
 
-(Entry numbers were assigned while #36 and #40 were still open, so they may not be consecutive.)
+- **Date:** 2026-12-24
+- **Author:** DanielTeng0811
+- **Tool and model:** Claude Code, Opus 5.6
+- **Prompt:** 「我是希望可以把文件都補一補，被扣分的也把它補齊」 (“I want to fill in the documents, including the parts we lost points on”), with the CP2 feedback.
+- **Output:** Edits to `DECISIONS.md`, `README.md`, `docs/evaluation_report.md`, `docs/design_rationale.md`, `docs/merge_day.md` and `docs/walking_skeleton.md`; `docs/eval/stream-demo-2026-12-16/`. The reasons in the new `DECISIONS.md` entries are taken from the PR descriptions; Claude did not add its own.
+- **What I kept or changed:** My first sentence about the tool said 「前後端」. Claude suggested 「用假資料開發的人」 and 「接真實環境的人」, and I chose that, because the tool is useful for more than front end and back end. I confirmed that merge day was one online call, and I accepted Claude's drafts of the reflections.
+- **Verification:** Fresh clone of `main` (3d6c44b): 317 tests passed, and `scan --fake` then `mark` worked. Tests, `scan --fake` and `mark` were also run at every merge commit on `main` to fill the merge-day table.
+- **Known limitations:** The real Gemini drafter was not run on this date. Facts that nobody recorded are marked as not recorded.
+
+## Entry 15: Real-issue evaluation and evidence index (#35)
 
 - **Date:** 2026-12-15 to 2026-12-16; evidence index on 2026-12-24
 - **Author:** x85432
@@ -192,3 +201,14 @@ versus changed. Add new entries at the bottom.
   - The first rehearsal gave the receiver a full description of the real environment, and it found 5 of 6 differences without the list. The design was changed so that the receiver has to ask the environment owner.
 - **Verification:** Preliminary score: 4 of 6 planted differences asked about before the list, and 1 more after it (missing values, from item A-01). Claude Code did this scoring. Cactex then scored the session independently and got the same totals, with G-1 (batches) marked “cannot tell”; a second independent score is still missing. No tests: these files do not change the tool.
 - **Known limitations:** One receiver using AI, no control without the list, and an owner (me) who knew the answers and gave one hint. Times and the participant's background were not recorded. This does not show that handoffs get faster or safer.
+
+## Entry 17: Draft the CP3 report and score the final prompt run
+
+- **Date:** 2026-12-24
+- **Author:** DanielTeng0811
+- **Tool and model:** Claude Code, Opus 5.6
+- **Prompt:** 「報告可以先做嗎」 (“Can we do the report first?”), 「我想要你用latex寫」 (“I want you to write it in LaTeX”), and 「好就用這個」 (“OK, use this one”) to Claude's offer to draft scores for the 15 December run, for me or 鐘邦郡 to check.
+- **Output:** `report/Group23_CP3_report.tex`, the PDF built from it, and `docs/eval/final_prompt_scoring_draft.md`. Claude drafted every section of the report from the repository.
+- **What I kept or changed:** I asked for narrower margins and a different style, because the first version looked like our poster. I supplied who made the web interface, the video and the poster, and what felt tedious. I had the request for a comment from each member removed, because the assignment does not ask for it. I read the scoring draft and accepted it without changes. Claude first left the user test in #35 out of the report, because an earlier version of its record said it was an AI rehearsal; I confirmed that the receiver was a real person, and it was added with its limits.
+- **Verification:** The report compiles. The system prompt saved in the 15 December run was compared with `CLAUDE.md` on `main` and is identical.
+- **Known limitations:** The scores were drafted by an AI and accepted by one person. The date of user session 2 could not be confirmed.
