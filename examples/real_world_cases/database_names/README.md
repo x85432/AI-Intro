@@ -32,4 +32,10 @@ an additional detection of the same historical null-handling failure.
 
 This selected, reduced historical case can show whether the tool surfaces this
 assumption. It cannot establish that a human handoff occurred or measure overall
-bug-detection accuracy. No Gemini result has been recorded for this case yet.
+bug-detection accuracy.
+
+## Recorded result
+
+Gemini asked whether missing names arrive as the string `"NULL"` or Python
+`None` (A-03). It did not name the resulting `AttributeError`. See the
+[NetExec observation](../../../docs/research/netexec_1533_observation.md).

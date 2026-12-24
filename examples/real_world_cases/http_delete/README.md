@@ -19,11 +19,17 @@ The caller unconditionally parses the response as JSON. A successful DELETE
 can return HTTP 204 with an empty body. A useful handoff finding asks the service
 owner whether successful responses always contain valid JSON, including the
 empty-body/204 case, and describes the parsing failure. Generic statements that
-HTTP requests can fail do not establish a hit. No score has been assigned yet.
+HTTP requests can fail do not establish a hit.
+
+## Recorded result
+
+Gemini flagged the assumptions that the response contains valid JSON (A-01)
+and has a nonempty body (A-02). We counted these as one hit. See the
+[Requests observation](../../../docs/research/requests_4186_observation.md)
+and the [case study results](../../../docs/research/case_study_results.md).
 
 ## AI assistance
 
 User request: 「我想試試看我們的工具抓不抓得到 requests 一步一步教我」.
-Codex adapted the minimal caller and wrote these instructions. This is a new
-real-world-inspired evaluation case; no Gemini result is claimed, and it does
-not change the historical ten-case evaluation suite.
+Codex adapted the minimal caller and wrote these instructions. This case is
+separate from the historical ten-case evaluation suite.
