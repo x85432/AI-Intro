@@ -11,21 +11,7 @@
 - **Merged PR:** [#13 Skeleton/interface](https://github.com/x85432/AI-Intro/pull/13), merged 2026-11-23
 - **Plan entry:** `DECISIONS.md` → "2026-11-23 — Plan to get the main task running"
 
-## 1. One sentence: what does the tool do?
-
-TODO: each person's sentence, written alone before reading them aloud.
-
-| Who | Sentence |
-|---|---|
-| 吳弘叡 (x85432) | TODO |
-| 鐘邦郡 (bonginn) | TODO |
-| 鄧皓澤 (DanielTeng0811) | TODO |
-| 方騏為 (Cactex) | TODO |
-
-**Agreed sentence:** TODO. (For reference, the README says: "A Python-focused CLI that scans a
-project before integration and drafts a `HANDOFF.md` checklist for humans to review.")
-
-## 2. The path from input to output, and who builds what
+## 1. The path from input to output, and who builds what
 
 ```
 paths → ① collect + filter → ② detect → ③ draft (LLM) → ④ write HANDOFF.md
@@ -41,7 +27,7 @@ paths → ① collect + filter → ② detect → ③ draft (LLM) → ④ write 
 The shared types are in `handoff/models.py`. **"It runs"** was defined as: on our sample project,
 one command produces a `HANDOFF.md` with at least one item; ② and ③ may be faked.
 
-## 3. Build, then connect
+## 2. Build, then connect
 
 What #13 put on `main`: `handoff/models.py` (the shared types), `handoff/fakes.py` (`FAKE_FILES`,
 `FAKE_HITS`, `FAKE_RESULT`), one stub per piece that raises `NotImplementedError` with its owner's
@@ -62,7 +48,7 @@ What each person started that day:
 contained only stubs (`cli.main` itself raised `NotImplementedError`), so no command could run yet. The first time
 all pieces ran together was a temporary merge on 2026-11-29 (`docs/evaluation_report.md` §3.2).
 
-## 4. Open the PR together; the steward reviews on screen
+## 3. Open the PR together; the steward reviews on screen
 
 - PR: #13, opened and merged on 2026-11-23.
 - Review: TODO(team): what was said on screen, and who explained which piece.
@@ -71,7 +57,7 @@ all pieces ran together was a temporary merge on 2026-11-29 (`docs/evaluation_re
   review ([#19](https://github.com/x85432/AI-Intro/issues/19)). This is why we rewrote three rules in
   `AI_GUIDELINES.md` in #22: an approval now needs a comment on a specific line.
 
-## 5. Team check
+## 4. Team check
 
 TODO(team): answer in your own words. Short and honest is fine.
 
