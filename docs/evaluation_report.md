@@ -1,24 +1,24 @@
-# Interim evaluation report (CP2)
+# Evaluation report
 
-Group 23 · 2026-11-29 · Owner: 吳弘叡 (x85432). Prompt results from 鐘邦郡 (bonginn),
+Group 23 · 2026-11-29, updated 2026-12-24 · Owner: 吳弘叡 (x85432). Prompt results from 鐘邦郡 (bonginn),
 user testing from 方騏為 (Cactex).
 
-This is an interim report. It summarises the evidence we have on 2026-11-29 and lists what we
+This report started as our CP2 interim report. It was updated on 2026-12-24 with the rerun on `main`,
+one real Gemini run and the real-bug cases. It summarises our evidence and lists what we
 have **not** tested. Most of our evidence is about the pieces of the tool. We have no evidence
 yet that `HANDOFF.md` makes a real handoff faster or safer.
 
-> TODO(x85432): after merge day, re-run the commands in §3 on `main` and update the numbers.
-> Every number below comes from a branch or PR that was still open on 2026-11-29 unless it says
-> otherwise.
+§3.1 and §3.2 keep the 2026-11-29 results, which came from branches that were still open, next to the
+2026-12-24 results on `main`.
 
 ## 1. What we want to know
 
 | # | Question | How we answer it | Status |
 |---|---|---|---|
-| Q1 | Can someone outside the team use the tool, and does the checklist help them notice assumptions? | Two user-testing sessions (§4) | TODO(team): fill in §4 |
-| Q2 | Does the drafter find the assumptions we planted, without too much noise? | Prompt test suite: 10 cases with an answer key, one revision cycle | Done once (§2) |
-| Q3 | Does the pipeline run from input to `HANDOFF.md`, and does `mark` record evidence correctly? | Unit tests, contract tests, an end-to-end run on `examples/stream_demo` | Partly (§3) |
-| Q4 | Does a reviewed `HANDOFF.md` reduce the effort of a real handoff? | The CP1 study: 4 external participants, 2 with code + README, 2 with code + README + `HANDOFF.md` | Not started (Phase 3) |
+| Q1 | Can someone outside the team use the tool, and does the checklist help them notice assumptions? | Two user-testing sessions (§4) | Two sessions done; both have strong limits (§4) |
+| Q2 | Does the drafter find the assumptions we planted, without too much noise? | Prompt test suite: 10 cases with an answer key, one revision cycle; one real run on `stream_demo`; real bugs from public projects | Done once each (§2) |
+| Q3 | Does the pipeline run from input to `HANDOFF.md`, and does `mark` record evidence correctly? | Unit tests, contract tests, an end-to-end run on `examples/stream_demo` | Yes with fake data on `main` (§3); one real Gemini `scan` (§2.1) |
+| Q4 | Does a reviewed `HANDOFF.md` reduce the effort of a real handoff? | The CP1 study: 4 external participants, 2 with code + README, 2 with code + README + `HANDOFF.md` | **Not done. No data** |
 
 ## 2. Q2: Prompt test suite
 
@@ -48,8 +48,42 @@ What this shows:
 Limits:
 - The scores were drafted by an AI and accepted by bonginn. No second person scored them.
 - One run per prompt, so we do not know how much the results vary between runs.
-- The 10 cases are the set we tuned the prompt on. We have no held-out case yet.
+- The 10 cases are the set we tuned the prompt on. §2.2 has cases
+  that were not used for tuning.
 - The prompt suite calls the drafter directly. It does not go through `scan`.
+
+### 2.1 One real run of `scan` on `stream_demo` (2026-12-16)
+
+The real drafter, called through `scan` on `trend.py` and `simulator.py` without the answer key, wrote
+4 items. Of the 6 planted assumptions it found **2, found 1 partly and missed 3** (batching, units and
+record spacing). The output was in English. This is lower than the 8 of 9 on the prompt suite, which we
+also used for tuning. Output and scoring: `docs/eval/stream-demo-2026-12-16/`.
+
+### 2.2 Bugs from public projects
+
+We checked whether the draft raises the assumption behind bugs that really happened elsewhere. None of
+these cases was used to tune the prompt. The two groups were made differently, so read them separately:
+
+| Group | Input and method | Result |
+|---|---|---|
+| Six bugs closed in 2026 (OpenCTI, Donkey Kit, cryptotrader, PG&E billing, OWASP Nest, memU) | Original code before the fix, **full `handoff scan`**, as a user runs it | **0 of 6** |
+| The same six bugs | The drafter alone, no filter and no detector | 2 of 6 (Donkey Kit, memU) |
+| Three known issues (Requests #4186, NetExec #1533, pandas #51015) | Shortened copies that we wrote; each failure reproduced locally | 3 of 3, NetExec only partly |
+
+**The 0 of 6 is our main result**, because it is what a user gets. The poster and the video show 5 of 9:
+the drafter-only 2 of 6 plus the 3 shortened copies. That number does not describe the full tool.
+
+Why the full tool did worse (#35, `docs/eval/real-issues-cli-flash-lite/RESULTS.md`):
+- In 2 of the 6 cases the secret filter skipped the file with the bug, because it treats ordinary code
+  such as `api_key: str` as a secret.
+- The full run also produced fewer items than the drafter alone (19 against 64 over seven cases,
+  including one reserve case). We did not test why.
+
+Limits: six hand-picked cases, one run each, one scorer. The OWASP Nest case was first scored a hit in
+the drafter-only run and changed to a miss after comparing it with the written rule. For the three known
+issues the model ID and raw output were not saved.
+
+This shows whether the *draft* contains the problem. It does not show that a receiver would notice it.
 
 ## 3. Q3: Does the pipeline run?
 
@@ -68,6 +102,10 @@ into a temporary copy of `main` and ran `pytest`: **174 passed, 0 failed**.
 | `tests/test_detector.py` | 11 | DanielTeng0811 |
 | `tests/test_contract.py` | 4 | x85432 |
 
+**Rerun on `main` (3d6c44b), 2026-12-24, fresh clone: 317 passed, 0 failed.** `test_filters.py` 98,
+`test_inputs.py` 60, `test_cli.py` 58, `test_writer.py` 37, `test_drafter.py` 31,
+`test_prompt_eval.py` 16, `test_detector.py` 13, `test_contract.py` 4.
+
 The drafter tests use a fake model client. None of these tests call the real LLM.
 
 ### 3.2 End-to-end run on `examples/stream_demo`
@@ -83,8 +121,8 @@ Result on the temporary merge: the run **failed** at two points where the pieces
    parameter, so the scan stops with a `TypeError`. This is the interface change proposed in
    `DECISIONS.md` on 2026-11-24 that was never agreed.
 
-Update (2026-12-12): both causes are fixed on `main`, the filter in #29 and the `force` parameter
-in #24. We have not repeated this run on `main`, because the CLI (#26) is not merged yet.
+Both causes were fixed on 2026-12-12, the filter in #29 and the `force` parameter in #24. The rerun on
+`main` is at the end of this section.
 
 With both worked around by hand, the run wrote a 3-item `HANDOFF.md` (coverage table, items,
 appendix) and `mark` changed one item to `mismatch` with its evidence. Marking an item `verified`
@@ -98,10 +136,19 @@ confirmation was dropped on 2026-12-02, see `DECISIONS.md`). Two problems showed
   re-check after merge day.
 - The fake drafter always returns the same 3 items, so this run says nothing about item quality.
 
-So the format and `mark` work on fake data. The real drafter has not run through `scan` yet.
+**Rerun on `main` (3d6c44b), 2026-12-24, fresh clone, no workarounds:**
 
-> TODO(merge day): repeat this run on `main` without workarounds, and record the result here
-> and in `docs/merge_day.md`.
+| Step | Result |
+|---|---|
+| `scan` of `trend.py` and `simulator.py` with `--fake` | Wrote 3 items |
+| `mark A-01 mismatch` with `inspect_sample` evidence | Accepted; status line shows 1 mismatch |
+| `mark A-02 verified` with the evidence `ok` | Refused, exit code 1 |
+| Second `scan` to the same file | Refused, says 1 of 3 items is already marked |
+| `scan` of a folder that contains a `.env` | `.env` skipped and listed |
+| `scan` without `--fake` and without an API key | Clear error, no file written |
+
+The path works on `main` with fake data. When it first worked is recorded in `docs/merge_day.md`. The
+real drafter ran through `scan` once (§2.1); we have not repeated that on 2026-12-24.
 
 ### 3.3 Detector on `stream_demo`
 
@@ -116,8 +163,11 @@ little on this example.
 
 Details, one row per participant, are in `docs/design_rationale.md` §6.
 
-> TODO(team): summarise here in 3–5 lines: how many sessions and people, what they tried, the
-> two or three most important things we saw, and what we have not tested with users yet.
+We held two sessions with one outside participant each. In the first, P2 followed our process by hand,
+as an author. In the second, P1 used the tool as a receiver on a real lab project. Both found the idea
+useful, both got stuck on what to do next, and both found the workflow cumbersome. We have not tested an
+outside author and an outside receiver on the same handoff, a project whose answers were held back, or
+whether the checklist saves time.
 
 | | Session 1 | Session 2 |
 |---|---|---|
@@ -136,27 +186,29 @@ software; session 2's spec contained the answers. These are early observations o
 
 | Gap | Why it matters | Plan |
 |---|---|---|
-| The real LLM through `scan` on `stream_demo` | Q2 used the drafter alone; nobody has seen a real `HANDOFF.md` yet | First thing after merge day (bonginn) |
-| A held-out example project | We tuned the prompt on all 10 cases; CP2_PLAN asked for 3 example projects with 1 kept back, and only `stream_demo` exists | Phase 3 (DanielTeng0811) |
-| `stream_demo` as a test leaks its answer key | Scanning the folder also reads `expected.json`, which contains the planted assumptions and the real environment. A real run would send the answers to the model | Move `expected.json` out of the scanned folder, or scan only `trend.py` and `simulator.py` |
-| Secret filtering in a full scan | Implemented with unit tests in #29 (merged 2026-12-12), but not yet run through `scan` on `main`. `--spec` files are not checked, so `--spec` is refused without `--fake` (#26) | Cactex, before any test with real code |
-| Repeated runs and an independent scorer | One run per prompt, scored by AI and accepted by its author | Phase 3 |
+| Repeated real runs through `scan` | One run on 2026-12-16 (§2.1); we do not know how much results vary | Run it several times and report the range |
+| A held-out project with people | The real-bug cases (§2.2) were not used for tuning, but no person worked with them | An outside author and receiver on a project whose answers are held back |
+| `stream_demo` as a test leaks its answer key | Scanning the folder also reads `expected.json`, which contains the planted assumptions and the real environment. A real run would send the answers to the model | README step 2 scans only `trend.py` and `simulator.py`; the 2026-12-16 run did the same |
+| Secrets in `--spec` files | A `.env` in the scanned folder is skipped on `main` (§3.2), but `--spec` files are not checked, so `--spec` is refused without `--fake` (#26) | Not done |
+| Repeated runs and an independent scorer | One run per prompt, scored by AI and accepted by its author | Not done |
 | Output language | The revised prompt answers in English in 9 of 9 cases | Next prompt revision |
-| A real receiving engineer | P1 played the receiver in session 2. TODO(team): say whether P1 actually received that project in real life; if not, we still have no one who did a real handoff from the receiving side (same gap as CP1) | Phase 3 |
-| Rescanning a changed project | CP1's workflow flags changed items on rescan; we only refuse to overwrite an existing `HANDOFF.md` | Phase 3 |
-| Non-Python input and large projects | Only small Python files have been scanned | Phase 3 |
-| Q4, the comparative study | This is the main claim of the project and has no data yet | Phase 3: 4 participants, CP1 targets below |
+| A real receiving engineer | P1 played the receiver in session 2. TODO(Cactex): did P1 really receive that project? If not, we still have no one who did a real handoff from the receiving side (same gap as CP1) | Phase 3 |
+| Rescanning a changed project | CP1's workflow flags changed items on rescan; we only refuse to overwrite an existing `HANDOFF.md` | Not done |
+| Non-Python input and large projects | Only small Python files have been scanned | Not done |
+| Q4, the comparative study | This is the main claim of the project and has no data yet | Not done; the design and CP1 targets below still stand |
 
 CP1 targets for the study: at least 30% lower median integration time, no fewer successful
 completions, and both tool-group participants finding at least 5 of 6 seeded mismatches before
 their first live API call. With 4 participants the results will be preliminary.
 
-## 6. What we take from this so far
+## 6. What we take from this
 
 - The drafter can find the kind of assumption that caused the Interview 2 failure, on small
-  planted cases. That is the strongest evidence we have, and it is weak: 10 cases we tuned on, one
-  run, one scorer.
-- The pieces pass their own tests but did not fit together on 2026-11-29. We are integrating late:
-  the walking skeleton plan was a thin path that runs on 11/23, but before merge day `main` still
-  could not run a scan.
-- We cannot say anything yet about whether the tool helps a real handoff.
+  planted cases (8 of 9). On code it was not tuned on it finds much less: the full tool found
+  0 of 6 real bugs, and 2 of 6 planted assumptions in `stream_demo`, plus 1 partly.
+- The secret filter is the clearest thing to fix next: it hides files that only pass a key as a parameter.
+- So the draft is a starting point, not a complete list. This is why the author must review it and why
+  `HANDOFF.md` says it may be incomplete.
+- Passing tests did not mean a working tool. The path was planned for 11/23, but scan to mark first ran
+  on `main` on 2026-12-14, after the CP2 deadline.
+- We have no outcome data: we cannot say whether the tool makes a real handoff faster or safer.

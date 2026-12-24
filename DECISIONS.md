@@ -163,3 +163,107 @@ planned in docs/CP2_PLAN.md §4 #6.
 - 證據可以重現時，就讓 AI 標 `verified`：AI 標錯 `verified`，我們會以為沒問題，真正的問題就被忽略了。
 
 **Led by:** 吳弘叡 (x85432)
+
+## 2026-11-23 to 2026-12-22 — Code steward record
+
+> 2026-12-24 事後補記。之前的輪值沒有寫進這份檔案，下表依各 PR 說明的「Code steward」欄位整理。
+
+| Steward | PRs | Count |
+|---|---|---:|
+| 吳弘叡 (x85432) | 2026-09-21 起的第一任；#12, #15, #27, #28, #34 (open) | 5 PRs |
+| 鄧皓澤 (DanielTeng0811) | #23, #24, #25, #29, #31, #32, #33 | 7 PRs |
+| 鐘邦郡 (bonginn) | #21, #22, #26 | 3 PRs |
+| 方騏為 (Cactex) | #30 | 1 PR |
+
+#29 的說明寫 steward 是 Daniel，實際 review、approve 和合併的是 bonginn。
+
+## Decisions collected from pull requests
+
+> 2026-12-24 補記。CP2 回饋指出有些決定散在 PR 裡，所以把它們收進來。日期是當時的日期；What、Why 和
+> Alternative rejected 整理自各 PR 原文，沒有另外補理由。原文沒寫的就註明沒有記錄。
+
+### 2026-11-23 — Adopt the course PR template (#12)
+
+**What:** Use the course PR template, with our Decision section and a Code steward line added.
+
+**Why:** The course template asks what the AI did and how the change was checked; our old one did not.
+
+**Alternative rejected:** Keeping our Week 3 template; using the course template unchanged, because it has no Decision section.
+
+**Led by:** 鐘邦郡 (bonginn)
+
+### 2026-11-23 — Fix the interface in code first (#13)
+
+**What:** `handoff/models.py` defines the shared formats, each module has stub functions, `handoff/fakes.py` provides fake data, and `tests/test_contract.py` fails if they stop matching.
+
+**Why:** Four of us build in parallel. If each person invents their own formats, the pieces only break when we connect them, which is the same hidden-assumption problem our tool is about.
+
+**Alternative rejected:** Agreeing on formats only in prose, or having one person implement the whole pipeline first.
+
+**Led by:** 吳弘叡 (x85432)
+
+### 2026-11-28 — Default model `gemini-3.5-flash-lite` (#25; updates the 2026-11-23 Gemini entry)
+
+**What:** The default model changes from `gemini-3.6-flash` to `gemini-3.5-flash-lite`.
+
+**Why:** The previous model repeatedly returned 503/504 errors.
+
+**Alternative rejected:** Keep retrying, or mix models within one baseline.
+
+**Led by:** 鐘邦郡 (bonginn)
+
+### 2026-11-29 — Skip a sensitive file whole (#29)
+
+**What:** `filters.py` leaves out the whole file when its name or content looks sensitive, and lists the skipped paths.
+
+**Why:** Partial redaction could leave other sensitive content exposed. Whole-file exclusion also keeps the line numbers of the remaining files correct.
+
+**Alternative rejected:** Redacting only the matching lines.
+
+**Led by:** 方騏為 (Cactex)
+
+### 2026-11-29 — UI for `mark` in Phase 3 (#30)
+
+**What:** Build a UI for `mark` in Phase 3, not in CP2. The evidence rules stay.
+
+**Why:** In user testing, P1 found recording answers with `mark` cumbersome (`docs/design_rationale.md` §6.2, F2).
+
+**Alternative rejected:** Not recorded.
+
+**Status (2026-12-24):** Built as a web interface with an author view and a receiver view, shown in the demo video. PR: TODO(link).
+
+**Led by:** 吳弘叡 (x85432)
+
+## Phase 3 decisions
+
+> 2026-12-24 補記，整理方式同上。
+
+### 2026-12-12 — Record missing git metadata as `null` (#32)
+
+**What:** The prompt evaluation runner continues without git. It logs a warning and records `commit` and `dirty_worktree` as `null`. If either git query fails, both are `null`.
+
+**Why:** Evaluation should run in environments without git, and the missing information should stay visible. Using one rule for both fields keeps the fallback simple.
+
+**Alternative rejected:** Failing without git; recording `dirty_worktree` as `false`, which would present an unknown state as clean.
+
+**Led by:** 鐘邦郡 (bonginn)
+
+### 2026-12-14 — Bring `mark` into `main` with a new branch (#33, after CP2 feedback A1 and B4)
+
+**What:** #31 was merged into `x85432-test` by mistake, so `mark` never reached `main`. A new branch cut from `main` merges it, and the README says what was not re-run.
+
+**Why:** 沒有它，`main` 上的 scan → mark 走不完。從 `main` 切分支再合併，diff 只會有 #31 的內容。
+
+**Alternative rejected:** 直接把 `x85432-test` 開 PR 進 `main`，因為它落後 `main` 的 CLI 部分。
+
+**Led by:** 吳弘叡 (x85432)
+
+### 2026-12-15 — Evaluate on real bugs (#35)
+
+**What:** Test the drafter on six bugs from other projects, using the code before each fix. The cases and the selection rules were fixed before the tool was run. Other projects' code is downloaded by a script and not committed.
+
+**Why:** `tests/prompt_cases/` 的 10 題是我們自己出的，也拿來調 prompt。只選 2026 年才修好的 bug，降低模型訓練時看過的機會。
+
+**Alternative rejected:** Not recorded.
+
+**Led by:** 吳弘叡 (x85432)

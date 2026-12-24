@@ -80,20 +80,25 @@ CP2 計畫在讀檔後、偵測和 LLM 起草前過濾敏感檔案，後面只�
 | Session | Date | Participant | Outside the team? Background | Role they played (author / receiver) | What they used (version, command, example project) | What they did | Where they got stuck or confused (their words if possible) | What they found useful |
 |---|---|---|---|---|---|---|---|---|
 | 1 | Early November 2026 (exact date not recorded) | P2 | Yes. An internship colleague of a team member; works on LLM acceleration | Author side: lists the questions, then asks his mentor, who knows the real environment | Not the tool (it was not finished). We explained our process and he applied it by hand to his own work, which uses a development (pre-release) version of a driver SDK | Followed our steps to write down possible problems with the development environment before asking his mentor | Sometimes did not know what the next step of our process was. Some steps need files to be put in by hand, which is troublesome (paraphrased) | A good step-by-step way to find hidden problems; thinks the finished tool would give him more confidence when asking his mentor. Wants to try the real tool once it is built |
-| 2 | 2026-11-24 | P1 | Yes. A senior student in a team member's research lab | Receiver | One of the lab's own projects. Its existing handoff document is our answer key; we rewrote that document as a spec and scanned the project with it. TODO: version / exact command (real LLM or `--fake`) | Ran the tool on the project, then went through the generated `HANDOFF.md` and answered items with `mark` | Did not know how to answer the questions. `mark` did not feel smooth (paraphrased, not his exact words) | Felt it does remove some of the mismatch between the two sides, but it is still a lot of work; wants the experience to be smoother |
+| 2 | 2026-11-24 | P1 | Yes. A senior student in a team member's research lab | Receiver | One of the lab's own projects. Its existing handoff document is our answer key; we rewrote that document as a spec and scanned the project with it. TODO(Cactex): version and exact command (real LLM or `--fake`) | Ran the tool on the project, then went through the generated `HANDOFF.md` and answered items with `mark` | Did not know how to answer the questions. `mark` did not feel smooth (paraphrased, not his exact words) | Felt it does remove some of the mismatch between the two sides, but it is still a lot of work; wants the experience to be smoother |
 
 ### 6.2 Findings and what we did about them
 
 | # | What we saw (session, participant) | What we changed, or decided not to change, and why | DECISIONS.md entry |
 |---|---|---|---|
-| F1 | P1 (session 2) did not know how to answer the questions in `HANDOFF.md` | Not addressed yet. TODO(team): decide, or say it waits for the `mark` UI (F2) | — |
-| F2 | P1 (session 2) found recording answers with `mark` cumbersome; overall the tool felt useful but troublesome | Planned for Phase 3, not in CP2: a UI for `mark`, so the receiver does not type one command per item. The evidence rules stay | TODO: add the entry |
+| F1 | P1 (session 2) did not know how to answer the questions in `HANDOFF.md` | Not solved. Each item already gives an example request and a verification step, but P1 saw those and still got stuck. We have not tested a change for this | — |
+| F2 | P1 (session 2) found recording answers with `mark` cumbersome; overall the tool felt useful but troublesome | Planned for Phase 3, not in CP2: a UI for `mark`, so the receiver does not type one command per item. The evidence rules stay | 2026-11-29, UI for `mark` |
 | F3 | P2 (session 1) found the step-by-step process useful for finding hidden problems, and expects the tool to make him more confident when asking his mentor | No change: supports asking the other side questions instead of fixing code (§4.1) | — |
 | F4 | P2 (session 1) sometimes did not know the next step of our process; together with F1, both participants were unsure what to do at some point | The flow diagram in `docs/CP2_PLAN.md` §1 (`docs/images/pipeline_io.svg`, drawn 2026-11-23) shows every step from `scan` to `mark` with its input and output; README "How to run" lists the user's steps. Note: P1 still got stuck in session 2, after the diagram existed | — |
-| F5 | P2 (session 1) found the manual steps (putting files in by hand) troublesome; together with F2, both found the workflow cumbersome | Same plan as F2: a UI in Phase 3, not in CP2 | TODO: same entry as F2 |
+| F5 | P2 (session 1) found the manual steps (putting files in by hand) troublesome; together with F2, both found the workflow cumbersome | Same plan as F2: a UI in Phase 3, not in CP2 | 2026-11-29, UI for `mark` |
 
 Limits: in session 2 the spec was written from the handoff document we also use as the answer
 key, so the tool was given the answers. That session tells us about using the checklist (answering
 and marking), not about whether the tool finds assumptions on its own. In session 1, P2 did not use the tool:
-he followed our process by hand, so that session tests the idea and the steps, not the software. TODO(team): how many people, whether they were classmates or working engineers, and which
-parts of the tool they did not try (for example: real LLM, `mark`, the receiver role).
+he followed our process by hand, so that session tests the idea and the steps, not the software. There were two people, one per session: P1 is a senior student in a lab and P2 is an
+internship colleague. P2 did not try `scan`, `mark` or the receiver role. P1 did not try the author role.
+No session had an outside author and an outside receiver working on the same handoff.
+
+Phase 3 change: we built a web interface with an author view and a receiver view, so the receiver can
+record evidence without typing one command per item (F2). It is shown in the demo video. PR: TODO(link).
+The two sessions above took place before it, so they do not show whether it solves F1, F2 and F5.

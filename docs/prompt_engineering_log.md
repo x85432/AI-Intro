@@ -128,3 +128,14 @@ versus changed. Add new entries at the bottom.
   - The README status says what was not re-run (the real Gemini drafter, no outside author and receiver yet) instead of a plain "works".
 - **Verification:** On a fresh clone, `pytest` gives 317 passed. `scan examples/stream_demo --fake` wrote 3 items. `mark` refused `verified` with evidence `LGTM`, and accepted `mismatch` with `inspect_sample` and `verified` with `ask_owner` plus a link. No real LLM call was made.
 - **Known limitations:** The real Gemini path was not run (no API key). The tests in `tests/test_cli.py` replace `writer.mark` with a fake, so they would not have caught the missing `mark` on `main`; a test that runs the real `mark` through the CLI is still to be added.
+
+## Entry 13: Fill the gaps in the CP2 documents (Entry 12 is in #34)
+
+- **Date:** 2026-12-24
+- **Author:** DanielTeng0811
+- **Tool and model:** Claude Code, Opus 5.6
+- **Prompt:** 「我是希望可以把文件都補一補，被扣分的也把它補齊」 (“I want to fill in the documents, including the parts we lost points on”), with the CP2 feedback.
+- **Output:** Edits to `DECISIONS.md`, `README.md`, `docs/evaluation_report.md`, `docs/design_rationale.md`, `docs/merge_day.md` and `docs/walking_skeleton.md`; `docs/eval/stream-demo-2026-12-16/`. The reasons in the new `DECISIONS.md` entries are taken from the PR descriptions; Claude did not add its own.
+- **What I kept or changed:** TODO(Daniel): fill in after reading the diff.
+- **Verification:** Fresh clone of `main` (3d6c44b): 317 tests passed, and `scan --fake` then `mark` worked. Tests, `scan --fake` and `mark` were also run at every merge commit on `main` to fill the merge-day table.
+- **Known limitations:** The real Gemini drafter was not run on this date. Facts that only the team knows are still marked TODO.

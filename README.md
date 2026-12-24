@@ -1,11 +1,12 @@
 # AI-Intro — Mock-to-Real Handoff Checklist (Group 23, CSIC30216 Fall 2026)
  
-> **Status (2026-12-14):** the whole path is on `main`: file input, secret filtering, the
+> **Status (2026-12-24):** the whole path is on `main`: file input, secret filtering, the
 > detector, the LLM drafter (Gemini), the `HANDOFF.md` writer, `scan` and `mark`. On a fresh
 > clone, `scan --fake` followed by `mark` runs end to end (steps 1 and 3 in "How to run"), and
-> `pytest` passes. We have **not** re-run step 2 (the real Gemini drafter) after merging, and no
-> outside author and receiver have used the whole path yet. What we have and have not tested:
-> `docs/evaluation_report.md`.
+> `pytest` passes (317 tests, checked on 2026-12-24). Step 2 (the real Gemini drafter) ran once, on
+> 2026-12-16: it found 2 of the 6 planted assumptions and 1 partly
+> (`docs/eval/stream-demo-2026-12-16/`). No outside author and receiver have used the whole path
+> together yet. What we have and have not tested: `docs/evaluation_report.md`.
 
 ## The problem
  
@@ -121,11 +122,14 @@ pytest
   `writer.py`; shared types in `models.py`). `handoff/README.md` explains who owns which piece.
 - `CLAUDE.md` — the drafter's system prompt, sent to the model as is
 - `examples/stream_demo/` — sample project with six planted assumptions and its answer key
+- `examples/sensor_demo/` — the example from our demo video. `reader.py` works with the author's
+  `readings.json` and fails with `ValueError` on the receiver's `receiver.json`. Scan only `reader.py`
+  and `readings.json`; `receiver.json` is the answer
 - `tests/` — unit and contract tests; `tests/prompt_cases/` — the 10-case prompt test suite
 - `docs/prompt_card.md`, `docs/prompt_revisions.md`, `docs/eval/` — what the AI does, how it
   fails, and the prompt test results
 - `docs/design_rationale.md` — interaction design decisions and user-testing findings
-- `docs/evaluation_report.md` — interim evaluation (CP2), including what is not tested
+- `docs/evaluation_report.md` — evaluation, including what is not tested
 - `docs/walking_skeleton.md`, `docs/merge_day.md` — team-session worksheets
 - `DECISIONS.md` — decision log; `AI_GUIDELINES.md` — how our team uses AI tools
 - `docs/CP2_PLAN.md` — the Phase 2 work plan

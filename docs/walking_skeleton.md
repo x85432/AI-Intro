@@ -1,12 +1,12 @@
 # Walking skeleton worksheet
 
-> TODO(team): say here how this worksheet was made. If the session on 2026-11-23 did not use the
-> E3 worksheet, the course FAQ asks us to fill it in from memory and say so at the top, for
-> example: "Filled in from memory on 2026-11-29; we did not use the worksheet during the session."
-> If the E3 worksheet has different headings, copy them in and move the answers below.
+> We did not fill in this worksheet during the session. The facts below were added afterwards from
+> GitHub and git records (2026-11-29 and 2026-12-24). Lines marked TODO need the memory of the people
+> who were there; we did not guess them.
 
 - **Date:** 2026-11-23 (Mon)
-- **Present:** TODO (all four? who typed?)
+- **Present:** TODO(team): who was there, and who typed? Git shows commits that day from x85432, bonginn
+  and DanielTeng0811, and a review of #15 by Cactex at 23:06
 - **Code steward at the time:** 吳弘叡 (x85432)
 - **Merged PR:** [#13 Skeleton/interface](https://github.com/x85432/AI-Intro/pull/13), merged 2026-11-23
 - **Plan entry:** `DECISIONS.md` → "2026-11-23 — Plan to get the main task running"
@@ -19,7 +19,7 @@ TODO: each person's sentence, written alone before reading them aloud.
 |---|---|
 | 吳弘叡 (x85432) | TODO |
 | 鐘邦郡 (bonginn) | TODO |
-| 鄧皓澤 (DanielTeng0811) | TODO |
+| 鄧皓澤 (DanielTeng0811) | 用假資料開發的人，和接真實環境的人，資料格式或環境常常不一致。這個工具讓兩邊在交接時先確認，避免上線後才出大問題。（2026-12-24 補寫） |
 | 方騏為 (Cactex) | TODO |
 
 **Agreed sentence:** TODO. (For reference, the README says: "A Python-focused CLI that scans a
@@ -53,14 +53,15 @@ What each person started that day:
 
 | Piece | First PR | What happened next |
 |---|---|---|
-| ① | TODO (#23 was opened on 11/27) | #23, #26 open on 11/29 |
+| ① | #23, opened 11/27; no commit for this piece on 11/23 | #23 merged 12/02, #26 merged 12/12 |
 | ② | #14, opened 11/23 | closed; reopened as #28 (detector) and #27 (`stream_demo`) on 11/29 |
 | ③ | #15, opened 11/23 | changes requested by Cactex (3 issues), fixed, merged 11/29 |
-| ④ | TODO (#24 was opened on 11/28) | #24 open, changes requested by DanielTeng0811 |
+| ④ | #24, opened 11/28; x85432 wrote the shared interface (#13) on 11/23 | changes requested by DanielTeng0811, fixed, merged 12/12 |
 
-**Did it run end to end during the session?** TODO(team). What git shows: after #13, `main`
+**Did it run end to end during the session?** No. What git shows: after #13, `main`
 contained only stubs (`cli.main` itself raised `NotImplementedError`), so no command could run yet. The first time
-all pieces ran together was a temporary merge on 2026-11-29 (`docs/evaluation_report.md` §3.2).
+all pieces ran together was a temporary merge on 2026-11-29 (`docs/evaluation_report.md` §3.2). On `main`, scan to mark first
+worked on 2026-12-14 (`docs/merge_day.md`).
 
 ## 4. Open the PR together; the steward reviews on screen
 
@@ -73,12 +74,15 @@ all pieces ran together was a temporary merge on 2026-11-29 (`docs/evaluation_re
 
 ## 5. Team check
 
-TODO(team): answer in your own words. Short and honest is fine.
+Drafted by Claude from the git record and confirmed by DanielTeng0811 on 2026-12-24. The other members have
+not added their view yet.
 
-- What worked?
-- What was awkward?
-- Who had the least chance to contribute, and why?
-- What would we do differently next time?
+- What worked? We agreed the shared formats and fake data first, so four people could build separately.
+- What was awkward? That day we only had the structure. No command ran yet, and the path first worked from
+  start to end on `main` on 12/14.
+- Who had the least chance to contribute, and why? TODO(team)
+- What would we do differently next time? Make `main` run from start to end in the first week, and add
+  features after that.
 
 ## Biggest choice made (one line also goes into DECISIONS.md)
 
