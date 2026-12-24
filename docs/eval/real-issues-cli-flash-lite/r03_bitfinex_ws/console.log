@@ -1,0 +1,5 @@
+dropped coverage cell tests/real_issue_cases/r03_bitfinex_ws/api/websocket/bitfinex.py:60/errors: item None was dropped or unknown
+coverage for tests/real_issue_cases/r03_bitfinex_ws/api/websocket/bitfinex.py:60 has no answer for: errors
+Read 1 text file(s).
+Wrote 7 item(s) to docs/eval/real-issues-cli-flash-lite/r03_bitfinex_ws/HANDOFF.md.
+exit: 0

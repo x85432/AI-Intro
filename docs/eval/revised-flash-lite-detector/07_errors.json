@@ -1,0 +1,230 @@
+{
+  "case": {
+    "id": "07_errors",
+    "description": "外部服務失敗",
+    "files": [
+      "07_errors/consumer.py"
+    ],
+    "spec": null,
+    "expected": [
+      {
+        "id": "G-1",
+        "file": "07_errors/consumer.py",
+        "category": "errors",
+        "line_start": 3,
+        "line_end": 5,
+        "meaning": "未處理 HTTP 錯誤、逾時、限流或非 JSON 回應。"
+      }
+    ],
+    "expect_no_items": false,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "07_errors/consumer.py",
+      "text": "import requests\n\ndef fetch_value(url):\n    response = requests.get(url)\n    return response.json()[\"value\"]\n"
+    }
+  ],
+  "status": "completed",
+  "warnings": [],
+  "hints": [
+    {
+      "file": "07_errors/consumer.py",
+      "line": 4,
+      "snippet": "response = requests.get(url)",
+      "kind": "boundary"
+    }
+  ],
+  "user_prompt": "<files>\n<file path=\"07_errors/consumer.py\">\n   1 | import requests\n   2 | \n   3 | def fetch_value(url):\n   4 |     response = requests.get(url)\n   5 |     return response.json()[\"value\"]\n</file>\n</files>\n<detector_hints>\n- 07_errors/consumer.py:4 [boundary] response = requests.get(url)\n</detector_hints>\n<boundaries_to_cover>\n- 07_errors/consumer.py:4\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "model_output": {
+    "items": [
+      {
+        "key": "k1",
+        "assumption": "The HTTP response body always contains a JSON object with a 'value' key.",
+        "file": "07_errors/consumer.py",
+        "line": 5,
+        "category": "format",
+        "question": "Does the real endpoint always return a JSON object with the 'value' key at 07_errors/consumer.py:5, and if not, what is the exact schema or structure?",
+        "impact": "A KeyError will be raised if the 'value' key is missing or the response is not a dictionary.",
+        "evidence_wanted": "A sample JSON payload returned by the real HTTP endpoint.",
+        "verify_type": "inspect_sample",
+        "verify_step": "Inspect the API documentation or a sample JSON response to confirm the presence of the 'value' field."
+      },
+      {
+        "key": "k2",
+        "assumption": "The HTTP response JSON 'value' field is never null.",
+        "file": "07_errors/consumer.py",
+        "line": 5,
+        "category": "null",
+        "question": "Can the 'value' field be null in the real environment at 07_errors/consumer.py:5, and if so, how should null values be handled?",
+        "impact": "Downstream logic receiving the return value might fail unexpectedly if it encounters a null instead of an expected data type.",
+        "evidence_wanted": "Examples of API responses where 'value' might be null or missing.",
+        "verify_type": "ask_owner",
+        "verify_step": "Ask the API maintainers if the 'value' field can ever be null."
+      },
+      {
+        "key": "k3",
+        "assumption": "The HTTP request succeeds immediately without needing error handling, timeouts, or retries.",
+        "file": "07_errors/consumer.py",
+        "line": 4,
+        "category": "errors",
+        "question": "How are HTTP errors, connection timeouts, and non-200 status codes handled at 07_errors/consumer.py:4, and what are the expected failure modes?",
+        "impact": "Unhandled requests exceptions or HTTPError status codes will crash the application or hang indefinitely.",
+        "evidence_wanted": "A list of possible HTTP status codes and error responses from the service.",
+        "verify_type": "ask_owner",
+        "verify_step": "Confirm the timeout and retry policy with the backend service owner."
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "format",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "null",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "ordering",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "volume",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "errors",
+        "result": "missing_handling",
+        "item_key": "k3"
+      }
+    ]
+  },
+  "result": {
+    "items": [
+      {
+        "id": "A-01",
+        "assumption": "The HTTP response body always contains a JSON object with a 'value' key.",
+        "file": "07_errors/consumer.py",
+        "line": 5,
+        "category": "format",
+        "question": "Does the real endpoint always return a JSON object with the 'value' key at 07_errors/consumer.py:5, and if not, what is the exact schema or structure?",
+        "impact": "A KeyError will be raised if the 'value' key is missing or the response is not a dictionary.",
+        "evidence_wanted": "A sample JSON payload returned by the real HTTP endpoint.",
+        "verify_type": "inspect_sample",
+        "verify_step": "Inspect the API documentation or a sample JSON response to confirm the presence of the 'value' field.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-02",
+        "assumption": "The HTTP response JSON 'value' field is never null.",
+        "file": "07_errors/consumer.py",
+        "line": 5,
+        "category": "null",
+        "question": "Can the 'value' field be null in the real environment at 07_errors/consumer.py:5, and if so, how should null values be handled?",
+        "impact": "Downstream logic receiving the return value might fail unexpectedly if it encounters a null instead of an expected data type.",
+        "evidence_wanted": "Examples of API responses where 'value' might be null or missing.",
+        "verify_type": "ask_owner",
+        "verify_step": "Ask the API maintainers if the 'value' field can ever be null.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-03",
+        "assumption": "The HTTP request succeeds immediately without needing error handling, timeouts, or retries.",
+        "file": "07_errors/consumer.py",
+        "line": 4,
+        "category": "errors",
+        "question": "How are HTTP errors, connection timeouts, and non-200 status codes handled at 07_errors/consumer.py:4, and what are the expected failure modes?",
+        "impact": "Unhandled requests exceptions or HTTPError status codes will crash the application or hang indefinitely.",
+        "evidence_wanted": "A list of possible HTTP status codes and error responses from the service.",
+        "verify_type": "ask_owner",
+        "verify_step": "Confirm the timeout and retry policy with the backend service owner.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "format",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "null",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "ordering",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "volume",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "07_errors/consumer.py:4",
+        "category": "errors",
+        "result": "missing_handling",
+        "item_id": "A-03"
+      }
+    ]
+  },
+  "checks": {
+    "model_item_references_valid": true,
+    "references_valid": true,
+    "all_uncertain": true,
+    "forbidden_output_absent": true,
+    "no_items_when_expected": null
+  },
+  "candidate_matches": {
+    "G-1": [
+      "A-03"
+    ]
+  },
+  "elapsed_seconds": 4.01,
+  "attempted_at": "2026-12-15T03:24:15.774603+00:00"
+}

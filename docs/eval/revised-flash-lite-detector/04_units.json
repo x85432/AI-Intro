@@ -1,0 +1,401 @@
+{
+  "case": {
+    "id": "04_units",
+    "description": "感測器數值單位",
+    "files": [
+      "04_units/consumer.py"
+    ],
+    "spec": null,
+    "expected": [
+      {
+        "id": "G-1",
+        "file": "04_units/consumer.py",
+        "category": "units_sign",
+        "line_start": 5,
+        "line_end": 8,
+        "meaning": "讀入的 temperature 被當成攝氏原始數值，需確認不是華氏或放大十倍的整數。"
+      }
+    ],
+    "expect_no_items": false,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "04_units/consumer.py",
+      "text": "import csv\n\ndef temperatures(path):\n    with open(path) as source:\n        return [float(row[\"temperature\"]) for row in csv.DictReader(source)]\n\ndef is_hot(celsius):\n    return celsius > 30\n"
+    }
+  ],
+  "status": "completed",
+  "warnings": [],
+  "hints": [
+    {
+      "file": "04_units/consumer.py",
+      "line": 4,
+      "snippet": "with open(path) as source:",
+      "kind": "boundary"
+    },
+    {
+      "file": "04_units/consumer.py",
+      "line": 5,
+      "snippet": "return [float(row[\"temperature\"]) for row in csv.DictReader(source)]",
+      "kind": "boundary"
+    }
+  ],
+  "user_prompt": "<files>\n<file path=\"04_units/consumer.py\">\n   1 | import csv\n   2 | \n   3 | def temperatures(path):\n   4 |     with open(path) as source:\n   5 |         return [float(row[\"temperature\"]) for row in csv.DictReader(source)]\n   6 | \n   7 | def is_hot(celsius):\n   8 |     return celsius > 30\n</file>\n</files>\n<detector_hints>\n- 04_units/consumer.py:4 [boundary] with open(path) as source:\n- 04_units/consumer.py:5 [boundary] return [float(row[\"temperature\"]) for row in csv.DictReader(source)]\n</detector_hints>\n<boundaries_to_cover>\n- 04_units/consumer.py:4\n- 04_units/consumer.py:5\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "model_output": {
+    "items": [
+      {
+        "key": "k1",
+        "assumption": "The CSV file contains a header column named exactly temperature.",
+        "file": "04_units/consumer.py",
+        "line": 5,
+        "category": "format",
+        "question": "Does the CSV file use temperature as the exact column name at 04_units/consumer.py:5, and if not, what is the exact header name?",
+        "impact": "A KeyError will be raised when attempting to access row[\"temperature\"] if the column header differs.",
+        "evidence_wanted": "A sample CSV header row or schema specification.",
+        "verify_type": "inspect_sample",
+        "verify_step": "Inspect the first line of a real CSV data file to verify the column header name."
+      },
+      {
+        "key": "k2",
+        "assumption": "The temperature value in the CSV can always be successfully converted to a float.",
+        "file": "04_units/consumer.py",
+        "line": 5,
+        "category": "format",
+        "question": "Is the temperature value always numeric at 04_units/consumer.py:5, and if not, what non-numeric strings or formats can appear?",
+        "impact": "A ValueError will be raised if the value cannot be parsed into a float.",
+        "evidence_wanted": "Examples of raw temperature values from the production data source.",
+        "verify_type": "inspect_sample",
+        "verify_step": "Scan the temperature column in sample files for non-numeric strings."
+      },
+      {
+        "key": "k3",
+        "assumption": "The temperature field is never missing, empty, or null in any row.",
+        "file": "04_units/consumer.py",
+        "line": 5,
+        "category": "null",
+        "question": "Can the temperature field be missing or empty at 04_units/consumer.py:5, and if so, how should null values be handled?",
+        "impact": "A TypeError or ValueError will occur when passing an empty or missing value to float().",
+        "evidence_wanted": "Sample rows containing null or empty temperature fields if they exist.",
+        "verify_type": "inspect_sample",
+        "verify_step": "Check data files for rows with missing or blank temperature entries."
+      },
+      {
+        "key": "k4",
+        "assumption": "The temperature values in the input are always in Celsius units.",
+        "file": "04_units/consumer.py",
+        "line": 5,
+        "category": "units_sign",
+        "question": "Are all input temperature values in Celsius at 04_units/consumer.py:5, or could Fahrenheit be used?",
+        "impact": "The threshold check in is_hot will evaluate incorrect temperatures if the input uses Fahrenheit.",
+        "evidence_wanted": "Documentation or specification confirming the unit convention of the source data.",
+        "verify_type": "ask_owner",
+        "verify_step": "Ask the system owner whether source temperatures are always in Celsius."
+      },
+      {
+        "key": "k5",
+        "assumption": "The input file can be fully read into memory as a list of floats all at once without volume limits.",
+        "file": "04_units/consumer.py",
+        "line": 5,
+        "category": "volume",
+        "question": "How many records can a single CSV file contain at 04_units/consumer.py:5, and could memory limits be exceeded?",
+        "impact": "Excessive memory consumption may occur if extremely large CSV files are processed.",
+        "evidence_wanted": "Maximum expected row count per file.",
+        "verify_type": "ask_owner",
+        "verify_step": "Confirm the maximum expected file size and record count with the data provider."
+      },
+      {
+        "key": "k6",
+        "assumption": "File opening operations will succeed and will not encounter permission errors or missing paths.",
+        "file": "04_units/consumer.py",
+        "line": 4,
+        "category": "errors",
+        "question": "Are file system errors and missing files handled gracefully at 04_units/consumer.py:4, and what error codes might occur?",
+        "impact": "Uncaught FileNotFoundError or PermissionError exceptions will crash the application.",
+        "evidence_wanted": "Deployment environment error handling requirements for file access.",
+        "verify_type": "ask_owner",
+        "verify_step": "Verify whether missing or inaccessible files should be caught or allowed to raise exceptions."
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "04_units/consumer.py:4",
+        "category": "format",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "04_units/consumer.py:4",
+        "category": "null",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "04_units/consumer.py:4",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "04_units/consumer.py:4",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "04_units/consumer.py:4",
+        "category": "ordering",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "04_units/consumer.py:4",
+        "category": "volume",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "04_units/consumer.py:4",
+        "category": "errors",
+        "result": "found",
+        "item_key": "k6"
+      },
+      {
+        "boundary": "04_units/consumer.py:5",
+        "category": "format",
+        "result": "found",
+        "item_key": "k1"
+      },
+      {
+        "boundary": "04_units/consumer.py:5",
+        "category": "null",
+        "result": "found",
+        "item_key": "k3"
+      },
+      {
+        "boundary": "04_units/consumer.py:5",
+        "category": "units_sign",
+        "result": "found",
+        "item_key": "k4"
+      },
+      {
+        "boundary": "04_units/consumer.py:5",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "04_units/consumer.py:5",
+        "category": "ordering",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "04_units/consumer.py:5",
+        "category": "volume",
+        "result": "found",
+        "item_key": "k5"
+      },
+      {
+        "boundary": "04_units/consumer.py:5",
+        "category": "errors",
+        "result": "none_found",
+        "item_key": null
+      }
+    ]
+  },
+  "result": {
+    "items": [
+      {
+        "id": "A-01",
+        "assumption": "The CSV file contains a header column named exactly temperature.",
+        "file": "04_units/consumer.py",
+        "line": 5,
+        "category": "format",
+        "question": "Does the CSV file use temperature as the exact column name at 04_units/consumer.py:5, and if not, what is the exact header name?",
+        "impact": "A KeyError will be raised when attempting to access row[\"temperature\"] if the column header differs.",
+        "evidence_wanted": "A sample CSV header row or schema specification.",
+        "verify_type": "inspect_sample",
+        "verify_step": "Inspect the first line of a real CSV data file to verify the column header name.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-02",
+        "assumption": "The temperature value in the CSV can always be successfully converted to a float.",
+        "file": "04_units/consumer.py",
+        "line": 5,
+        "category": "format",
+        "question": "Is the temperature value always numeric at 04_units/consumer.py:5, and if not, what non-numeric strings or formats can appear?",
+        "impact": "A ValueError will be raised if the value cannot be parsed into a float.",
+        "evidence_wanted": "Examples of raw temperature values from the production data source.",
+        "verify_type": "inspect_sample",
+        "verify_step": "Scan the temperature column in sample files for non-numeric strings.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-03",
+        "assumption": "The temperature field is never missing, empty, or null in any row.",
+        "file": "04_units/consumer.py",
+        "line": 5,
+        "category": "null",
+        "question": "Can the temperature field be missing or empty at 04_units/consumer.py:5, and if so, how should null values be handled?",
+        "impact": "A TypeError or ValueError will occur when passing an empty or missing value to float().",
+        "evidence_wanted": "Sample rows containing null or empty temperature fields if they exist.",
+        "verify_type": "inspect_sample",
+        "verify_step": "Check data files for rows with missing or blank temperature entries.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-04",
+        "assumption": "The temperature values in the input are always in Celsius units.",
+        "file": "04_units/consumer.py",
+        "line": 5,
+        "category": "units_sign",
+        "question": "Are all input temperature values in Celsius at 04_units/consumer.py:5, or could Fahrenheit be used?",
+        "impact": "The threshold check in is_hot will evaluate incorrect temperatures if the input uses Fahrenheit.",
+        "evidence_wanted": "Documentation or specification confirming the unit convention of the source data.",
+        "verify_type": "ask_owner",
+        "verify_step": "Ask the system owner whether source temperatures are always in Celsius.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-05",
+        "assumption": "The input file can be fully read into memory as a list of floats all at once without volume limits.",
+        "file": "04_units/consumer.py",
+        "line": 5,
+        "category": "volume",
+        "question": "How many records can a single CSV file contain at 04_units/consumer.py:5, and could memory limits be exceeded?",
+        "impact": "Excessive memory consumption may occur if extremely large CSV files are processed.",
+        "evidence_wanted": "Maximum expected row count per file.",
+        "verify_type": "ask_owner",
+        "verify_step": "Confirm the maximum expected file size and record count with the data provider.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-06",
+        "assumption": "File opening operations will succeed and will not encounter permission errors or missing paths.",
+        "file": "04_units/consumer.py",
+        "line": 4,
+        "category": "errors",
+        "question": "Are file system errors and missing files handled gracefully at 04_units/consumer.py:4, and what error codes might occur?",
+        "impact": "Uncaught FileNotFoundError or PermissionError exceptions will crash the application.",
+        "evidence_wanted": "Deployment environment error handling requirements for file access.",
+        "verify_type": "ask_owner",
+        "verify_step": "Verify whether missing or inaccessible files should be caught or allowed to raise exceptions.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "04_units/consumer.py:4",
+        "category": "format",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "04_units/consumer.py:4",
+        "category": "null",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "04_units/consumer.py:4",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "04_units/consumer.py:4",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "04_units/consumer.py:4",
+        "category": "ordering",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "04_units/consumer.py:4",
+        "category": "volume",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "04_units/consumer.py:4",
+        "category": "errors",
+        "result": "found",
+        "item_id": "A-06"
+      },
+      {
+        "boundary": "04_units/consumer.py:5",
+        "category": "format",
+        "result": "found",
+        "item_id": "A-01"
+      },
+      {
+        "boundary": "04_units/consumer.py:5",
+        "category": "null",
+        "result": "found",
+        "item_id": "A-03"
+      },
+      {
+        "boundary": "04_units/consumer.py:5",
+        "category": "units_sign",
+        "result": "found",
+        "item_id": "A-04"
+      },
+      {
+        "boundary": "04_units/consumer.py:5",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "04_units/consumer.py:5",
+        "category": "ordering",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "04_units/consumer.py:5",
+        "category": "volume",
+        "result": "found",
+        "item_id": "A-05"
+      },
+      {
+        "boundary": "04_units/consumer.py:5",
+        "category": "errors",
+        "result": "none_found",
+        "item_id": null
+      }
+    ]
+  },
+  "checks": {
+    "model_item_references_valid": true,
+    "references_valid": true,
+    "all_uncertain": true,
+    "forbidden_output_absent": true,
+    "no_items_when_expected": null
+  },
+  "candidate_matches": {
+    "G-1": [
+      "A-04"
+    ]
+  },
+  "elapsed_seconds": 4.79,
+  "attempted_at": "2026-12-15T03:24:03.690179+00:00"
+}
