@@ -1,0 +1,31 @@
+{
+  "recorded_at_utc": "2026-12-16T16:35:37.257614+00:00",
+  "scope": "Local synthetic connection double; no database or network",
+  "python": "3.11.2",
+  "records": [
+    {
+      "input": "EXAMPLE\\alice",
+      "result": [
+        {
+          "rid": 0,
+          "domain": "EXAMPLE",
+          "username": "alice"
+        }
+      ]
+    },
+    {
+      "input": "NULL",
+      "result": []
+    },
+    {
+      "input": null,
+      "error_type": "AttributeError",
+      "error": "'NoneType' object has no attribute 'split'"
+    },
+    {
+      "input": "alice",
+      "error_type": "IndexError",
+      "error": "list index out of range"
+    }
+  ]
+}
