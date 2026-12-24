@@ -73,7 +73,7 @@ resolution kept only one side and lost `_status_line` and the `mark` tests; it w
   after #33 on 2026-12-14
 - **Left over → GitHub issues for Phase 3:** #16, #17, #18 and #20 were opened on 2026-11-25 and are
   still open. From review: a test that runs the real `mark` through the CLI (#33), and the divide-by-zero
-  in `stream_demo` (raised in #27, fixed in #34, not merged yet)
+  in `stream_demo` (raised in #27, fixed in #34, merged on 2026-12-24)
 - **What the record shows:** the full test suite passed after every merge and still did not reveal that
   `mark` was missing, because `tests/test_cli.py` replaces it with a fake. The wrong base branch on #31
   was only noticed two days later.

@@ -3,7 +3,7 @@
 > **Status (2026-12-24):** the whole path is on `main`: file input, secret filtering, the
 > detector, the LLM drafter (Gemini), the `HANDOFF.md` writer, `scan` and `mark`. On a fresh
 > clone, `scan --fake` followed by `mark` runs end to end (steps 1 and 3 in "How to run"), and
-> `pytest` passes (317 tests, checked on 2026-12-24). Step 2 (the real Gemini drafter) ran once, on
+> `pytest` passes (347 tests, checked on 2026-12-24). Step 2 (the real Gemini drafter) ran once, on
 > 2026-12-16: it found 2 of the 6 planted assumptions and 1 partly
 > (`docs/eval/stream-demo-2026-12-16/`). No outside author and receiver have used the whole path
 > together yet. What we have and have not tested: `docs/evaluation_report.md`.
