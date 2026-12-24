@@ -136,6 +136,6 @@ versus changed. Add new entries at the bottom.
 - **Tool and model:** Claude Code, Opus 5.6
 - **Prompt:** 「我是希望可以把文件都補一補，被扣分的也把它補齊」 (“I want to fill in the documents, including the parts we lost points on”), with the CP2 feedback.
 - **Output:** Edits to `DECISIONS.md`, `README.md`, `docs/evaluation_report.md`, `docs/design_rationale.md`, `docs/merge_day.md` and `docs/walking_skeleton.md`; `docs/eval/stream-demo-2026-12-16/`. The reasons in the new `DECISIONS.md` entries are taken from the PR descriptions; Claude did not add its own.
-- **What I kept or changed:** TODO(Daniel): fill in after reading the diff.
+- **What I kept or changed:** My first sentence about the tool said 「前後端」. Claude suggested 「用假資料開發的人」 and 「接真實環境的人」, and I chose that, because the tool is useful for more than front end and back end. I confirmed that merge day was one online call, and I accepted Claude's drafts of the reflections.
 - **Verification:** Fresh clone of `main` (3d6c44b): 317 tests passed, and `scan --fake` then `mark` worked. Tests, `scan --fake` and `mark` were also run at every merge commit on `main` to fill the merge-day table.
 - **Known limitations:** The real Gemini drafter was not run on this date. Facts that only the team knows are still marked TODO.
