@@ -100,5 +100,5 @@ internship colleague. P2 did not try `scan`, `mark` or the receiver role. P1 did
 No session had an outside author and an outside receiver working on the same handoff.
 
 Phase 3 change: we built a web interface with an author view and a receiver view, so the receiver can
-record evidence without typing one command per item (F2). It is shown in the demo video. PR: TODO(link).
+record evidence without typing one command per item (F2). It is shown in the demo video. PR: [#37](https://github.com/x85432/AI-Intro/pull/37).
 The two sessions above took place before it, so they do not show whether it solves F1, F2 and F5.

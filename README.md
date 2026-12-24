@@ -110,6 +110,14 @@ python -m handoff mark A-01 mismatch --evidence "Sample after the 11/25 disconne
 `--type` is one of `ask_owner`, `inspect_sample`, `run_check`. For `verified`, the
 evidence must be something others can reproduce; with `ask_owner` it must include a link.
 
+**Or use the web interface.** The web interface ([#37](https://github.com/x85432/AI-Intro/pull/37)) runs the same steps with an author view and a receiver view:
+
+```bash
+python demo/server.py
+```
+
+Open <http://127.0.0.1:8765>. Without a Gemini key, choose the built-in test output. To use it from two computers, see `demo/README.md`.
+
 **4. Run the tests** (no API key needed, no LLM calls):
 
 ```bash

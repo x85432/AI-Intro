@@ -230,7 +230,7 @@ planned in docs/CP2_PLAN.md §4 #6.
 
 **Alternative rejected:** Not recorded.
 
-**Status (2026-12-24):** Built as a web interface with an author view and a receiver view, shown in the demo video. PR: TODO(link).
+**Status (2026-12-24):** Built as a web interface with an author view and a receiver view, shown in the demo video. PR: [#37](https://github.com/x85432/AI-Intro/pull/37).
 
 **Led by:** 吳弘叡 (x85432)
 

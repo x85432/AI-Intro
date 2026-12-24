@@ -42,7 +42,7 @@ CSIC30216, Fall 2026 · 24 December 2026 · \url{https://github.com/x85432/AI-In
 
 \textbf{What we built.} Handoff reads Python code before integration and drafts \texttt{HANDOFF.md}, a list of assumptions. The author edits the list. The receiver checks each item against the real system and records evidence.
 
-\textbf{What we found.} The tool works from scan to recorded evidence. The AI finds common assumptions in small examples (8 of 9), but \textbf{the full tool found 0 of 6 real bugs from public projects}. \textbf{We did not measure whether handoffs get faster or safer}, so we cannot claim that they do.
+\textbf{What we found.} The tool works from scan to recorded evidence. The AI finds common assumptions in small examples (8 of 9), but \textbf{the full tool found 0 of 6 real bugs from public projects}. In one small user test, the checklist led a receiver to ask about one more real difference out of six. \textbf{We did not measure whether handoffs get faster or safer}, so we cannot claim that they do.
 
 \section{The problem}
 One of our interviewees wrote code against a simulated stream that sent one record at a time. In the cloud, the data arrived in batches covering up to two hours. The fix took two or three rounds of about one week each. Nobody had written down ``one record at a time'', so nobody on the other side could say it was wrong.
@@ -67,7 +67,11 @@ This is a collaboration problem between two people: \textbf{the one who develops
 \texttt{scan} runs the first five steps. \texttt{mark} records the receiver's result for one item. Each item has the assumption, the file and line, a question for the other side, the impact if it is wrong, the evidence wanted, and a way to check it. Every item starts as \texttt{uncertain} and can become \texttt{verified} or \texttt{mismatch}.
 
 The web interface in our demo uses the same Python modules and gives the author and the receiver a view each (Figure~\ref{fig:web}).
-\todo{Web interface: how it is built, how two people share one checklist, and the PR and start command. ({\cjk 鐘邦郡})}
+It is a small Python server that calls the same scan and mark code, with a plain JavaScript page (\pr{37}). It starts with \texttt{python demo/server.py}.
+
+\textbf{How two people share one checklist.} The author picks a receiver, reviews every item and sends the handoff. The receiver gets a notification in the app, opens the same checklist and records evidence. The author sees the result within about five seconds. Each save carries a version number, so an old page cannot overwrite a newer result.
+
+\textbf{Limits.} It is a demo: people sign in by picking a name, with a shared access code when it is opened to other computers. It does not prove who someone is.
 
 \subsection{Key decisions}
 \begin{tabularx}{\linewidth}{@{}L{37mm}YY@{}}
@@ -122,7 +126,7 @@ One limit cannot be solved in code: the program cannot tell whether a person or 
 \caption{An item from a real Gemini run on our sample project, 16 December (cropped).}\end{figure}
 
 \subsection{What user testing taught us}
-We held two sessions, each with one person from outside the team.
+We held three sessions, each with one person from outside the team. The first two shaped our design. The third, on 24 December, tested the result (Section~\ref{sec:usertest}).
 
 \begin{tabularx}{\linewidth}{@{}L{25mm}YY@{}}
 \toprule
@@ -137,6 +141,8 @@ Main limit & Tests the process, not the software & The specification we gave the
 
 Both found the idea useful, and \textbf{both got stuck on what to do next}. That shaped Phase 3.
 
+The third participant told us that the coverage table can mislead. It said ``checked, nothing found'' for units and batches, and both were different in the real environment. They also wanted a status for an item that is only half answered. We have not fixed either.
+
 \subsection{What changed in Phase 3}
 \begin{itemize}
 \item \textbf{A web interface.} It shows the current step, highlights the cited line of code, and lets the receiver choose a result and write evidence in one form, instead of typing one command per item.
@@ -144,7 +150,7 @@ Both found the idea useful, and \textbf{both got stuck on what to do next}. That
 \end{itemize}
 \begin{figure}[H]\centering\includegraphics[width=.84\linewidth]{img/web_ui.png}
 \caption{The web interface in our demo video: author on the left, receiver on the right.}\label{fig:web}\end{figure}
-Both user sessions took place before the web interface existed. We do not know yet whether it solves the problems they found.
+None of the three sessions used the web interface, so we do not know yet whether it solves the problems people found.
 
 \section{Evaluation section}
 \subsection{What we asked and what we know}
@@ -154,7 +160,8 @@ Both user sessions took place before the web interface existed. We do not know y
 Does the tool run from scan to recorded evidence? & Yes\\
 Does the AI find assumptions we planted? & Often in small cases (8 of 9), less in a sample project (2 of 6, and 1 partly)\\
 Does it find assumptions behind real bugs? & \textbf{Full tool: 0 of 6.} AI step alone: 2 of 6\\
-Can people outside the team use it? & Partly. Both testers got stuck\\
+Can people outside the team use it? & Partly. The first two testers got stuck\\
+Does the checklist help a receiver ask more? & 4 of 6 before seeing it, 1 more after (one person)\\
 \textbf{Does it make a handoff faster or safer?} & \textbf{Not measured}\\
 \bottomrule
 \end{tabularx}
@@ -204,10 +211,24 @@ AI step alone, without filter and detector & 2 of 6 & 64\\
 
 Limits: six cases we picked ourselves, one run each, one scorer. One case in the AI-only run was first scored as found and then changed to missed after comparing it with the written rule. We only checked whether the known bug was listed; other items may still be useful.
 
-\subsection{What we did not measure}
-\textbf{We have no outcome evidence.} In CP1 we planned a study with four engineers: two with the code and README, and two who also get \texttt{HANDOFF.md}. We would compare integration time and the number of planted mismatches found before the first live call. We did not run it.
+\subsection{User test: does the checklist help a receiver?}\label{sec:usertest}
+\textbf{Method.} We hid six differences between a small project and its ``real environment'', and wrote the scoring rules before the test. One person from outside the team was the receiver. They first read only the code and asked questions. Then they got \texttt{HANDOFF.md} and could ask more. {\cjk 吳弘叡} played the owner of the real environment and ran \texttt{scan}, which worked on the second try. {\cjk 鐘邦郡} played the author and changed nothing in the list.
 
-What we have shows whether the \emph{draft} contains a problem. It does not show that a receiver would notice it, or that the handoff would go better.
+\begin{tabularx}{\linewidth}{@{}L{46mm}L{26mm}Y@{}}
+\toprule
+\textbf{Phase} & \textbf{Differences} & \textbf{Which}\\\midrule
+Before the checklist & 4 of 6 & Time format, order, units, irregular spacing\\
+After the checklist & 1 more & Missing values, prompted by an item the tool listed\\
+Not counted & 1 & Batches: the owner mentioned it first by mistake\\
+\bottomrule
+\end{tabularx}
+
+\textbf{What it shows.} The checklist added one question that the receiver had not asked. They found most differences without it.
+
+\textbf{Limits.} This is one person and one small project that we wrote. The receiver used Claude Sonnet to ask questions and write up the results, so this measures a person with AI. We had not planned for that. There was no comparison with someone who only got more time to think. The owner knew the answers, and we did not record times. The scores are preliminary: two members have not yet scored the session separately. An earlier version of our record called this session an AI rehearsal; we corrected it the same day, and both versions are in the repository history.
+
+\subsection{What we did not measure}
+\textbf{We cannot say that handoffs get faster or safer.} In CP1 we planned a study with four engineers: two with the code and README, and two who also get \texttt{HANDOFF.md}. We would compare integration time and the number of planted mismatches found before the first live call. We could not find four people, so we ran the smaller test above. It has no comparison group and no times.
 
 With more time we would, in this order:
 \begin{enumerate}
@@ -223,7 +244,7 @@ Each of us built one part of the tool, and we connected the parts at the end. We
 \begin{tabularx}{\linewidth}{@{}L{46mm}Y@{}}
 \toprule
 \textbf{Member} & \textbf{Main work}\\\midrule
-{\cjk 吳弘叡} (x85432) & Shared types (\pr{13}), checklist writer and \texttt{mark} (\pr{24}, \pr{31}, \pr{33}), CP2 documents (\pr{30}), real-bug evaluation (\pr{35}, open), poster\\
+{\cjk 吳弘叡} (x85432) & Shared types (\pr{13}), checklist writer and \texttt{mark} (\pr{24}, \pr{31}, \pr{33}), CP2 documents (\pr{30}), real-bug evaluation and 24 December user test (\pr{35}, open), poster\\
 {\cjk 鐘邦郡} (bonginn) & AI drafter (\pr{15}), prompt tests and revision (\pr{25}), evaluation runner fix (\pr{32}), web interface, demo video\\
 {\cjk 鄧皓澤} (DanielTeng0811) & Sample project (\pr{27}), detector (\pr{28}), document update (\pr{36}, open), poster\\
 {\cjk 方騏為} (Cactex) & File input (\pr{23}), command line (\pr{26}), secret filter (\pr{29})\\
@@ -241,7 +262,7 @@ Each of us built one part of the tool, and we connected the parts at the end. We
 \subsection{Retrospective}
 \textbf{What went well.} Agreeing on types and fake data first let four people build separately. On merge day we worked online together and brought seven PRs into \texttt{main} in just over an hour. Reviews found real bugs.
 
-\textbf{What did not.} We connected the parts too late, tested on real code too late, and never ran the study that would answer our main question.
+\textbf{What did not.} We connected the parts too late, tested on real code too late, and ran only a small version of the study that would answer our main question.
 Opening a PR for every small change also felt tedious.
 
 \textbf{Three things we would do differently}
@@ -257,10 +278,11 @@ Opening a PR for every small change also felt tedious.
 \section*{Appendix: links}
 \begin{itemize}
 \item Repository: \url{https://github.com/x85432/AI-Intro}
-\item Version we demoed on 21 December: the web interface, commit \tb{link}. Fixes after 21 December: \pr{34} (crash when two records have the same time), \pr{35} (evaluation evidence), \pr{36} (documents) \tb{add the web interface PR; keep only merged PRs}
+\item Version we demoed on 21 December: the web interface, commit \tb{link}. Fixes after 21 December: \pr{34} (crash when two records have the same time), \pr{35} (evaluation evidence), \pr{36} (documents) and \pr{37} (web interface) \tb{check which of these merged}
 \item \repo{README.md} · \repo{DECISIONS.md} · \repo{AI\_GUIDELINES.md} · \repo{docs/prompt\_engineering\_log.md}
 \item Evaluation: \href{https://github.com/x85432/AI-Intro/blob/main/docs/eval/final_prompt_scoring_draft.md}{final prompt scores} · \repo{docs/evaluation\_report.md} · \repo{docs/eval/comparison\_draft.md} · \href{https://github.com/x85432/AI-Intro/blob/main/docs/eval/real-issues-cli-flash-lite/RESULTS.md}{full-tool results on real bugs} · \href{https://github.com/x85432/AI-Intro/blob/main/docs/eval/stream-demo-2026-12-16/review.md}{sample project run}
-\item User testing: \repo{docs/design\_rationale.md}, section 6 · Merge day: \repo{docs/merge\_day.md}
+\item User testing: \repo{docs/design\_rationale.md}, section 6 · \href{https://github.com/x85432/AI-Intro/blob/main/user_testing/cp3_session/results/receiver_record.md}{record of the 24 December test}
+\item Merge day: \repo{docs/merge\_day.md}
 \item Demo video: \tb{link or file name}
 \end{itemize}
 \end{document}
