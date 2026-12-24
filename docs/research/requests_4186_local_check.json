@@ -1,0 +1,23 @@
+{
+  "method": "Actual requests.Response decoding with a supplied session double; no network",
+  "requests_version": "2.31.0",
+  "cases": [
+    {
+      "status_code": 200,
+      "body": "{\"deleted\": true}",
+      "network_used": false,
+      "returned": {
+        "deleted": true
+      },
+      "outcome": "success"
+    },
+    {
+      "status_code": 204,
+      "body": "",
+      "network_used": false,
+      "outcome": "exception",
+      "exception": "JSONDecodeError",
+      "message": "Expecting value: line 1 column 1 (char 0)"
+    }
+  ]
+}

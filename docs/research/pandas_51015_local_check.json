@@ -1,0 +1,25 @@
+{
+  "recorded_date": "2026-12-17",
+  "capture": "Transcribed from successful verify_versions.py command outputs; both commands exited 0",
+  "scope": "Real libraries; local in-memory SQLite; no external database",
+  "python": "3.11.2",
+  "pandas": "1.5.3",
+  "numpy": "1.24.4",
+  "sqlite": "3.39.4",
+  "runs": [
+    {
+      "sqlalchemy": "1.4.46",
+      "records": [
+        {"operation": "adapted_consumer", "rows": [[42]]},
+        {"operation": "pandas_read_sql", "rows": [[42]]}
+      ]
+    },
+    {
+      "sqlalchemy": "2.0.0",
+      "records": [
+        {"operation": "adapted_consumer", "error_type": "AttributeError", "error": "'OptionEngine' object has no attribute 'execute'"},
+        {"operation": "pandas_read_sql", "error_type": "AttributeError", "error": "'OptionEngine' object has no attribute 'execute'"}
+      ]
+    }
+  ]
+}
