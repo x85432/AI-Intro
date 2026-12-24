@@ -21,3 +21,13 @@ def test_two_records_with_the_same_timestamp_do_not_crash():
         tracker.update({"ts": "2026-11-23 10:01:00", "value": 28.0}),
     ]
     assert results == ["flat", "flat", "rising"]
+
+
+def test_same_timestamp_then_falling_below_zero():
+    tracker = new_tracker()
+    results = [
+        tracker.update({"ts": "2026-11-23 10:00:00", "value": 18.0}),
+        tracker.update({"ts": "2026-11-23 10:00:00", "value": 0.0}),
+        tracker.update({"ts": "2026-11-23 10:01:00", "value": -18.0}),
+    ]
+    assert results == ["flat", "flat", "falling"]
