@@ -139,3 +139,14 @@ versus changed. Add new entries at the bottom.
 - **What I kept or changed:** My first sentence about the tool said 「前後端」. Claude suggested 「用假資料開發的人」 and 「接真實環境的人」, and I chose that, because the tool is useful for more than front end and back end. I confirmed that merge day was one online call, and I accepted Claude's drafts of the reflections.
 - **Verification:** Fresh clone of `main` (3d6c44b): 317 tests passed, and `scan --fake` then `mark` worked. Tests, `scan --fake` and `mark` were also run at every merge commit on `main` to fill the merge-day table.
 - **Known limitations:** The real Gemini drafter was not run on this date. Facts that only the team knows are still marked TODO.
+
+## Entry 14: Draft the CP3 report and score the final prompt run
+
+- **Date:** 2026-12-24
+- **Author:** DanielTeng0811
+- **Tool and model:** Claude Code, Opus 5.6
+- **Prompt:** 「報告可以先做嗎」 (“Can we do the report first?”), 「我想要你用latex寫」 (“I want you to write it in LaTeX”), and 「好就用這個」 (“OK, use this one”) to Claude's offer to draft scores for the 15 December run, for me or 鐘邦郡 to check.
+- **Output:** `report/Group23_CP3_report.tex`, the PDF built from it, and `docs/eval/final_prompt_scoring_draft.md`. Claude drafted every section of the report from the repository.
+- **What I kept or changed:** I asked for narrower margins and a different style, because the first version looked like our poster. I supplied who made the web interface, the video and the poster, and what felt tedious. I had the request for a comment from each member removed, because the assignment does not ask for it. I read the scoring draft and accepted it without changes.
+- **Verification:** The report compiles. The system prompt saved in the 15 December run was compared with `CLAUDE.md` on `main` and is identical.
+- **Known limitations:** The scores were drafted by an AI and accepted by one person. The report still has red blanks for the web interface, the demoed commit, the video, the final test run and the contributor graph.

@@ -1,0 +1,266 @@
+% Group 23 CP3 report. Build: tectonic Group23_CP3_report.tex
+% Red boxes made with \todo{} must be gone before submission.
+\documentclass[11pt,a4paper]{article}
+\usepackage[hmargin=16mm,top=16mm,bottom=18mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{LibertinusSerif}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\setmonofont{Menlo}[Scale=0.78]
+\newfontfamily\cjk{LiSong Pro}[Scale=0.95]
+\usepackage{xcolor,graphicx,booktabs,tabularx,enumitem,titlesec,array,fancyhdr,tikz,caption,float}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{navy}{HTML}{1F3A68}\definecolor{rust}{HTML}{C0462A}\definecolor{soft}{HTML}{EEF2F9}
+\usepackage[colorlinks,urlcolor=navy,linkcolor=navy]{hyperref}
+\urlstyle{same}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\setlist{nosep,leftmargin=6mm,itemsep=3pt}
+\titleformat{\section}{\Large\bfseries}{\thesection}{8pt}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{8pt}{}
+\titlespacing*{\section}{0pt}{16pt}{4pt}\titlespacing*{\subsection}{0pt}{10pt}{2pt}
+\captionsetup{font=small,labelfont=bf,skip=5pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.25}
+\newcommand{\todo}[1]{\par\fcolorbox{rust}{rust!8}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small\textcolor{rust}{\textbf{TO FILL:}} #1}}\par}
+\newcommand{\tb}[1]{\textcolor{rust}{\textbf{[#1]}}}
+\newcommand{\pr}[1]{\href{https://github.com/x85432/AI-Intro/pull/#1}{\##1}}
+\newcommand{\repo}[1]{\href{https://github.com/x85432/AI-Intro/blob/main/#1}{\texttt{#1}}}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{gray}Group 23 · CP3 final report}\fancyfoot[R]{\small\color{gray}\thepage}
+\emergencystretch=2em
+\begin{document}
+
+\begin{center}
+{\fontsize{24}{29}\selectfont\bfseries Handoff\par}
+\vspace{3pt}{\large A checklist of hidden assumptions, for code that moves from mock data to a real system\par}
+\vspace{4pt}
+Group 23 · {\cjk 吳弘叡} (x85432), {\cjk 鐘邦郡} (bonginn), {\cjk 鄧皓澤} (DanielTeng0811), {\cjk 方騏為} (Cactex)\\
+CSIC30216, Fall 2026 · 24 December 2026 · \url{https://github.com/x85432/AI-Intro}
+\end{center}
+
+\section*{Summary}
+\textbf{Problem.} An engineer who builds on mock data makes assumptions about the real system and rarely writes them down. The engineer who connects the code to the real system finds them one failure at a time.
+
+\textbf{What we built.} Handoff reads Python code before integration and drafts \texttt{HANDOFF.md}, a list of assumptions. The author edits the list. The receiver checks each item against the real system and records evidence.
+
+\textbf{What we found.} The tool works from scan to recorded evidence. The AI finds common assumptions in small examples (8 of 9), but \textbf{the full tool found 0 of 6 real bugs from public projects}. \textbf{We did not measure whether handoffs get faster or safer}, so we cannot claim that they do.
+
+\section{The problem}
+One of our interviewees wrote code against a simulated stream that sent one record at a time. In the cloud, the data arrived in batches covering up to two hours. The fix took two or three rounds of about one week each. Nobody had written down ``one record at a time'', so nobody on the other side could say it was wrong.
+
+This is a collaboration problem between two people: \textbf{the one who develops with mock data} and \textbf{the one who connects the real environment}. Each has half of the information. We have interviews from the first side only; we did not interview anyone on the receiving side.
+
+\section{Technical section}
+\subsection{How it works}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4.5mm,b/.style={draw=black!55,fill=black!4,rounded corners=2pt,align=center,font=\footnotesize,minimum height=14mm,text width=22mm},ai/.style={b,draw=rust,fill=rust!8},>={Stealth[length=2mm]}]
+\node[b](a){\textbf{Collect}\\choose text files};
+\node[b,right=of a](f){\textbf{Filter}\\skip files with secrets};
+\node[b,right=of f](d){\textbf{Detect}\\find mocks and data inputs};
+\node[ai,right=of d](l){\textbf{Draft (AI)}\\list assumptions};
+\node[b,right=of l](w){\textbf{Write}\\\texttt{HANDOFF.md}};
+\node[b,right=of w,fill=white](m){\textbf{Review, mark}\\two people};
+\foreach \x/\y in {a/f,f/d,d/l,l/w,w/m}\draw[->](\x)--(\y);
+\end{tikzpicture}
+\caption{The path from code to checklist. Only the red step uses AI.}
+\end{figure}
+
+\texttt{scan} runs the first five steps. \texttt{mark} records the receiver's result for one item. Each item has the assumption, the file and line, a question for the other side, the impact if it is wrong, the evidence wanted, and a way to check it. Every item starts as \texttt{uncertain} and can become \texttt{verified} or \texttt{mismatch}.
+
+The web interface in our demo uses the same Python modules and gives the author and the receiver a view each (Figure~\ref{fig:web}).
+\todo{Web interface: how it is built, how two people share one checklist, and the PR and start command. ({\cjk 鐘邦郡})}
+
+\subsection{Key decisions}
+\begin{tabularx}{\linewidth}{@{}L{37mm}YY@{}}
+\toprule
+\textbf{Decision} & \textbf{Why} & \textbf{Rejected}\\\midrule
+Shared data types first (\pr{13}) & Four people build separately; different formats would only break when connected & Formats described only in text\\
+Detector results are hints & Rules miss unusual code, so the AI still reads the full files & Send only the lines the detector found\\
+Check each data input against seven categories & Shows what was checked, not only what was found & Let the AI list assumptions freely\\
+One Markdown file & Two files would drift apart; Markdown can be read, edited and compared in a PR & A separate JSON file\\
+\texttt{scan} does not overwrite a checklist & The receiver's evidence could be lost & Merge the old and new lists automatically\\
+Skip a sensitive file whole (\pr{29}) & Hiding single lines could leave other secrets & Hide only the matching lines\\
+\bottomrule
+\end{tabularx}
+
+The full list is in \repo{DECISIONS.md}.
+
+\subsection{How we use AI}
+\textbf{Approach: one prompt with context, in one call.} The system prompt (\repo{CLAUDE.md}) sets the role, the categories and the rules. The user message holds the full files with line numbers, the detector's hints, and the list of data inputs to cover. The model is \texttt{gemini-3.5-flash-lite} at temperature 0.
+
+We did not use an agent. The input is a fixed set of files and the output is a fixed form, so the model does not need to choose tools or steps. One call is also easier to test. The cost is that the model cannot look for more context when it needs it.
+
+\begin{tabularx}{\linewidth}{@{}YYY@{}}
+\toprule
+\textbf{The model decides} & \textbf{The code decides} & \textbf{People decide}\\\midrule
+Which assumptions to list, their category, question, impact and suggested check & Which files are sent; the output format; whether each cited file and line exists; item numbers; whether evidence meets the basic rules & Which items stay; what the real system does; whether an item is \texttt{verified}\\
+\bottomrule
+\end{tabularx}
+
+\subsection{When the AI is wrong, slow or unavailable}
+\begin{tabularx}{\linewidth}{@{}L{37mm}Y@{}}
+\toprule
+\textbf{Situation} & \textbf{What the user sees}\\\midrule
+Lists something wrong & The author deletes or edits the item. Every item starts as \texttt{uncertain}\\
+Misses something & \texttt{HANDOFF.md} opens with ``AI-drafted, may be incomplete''. Either person can add an \texttt{H-} item\\
+Cites a line that does not exist & The code drops the item and logs a warning\\
+Slow & The request stops after 120 seconds. The command line shows no progress while waiting, which is a weakness\\
+No key, network error, refusal, cut-off or malformed answer & A clear error and no half-written file. The data inputs found by the detector are printed, so the author can continue by hand\\
+\bottomrule
+\end{tabularx}
+
+One limit cannot be solved in code: the program cannot tell whether a person or an AI runs \texttt{mark}. ``Only a person marks \texttt{verified}'' is a team rule that we check in PR review.
+
+\section{Design section}
+\subsection{Decisions and what shaped them}
+\begin{itemize}
+\item \textbf{Questions, not warnings.} Each item asks the receiver something they can answer, such as ``Do records always arrive one at a time? If not, how many at most?''. ``Check the data format'' gives them nothing to do.
+\item \textbf{Show the gaps.} A table shows every category checked for every data input, including ``nothing found'' and ``not checked''. A list alone would look complete when it is not.
+\item \textbf{Evidence that others can repeat.} \texttt{mark} refuses ``OK'' or ``LGTM''. \texttt{verified} needs a command, a sample, or an answer with a link.
+\item \textbf{We removed a safety step.} We first asked for a \texttt{y} before \texttt{verified}. We dropped it because people press \texttt{y} without reading and an AI can press it too. Asking for repeatable evidence is stricter (\repo{DECISIONS.md}, 2 December).
+\end{itemize}
+\begin{figure}[H]\centering\includegraphics[width=.6\linewidth]{img/handoff_item.png}
+\caption{An item from a real Gemini run on our sample project, 16 December (cropped).}\end{figure}
+
+\subsection{What user testing taught us}
+We held two sessions, each with one person from outside the team.
+
+\begin{tabularx}{\linewidth}{@{}L{25mm}YY@{}}
+\toprule
+ & \textbf{Session 1, early November (P2)} & \textbf{Session 2, 24 November (P1)}\\\midrule
+Who and role & Internship colleague, as author & Senior lab student, as receiver\\
+What they did & Followed our process by hand on their own work; the tool was not ready & Used the tool on a real lab project, then answered items with \texttt{mark}\\
+Useful & A step-by-step way to find hidden problems & Removes some of the mismatch between the two sides\\
+Got stuck & Did not always know the next step & Did not know how to answer the questions; \texttt{mark} was cumbersome\\
+Main limit & Tests the process, not the software & The specification we gave the tool was written from the answer key\\
+\bottomrule
+\end{tabularx}
+
+Both found the idea useful, and \textbf{both got stuck on what to do next}. That shaped Phase 3.
+
+\subsection{What changed in Phase 3}
+\begin{itemize}
+\item \textbf{A web interface.} It shows the current step, highlights the cited line of code, and lets the receiver choose a result and write evidence in one form, instead of typing one command per item.
+\item \textbf{A complete path on \texttt{main}.} At the CP2 deadline \texttt{main} could not run a scan. It has run from \texttt{scan} to \texttt{mark} since 14 December (\pr{33}).
+\end{itemize}
+\begin{figure}[H]\centering\includegraphics[width=.84\linewidth]{img/web_ui.png}
+\caption{The web interface in our demo video: author on the left, receiver on the right.}\label{fig:web}\end{figure}
+Both user sessions took place before the web interface existed. We do not know yet whether it solves the problems they found.
+
+\section{Evaluation section}
+\subsection{What we asked and what we know}
+\begin{tabularx}{\linewidth}{@{}YL{74mm}@{}}
+\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Does the tool run from scan to recorded evidence? & Yes\\
+Does the AI find assumptions we planted? & Often in small cases (8 of 9), less in a sample project (2 of 6, and 1 partly)\\
+Does it find assumptions behind real bugs? & \textbf{Full tool: 0 of 6.} AI step alone: 2 of 6\\
+Can people outside the team use it? & Partly. Both testers got stuck\\
+\textbf{Does it make a handoff faster or safer?} & \textbf{Not measured}\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Does it run?}
+On 24 December we made a fresh clone of \texttt{main} (commit \texttt{3d6c44b}) and followed the README. All 317 tests passed. \texttt{scan --fake} wrote 3 items and \texttt{mark} recorded a mismatch. The tool also refused weak evidence, refused to overwrite a marked checklist, skipped a \texttt{.env} file, and gave a clear error without an API key. This run used fixed sample output, not a live model.
+\todo{Repeat on the final commit of \texttt{main} after all PRs are merged, and update the commit and the test count.}
+
+\subsection{Prompt test suite}
+Ten small cases: seven typical categories, a project without mocks, a function with nothing to find, and a comment that tries to give the AI instructions. On 29 November we ran them, changed only the prompt, and ran them again. On 15 December we ran them with the final prompt, this time with the detector's hints.
+
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+ & \textbf{First} & \textbf{Revised} & \textbf{Final}\\\midrule
+Expected findings found / missed / disputed (of 9) & 6 / 2 / 1 & 8 / 0 / 1 & \textbf{7 / 0 / 1}\\
+Not completed (API error 503) & 0 & 0 & 1\\
+Unsupported items & 1 of 25 & 3 of 30 & 1 of 32\\
+Cases answered in English instead of Chinese & 1 of 9 & 9 of 9 & 8 of 8\\
+Function with nothing to find & Pass & Pass & Pass\\
+\bottomrule
+\end{tabularx}
+
+The revision fixed both misses: batches and null values. It also added unsupported items and made the language problem worse. 
+
+\textbf{The final prompt} is the one now in \texttt{main}. It missed nothing in the cases that finished, but one case got no answer. The prompt and the hints both changed, so we cannot say which one caused a difference.
+
+Limits: we tuned the prompt on these same ten cases and ran each version once. An AI drafted the scores. {\cjk 鐘邦郡} accepted the first two sets, and {\cjk 鄧皓澤} accepted the final set.
+
+\subsection{A sample project}
+\texttt{stream\_demo} has six planted assumptions based on our interview. A real run through \texttt{scan} on 16 December found two (time format, order), found one partly (null, wrong line), and missed three (batches, units, spacing). It missed batches, the failure that started this project. It was one run, and no second person has checked the score.
+
+\subsection{Real bugs from other projects}
+We chose six bugs, fixed in 2026, in which code assumed something wrong about another system. We chose the cases before running the tool, wrote rules for a ``hit'', and gave the tool the code from before the fix.
+
+\begin{tabularx}{\linewidth}{@{}Yrl@{}}
+\toprule
+\textbf{Run} & \textbf{Found} & \textbf{Items listed}\\\midrule
+\textbf{Full tool, as a user runs it} & \textbf{0 of 6} & 19\\
+AI step alone, without filter and detector & 2 of 6 & 64\\
+\bottomrule
+\end{tabularx}
+{\small Item counts include a seventh, reserve case, which both runs missed.\par}
+
+\textbf{Why the full tool did worse.} In two cases our secret filter skipped the file with the bug, because it treats ordinary code such as \texttt{api\_key: str} as a secret. The tool hid exactly the kind of file it is meant for: code that calls outside services. The full tool also listed far fewer items. The detector's hints may narrow what the AI looks at, but we did not test that.
+
+\textbf{Our poster and video show ``5 of 9''.} That number adds the 2 of 6 from the AI step alone to three better-known issues (Requests, NetExec, pandas) that we tested on shortened copies of the code. Shortened copies are easier, and the model may have seen those issues before. The number does not describe the full tool, and 0 of 6 is the fairer result.
+
+Limits: six cases we picked ourselves, one run each, one scorer. One case in the AI-only run was first scored as found and then changed to missed after comparing it with the written rule. We only checked whether the known bug was listed; other items may still be useful.
+
+\subsection{What we did not measure}
+\textbf{We have no outcome evidence.} In CP1 we planned a study with four engineers: two with the code and README, and two who also get \texttt{HANDOFF.md}. We would compare integration time and the number of planted mismatches found before the first live call. We did not run it.
+
+What we have shows whether the \emph{draft} contains a problem. It does not show that a receiver would notice it, or that the handoff would go better.
+
+With more time we would, in this order:
+\begin{enumerate}
+\item Fix the filter so it looks for key values, not for the words \texttt{api\_key}, and repeat the six cases.
+\item Run the four-person study on a project whose answers are held back from both the tool and the participants, and record time, mismatches found and questions asked.
+\item Repeat every AI test several times with a second, independent scorer.
+\end{enumerate}
+
+\section{Team process section}
+\subsection{How we worked}
+Each of us built one part of the tool, and we connected the parts at the end. We agreed the shared types and fake data on 23 November so that everyone could start. Changes went through PRs with a reviewer. Most PRs named a code steward.
+
+\begin{tabularx}{\linewidth}{@{}L{46mm}Y@{}}
+\toprule
+\textbf{Member} & \textbf{Main work}\\\midrule
+{\cjk 吳弘叡} (x85432) & Shared types (\pr{13}), checklist writer and \texttt{mark} (\pr{24}, \pr{31}, \pr{33}), CP2 documents (\pr{30}), real-bug evaluation (\pr{35}, open), poster\\
+{\cjk 鐘邦郡} (bonginn) & AI drafter (\pr{15}), prompt tests and revision (\pr{25}), evaluation runner fix (\pr{32}), web interface, demo video\\
+{\cjk 鄧皓澤} (DanielTeng0811) & Sample project (\pr{27}), detector (\pr{28}), document update (\pr{36}, open), poster\\
+{\cjk 方騏為} (Cactex) & File input (\pr{23}), command line (\pr{26}), secret filter (\pr{29})\\
+\bottomrule
+\end{tabularx}
+
+\textbf{Reviews changed the code.} Three examples: the review of \pr{24} showed that the code still overwrote an existing checklist, against our own rule; the review of \pr{28} found that \texttt{requests.patch} was labelled as a mock; the review of \pr{29} found a way to write an API key that the filter missed.
+
+\textbf{What did not follow the plan.} Merge day was planned for 28 November and took place online on 12 December. By then our PRs had waited for up to two weeks. \pr{31} went into the wrong branch, and it took two days to notice that \texttt{main} still had no working \texttt{mark}, although all tests passed: the command-line tests used a fake version of it. Stewards were named in the PRs, but we only listed them in \repo{DECISIONS.md} on 24 December.
+
+\textbf{AI in our own work.} We used AI tools to write much of the code, tests and documents, and recorded this in \repo{docs/prompt\_engineering\_log.md}. 
+
+\textbf{Who wrote this report.} No member wrote a section alone. {\cjk 鄧皓澤} worked with Claude Code, which drafted all sections from the repository, and all four of us checked the report together.
+
+\subsection{Retrospective}
+\textbf{What went well.} Agreeing on types and fake data first let four people build separately. On merge day we worked online together and brought seven PRs into \texttt{main} in just over an hour. Reviews found real bugs.
+
+\textbf{What did not.} We connected the parts too late, tested on real code too late, and never ran the study that would answer our main question.
+Opening a PR for every small change also felt tedious.
+
+\textbf{Three things we would do differently}
+\begin{enumerate}
+\item \textbf{Make \texttt{main} run from start to end in week one, then add features.} All our tests passed for weeks while the whole path did not work. We would add one test that runs the real path with nothing faked.
+\item \textbf{Keep PRs small and review them within two days.} Our PRs waited until merge day, and most of the conflicts were in one shared log file. We would give each PR its own log file.
+\item \textbf{Test on real code, and book outside testers, by the middle of the project.} We found the filter problem on 16 December, too late to fix and retest. We would run one real bug through the full tool as soon as it runs.
+\end{enumerate}
+
+\subsection{Contributor graph}
+\todo{Screenshot of the GitHub contributor graph, taken on 24 December after the last merge.}
+
+\section*{Appendix: links}
+\begin{itemize}
+\item Repository: \url{https://github.com/x85432/AI-Intro}
+\item Version we demoed on 21 December: the web interface, commit \tb{link}. Fixes after 21 December: \pr{34} (crash when two records have the same time), \pr{35} (evaluation evidence), \pr{36} (documents) \tb{add the web interface PR; keep only merged PRs}
+\item \repo{README.md} · \repo{DECISIONS.md} · \repo{AI\_GUIDELINES.md} · \repo{docs/prompt\_engineering\_log.md}
+\item Evaluation: \href{https://github.com/x85432/AI-Intro/blob/main/docs/eval/final_prompt_scoring_draft.md}{final prompt scores} · \repo{docs/evaluation\_report.md} · \repo{docs/eval/comparison\_draft.md} · \href{https://github.com/x85432/AI-Intro/blob/main/docs/eval/real-issues-cli-flash-lite/RESULTS.md}{full-tool results on real bugs} · \href{https://github.com/x85432/AI-Intro/blob/main/docs/eval/stream-demo-2026-12-16/review.md}{sample project run}
+\item User testing: \repo{docs/design\_rationale.md}, section 6 · Merge day: \repo{docs/merge\_day.md}
+\item Demo video: \tb{link or file name}
+\end{itemize}
+\end{document}
