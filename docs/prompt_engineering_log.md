@@ -135,7 +135,7 @@ versus changed. Add new entries at the bottom.
 - **Author:** DanielTeng0811
 - **Tool and model:** Claude Code, Opus 5.6
 - **Prompt:** 「幫我修」 (“Fix it for me”), for the problem x85432 raised on #27: `minutes` can be 0 in `trend.py`.
-- **Output:** A guard in `examples/stream_demo/trend.py` that returns `flat` when two records share a timestamp, and `tests/test_stream_demo.py` with one test. Claude also wrote this entry, the commit and the first version of the PR description, at my request.
-- **What I kept or changed:** Nothing changed yet.
-- **Verification:** The new test fails with `ZeroDivisionError` on the old code and passes on the fixed code. All 318 tests pass. The demo output is unchanged, and every `line` in `expected.json` still points to the intended line.
+- **Output:** A guard in `examples/stream_demo/trend.py` that returns `flat` when two records share a timestamp, and `tests/test_stream_demo.py` with one test (a second was added after review). Claude also wrote this entry, the commit and the first version of the PR description, at my request.
+- **What I kept or changed:** I kept the fix. I added a second test with my own numbers (18, 0, -18), because the first test only covered a rising temperature. Claude suggested testing a fall and wrote the code from my numbers.
+- **Verification:** The new test fails with `ZeroDivisionError` on the old code and passes on the fixed code. All 319 tests pass. The demo output is unchanged, and every `line` in `expected.json` still points to the intended line.
 - **Known limitations:** Only equal timestamps are handled. Records that arrive in reverse order still give a negative interval; that is planted assumption G-4 and is left in on purpose.
