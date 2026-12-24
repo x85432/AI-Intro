@@ -1,8 +1,5 @@
 # HANDOFF.md
 
-> **AI 草擬，可能不完整。** 以下項目由 AI 根據程式碼列出，可能漏掉，也可能有錯。
-> 作者請審過一遍，刪掉不對的、補上漏掉的；接收者請逐項驗證。名詞定義和證據規範在文末附錄。
-
 - 掃描範圍：project/simulator.py、project/trend.py
 - 狀態：uncertain 1｜verified 0｜mismatch 5
 
