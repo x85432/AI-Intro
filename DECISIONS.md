@@ -164,19 +164,6 @@ planned in docs/CP2_PLAN.md §4 #6.
 
 **Led by:** 吳弘叡 (x85432)
 
-## 2026-11-23 to 2026-12-22 — Code steward record
-
-> 2026-12-24 事後補記。之前的輪值沒有寫進這份檔案，下表依各 PR 說明的「Code steward」欄位整理。
-
-| Steward | PRs | Count |
-|---|---|---:|
-| 吳弘叡 (x85432) | 2026-09-21 起的第一任；#12, #15, #27, #28, #34 | 5 PRs |
-| 鄧皓澤 (DanielTeng0811) | #23, #24, #25, #29, #31, #32, #33 | 7 PRs |
-| 鐘邦郡 (bonginn) | #21, #22, #26 | 3 PRs |
-| 方騏為 (Cactex) | #30 | 1 PR |
-
-#29 的說明寫 steward 是 Daniel，實際 review、approve 和合併的是 bonginn。
-
 ## Decisions collected from pull requests
 
 > 2026-12-24 補記。CP2 回饋指出有些決定散在 PR 裡，所以把它們收進來。日期是當時的日期；What、Why 和
@@ -258,12 +245,112 @@ planned in docs/CP2_PLAN.md §4 #6.
 
 **Led by:** 吳弘叡 (x85432)
 
-### 2026-12-15 — Evaluate on real bugs (#35)
+## 2026-12-16 — Evaluate on real issues, with the full pipeline as the main result
 
-**What:** Test the drafter on six bugs from other projects, using the code before each fix. The cases and the selection rules were fixed before the tool was run. Other projects' code is downloaded by a script and not committed.
+**What:** 用 6 個別人專案裡真的發生過、已經修好的 issue 測試 Handoff，以完整 `handoff scan` 的結果（0/6）作為主要結果。只跑 drafter 的結果（2/6）當作元件結果一起列出。題目和評分規則在執行前就先 commit。（2026-12-24 補記，[#35](https://github.com/x85432/AI-Intro/pull/35)）
 
-**Why:** `tests/prompt_cases/` 的 10 題是我們自己出的，也拿來調 prompt。只選 2026 年才修好的 bug，降低模型訓練時看過的機會。
+**Why:** 當時很難找到真人來測試真實交接，而我們自己出的 10 個小案例也用來調過 prompt。完整流程才是使用者實際會跑的。
 
-**Alternative rejected:** Not recorded.
+**Alternative rejected:** 只報告小案例或只跑 drafter 的結果：兩者都會讓工具看起來比使用者實際得到的更好。
+
+**Limits:** 不能取代 CP1 規劃的真人測試。這裡測的是工具有沒有問到一個已知的差異，不是交接有沒有變快或變安全。6 題是挑選的，各跑一次，由一個人評分，不能當成比例。
+
+**Led by:** 吳弘叡 (x85432)
+
+## 2026-12-24 — Do not publish per-case files that contain other projects' source code
+
+**What:** 真實 issue 的逐題 JSON（`docs/eval/real-issues-*/r0*.json`）不放進 repo。公開的是評分表、產生的 `HANDOFF.md`、執行設定，以及下載原始檔案的腳本 `scripts/fetch_real_issue_cases.py`。（[#35](https://github.com/x85432/AI-Intro/pull/35)）
+
+**Why:** 這些檔案含有其他專案的完整原始碼，各有自己的授權。
+
+**Alternative rejected:** 為了完全透明而公開原始 JSON。
+
+**Cost:** 讀者不能直接看到模型的原始輸出。移除檔案時改寫了兩個 commit，結果檔裡引用的舊編號 `08eab45`、`237a018`，現在是 `7ae222a`、`9a10449`。
+
+**Led by:** 吳弘叡 (x85432)
+
+（以上兩條由 Claude Code 依 #35 的 Decision 欄和評估紀錄整理。）
+
+## 2026-12-24 — Code steward record, by PR
+
+**What:** 整理每個 PR 的 code steward。這份表是 2026-12-24 事後從 GitHub 整理的：「Steward」是 PR 描述「Code steward」欄位寫的人，「實際合併」是 GitHub 記錄按下合併的人。兩者不同時照實並列。
+
+| PR | 作者 | Steward（PR 描述） | 實際合併 | 合併日期 (UTC) |
+|---|---|---|---|---|
+| [#12](https://github.com/x85432/AI-Intro/pull/12) | bonginn | x85432 | x85432 | 2026-11-23 |
+| [#14](https://github.com/x85432/AI-Intro/pull/14) | DanielTeng0811 | x85432 | —（關閉，未合併） | — |
+| [#15](https://github.com/x85432/AI-Intro/pull/15) | bonginn | x85432 | Cactex | 2026-11-29 |
+| [#21](https://github.com/x85432/AI-Intro/pull/21) | x85432 | bonginn | bonginn | 2026-12-12 |
+| [#22](https://github.com/x85432/AI-Intro/pull/22) | x85432 | bonginn | bonginn | 2026-11-28 |
+| [#23](https://github.com/x85432/AI-Intro/pull/23) | Cactex | DanielTeng0811 | x85432 | 2026-12-02 |
+| [#24](https://github.com/x85432/AI-Intro/pull/24) | x85432 | DanielTeng0811 | DanielTeng0811 | 2026-12-12 |
+| [#25](https://github.com/x85432/AI-Intro/pull/25) | bonginn | DanielTeng0811 | x85432 | 2026-12-02 |
+| [#26](https://github.com/x85432/AI-Intro/pull/26) | Cactex | bonginn | bonginn | 2026-12-12 |
+| [#27](https://github.com/x85432/AI-Intro/pull/27) | DanielTeng0811 | x85432 | x85432 | 2026-11-29 |
+| [#28](https://github.com/x85432/AI-Intro/pull/28) | DanielTeng0811 | x85432 | x85432 | 2026-12-12 |
+| [#29](https://github.com/x85432/AI-Intro/pull/29) | Cactex | DanielTeng0811 | bonginn | 2026-12-12 |
+| [#30](https://github.com/x85432/AI-Intro/pull/30) | x85432 | Cactex | Cactex | 2026-12-12 |
+| [#31](https://github.com/x85432/AI-Intro/pull/31) | x85432 | DanielTeng0811 | DanielTeng0811 | 2026-12-12 |
+| [#32](https://github.com/x85432/AI-Intro/pull/32) | bonginn | DanielTeng0811 | DanielTeng0811 | 2026-12-12 |
+| [#33](https://github.com/x85432/AI-Intro/pull/33) | x85432 | DanielTeng0811 | DanielTeng0811 | 2026-12-14 |
+| [#34](https://github.com/x85432/AI-Intro/pull/34) | DanielTeng0811 | Cactex（2026-12-24 由 x85432 改派） | Cactex | 2026-12-24 |
+| [#35](https://github.com/x85432/AI-Intro/pull/35) | x85432 | bonginn | bonginn | 2026-12-24 |
+| [#36](https://github.com/x85432/AI-Intro/pull/36) | DanielTeng0811 | Cactex | 寫這張表時尚未合併 | — |
+| [#37](https://github.com/x85432/AI-Intro/pull/37) | bonginn | DanielTeng0811 | x85432 | 2026-12-24 |
+| [#38](https://github.com/x85432/AI-Intro/pull/38) | bonginn | x85432 | 寫這張表時尚未合併 | — |
+| [#40](https://github.com/x85432/AI-Intro/pull/40) | Cactex | x85432 | x85432 | 2026-12-24 |
+
+**Why:** CP3 要求每人至少當過兩次 steward，並記在 `DECISIONS.md`；CP2 評語也指出這份紀錄只寫了第一任 steward。所以把散在各 PR 的紀錄整理到一處，並同時列出描述寫的人和實際合併的人，讓讀者自己核對。#34 改派給 Cactex，是因為整理後發現 Cactex 被寫為 steward 的紀錄只有一次。
+
+（這段 Why 由 Claude Code 依上述要求和紀錄整理。）
+
+#1–#11 和 #13 的描述沒有 steward 欄位，只能列出實際合併的人，不能當成 steward 紀錄（#16–#20 是 issue，不是 PR）：
+
+| 實際合併 | PR |
+|---|---|
+| x85432 | #1、#2、#11、#13 |
+| bonginn | #4、#8、#9、#10 |
+| Cactex | #5、#6 |
+| DanielTeng0811 | #7 |
+| 未合併 | #3 |
+
+已合併的 PR 裡（不含寫這張表時還沒合併的 #36、#38），每人被寫為 steward 的次數，以及其中由本人合併的次數：
+
+| 組員 | 被寫為 steward | 其中本人合併 |
+|---|---|---|
+| 吳弘叡 (x85432) | 5（#12、#15、#27、#28、#40） | 4（#12、#27、#28、#40） |
+| 鐘邦郡 (bonginn) | 4（#21、#22、#26、#35） | 4（#21、#22、#26、#35） |
+| 鄧皓澤 (DanielTeng0811) | 8（#23、#24、#25、#29、#31、#32、#33、#37） | 4（#24、#31、#32、#33） |
+| 方騏為 (Cactex) | 2（#30、#34） | 2（#30、#34） |
+
+## 2026-12-24 — CP3 user test: two participants, receiver asks the environment owner (supersedes the 4-participant design)
+
+**What:** CP3 的真人測試改成 2 位組外受測者（一位作者、一位接收者），取代 2026-11-23 的 4 人對照設計。接收者一開始只看得到程式，由一位組員扮演正式環境負責人，被問到才回答。比較接收者看 `HANDOFF.md` 之前和之後，各問出 6 個事先埋好的差異中的幾個；第二段新增的，分開記是工具列的還是作者補的。材料和計分規則在 `user_testing/cp3_session/`。寫這一條時，真人測試還沒開始。
+
+**Evidence:**
+- CP2 評語指出：第二場使用者測試的 spec 含有預期答案，建議找組外的作者和接收者，用保留答案的專案測試。
+- 第一版設計一開始就給接收者完整的正式環境說明。AI 預演（Claude Sonnet）中，接收者沒看清單就找到 5/6，看清單後新增 0（`user_testing/cp3_session/ai_rehearsal/`）。
+- 改成現在的設計後再做 AI 預演，3 位 AI 接收者第一段問出 5、5、4 個；看清單後共新增 4 個，只請對方再想一次的對照共新增 1 個。每次都新增的溫度單位，是作者 agent 補的項目，不是工具列出的（`user_testing/cp3_session/ai_rehearsal_v2/`）。
+- 兩次 AI 預演只用來檢查測試設計，不算使用者測試或成效證據。
+- 6 個答案沒有改。計分規則配合新設計，從「找到」改成「問出，或負責人的回答已經講出來」，在真人測試前定好。
+
+**Limits:** 只有一位接收者，沒有「不給清單、只再想一次」的真人對照組，也不能回答交接有沒有變快。
+
+**Alternative rejected:** 一開始就把正式環境說明交給接收者（第一版設計）。
+
+**Why:**
+- **為什麼是 2 個人：** 找真人測試很難，到 12/24 截止當天湊不到 4 位組外的人，所以計畫縮成 2 位，最後實際只找到 1 位（見下方補記）。與其為了湊人數而沒有結果，不如用較少的人跑一次作者到接收者的流程，並寫明結果只能算初步觀察。
+- **為什麼讓接收者自己問：** 我們的工具不是拿來抓 bug，而是因為真實環境和本地環境有差異，需要把事情問清楚。接收者如果一開始就拿到完整說明，測到的是他會不會逐行對照，不是清單能不能幫他想到該問什麼。
+
+（這段 Why 由 Claude Code 依 x85432 在 12/15、12/16、12/24 對話中的說法和上面的證據整理。）
+
+**實際執行（2026-12-24 補記，和上面的計畫不同）：**
+- 實際上只找到 1 位組外的人願意幫忙測試，由對方擔任接收者，不是計畫的 2 位。作者由組員 bonginn 扮演，正式環境負責人由組員 x85432 扮演。
+- `scan` 由 x85432 執行。作者 bonginn 看過清單的 3 個項目，沒有意見，所以交給接收者的清單和 AI 草稿相同（原記為沒有測到作者審清單，2026-12-24 依 x85432 說明更正）。這場沒有測到作者自己執行工具，也沒有作者修改清單的資料。
+- 接收者使用我們準備的 AI 環境協助：依主持人的提示下 prompt，決定保留哪些項目，由 AI 找證據並整理成文件。開放使用 AI 有兩個原因：可以用 AI，對方比較願意參加；也比較貼近現在的開發情境。原本的流程沒有寫這一點，結果只能算「人加 AI」的表現。
+- 初評：第一段問出 4/6，第二段多問出 1 個（缺值，來自工具列的 A-01）。Cactex 之後獨立評分，總數相同，G-1 判為「無法判斷」（`user_testing/cp3_session/results/scoring_Cactex.md`）；還缺第二位組員的獨立評分。
+- 記錄在 `user_testing/cp3_session/results/receiver_record.md`。
+
+（這段補記由 Claude Code 依 x85432 的說明和測試檔案整理。）
 
 **Led by:** 吳弘叡 (x85432)

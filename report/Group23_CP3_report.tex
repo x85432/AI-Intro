@@ -1,5 +1,4 @@
 % Group 23 CP3 report. Build: tectonic Group23_CP3_report.tex
-% Red boxes made with \todo{} must be gone before submission.
 \documentclass[11pt,a4paper]{article}
 \usepackage[hmargin=16mm,top=16mm,bottom=18mm]{geometry}
 \usepackage{fontspec}
@@ -20,7 +19,6 @@
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \renewcommand{\arraystretch}{1.25}
-\newcommand{\todo}[1]{\par\fcolorbox{rust}{rust!8}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small\textcolor{rust}{\textbf{TO FILL:}} #1}}\par}
 \newcommand{\tb}[1]{\textcolor{rust}{\textbf{[#1]}}}
 \newcommand{\pr}[1]{\href{https://github.com/x85432/AI-Intro/pull/#1}{\##1}}
 \newcommand{\repo}[1]{\href{https://github.com/x85432/AI-Intro/blob/main/#1}{\texttt{#1}}}
@@ -130,7 +128,7 @@ We held three sessions, each with one person from outside the team. The first tw
 
 \begin{tabularx}{\linewidth}{@{}L{25mm}YY@{}}
 \toprule
- & \textbf{Session 1, early November (P2)} & \textbf{Session 2, 24 November (P1)}\\\midrule
+ & \textbf{Session 1, early November (P2)} & \textbf{Session 2, November (P1)}\\\midrule
 Who and role & Internship colleague, as author & Senior lab student, as receiver\\
 What they did & Followed our process by hand on their own work; the tool was not ready & Used the tool on a real lab project, then answered items with \texttt{mark}\\
 Useful & A step-by-step way to find hidden problems & Removes some of the mismatch between the two sides\\
@@ -139,7 +137,7 @@ Main limit & Tests the process, not the software & The specification we gave the
 \bottomrule
 \end{tabularx}
 
-Both found the idea useful, and \textbf{both got stuck on what to do next}. That shaped Phase 3.
+We recorded session 2 as 24 November, but in git \texttt{mark} first appears on 28 November and a working \texttt{scan} on 29 November, so that date may be wrong. Both found the idea useful, and \textbf{both got stuck on what to do next}. That shaped Phase 3.
 
 The third participant told us that the coverage table can mislead. It said ``checked, nothing found'' for units and batches, and both were different in the real environment. They also wanted a status for an item that is only half answered. We have not fixed either.
 
@@ -167,8 +165,7 @@ Does the checklist help a receiver ask more? & 4 of 6 before seeing it, 1 more a
 \end{tabularx}
 
 \subsection{Does it run?}
-On 24 December we made a fresh clone of \texttt{main} (commit \texttt{3d6c44b}) and followed the README. All 317 tests passed. \texttt{scan --fake} wrote 3 items and \texttt{mark} recorded a mismatch. The tool also refused weak evidence, refused to overwrite a marked checklist, skipped a \texttt{.env} file, and gave a clear error without an API key. This run used fixed sample output, not a live model.
-\todo{Repeat on the final commit of \texttt{main} after all PRs are merged, and update the commit and the test count.}
+On 24 December we made a fresh clone of \texttt{main} (commit \texttt{61c5b55}, after \pr{34}, \pr{35}, \pr{37} and \pr{40}) and ran the commands in the README. All 354 tests passed. \texttt{scan --fake} wrote 3 items and \texttt{mark} recorded a mismatch. The tool also refused weak evidence, refused to overwrite a marked checklist, skipped a \texttt{.env} file, and gave a clear error without an API key. This run used fixed sample output, not a live model. \pr{36}, which adds this report, does not change the tool's code.
 
 \subsection{Prompt test suite}
 Ten small cases: seven typical categories, a project without mocks, a function with nothing to find, and a comment that tries to give the AI instructions. On 29 November we ran them, changed only the prompt, and ran them again. On 15 December we ran them with the final prompt, this time with the detector's hints.
@@ -212,20 +209,20 @@ AI step alone, without filter and detector & 2 of 6 & 64\\
 Limits: six cases we picked ourselves, one run each, one scorer. One case in the AI-only run was first scored as found and then changed to missed after comparing it with the written rule. We only checked whether the known bug was listed; other items may still be useful.
 
 \subsection{User test: does the checklist help a receiver?}\label{sec:usertest}
-\textbf{Method.} We hid six differences between a small project and its ``real environment'', and wrote the scoring rules before the test. One person from outside the team was the receiver. They first read only the code and asked questions. Then they got \texttt{HANDOFF.md} and could ask more. {\cjk 吳弘叡} played the owner of the real environment and ran \texttt{scan}, which worked on the second try. {\cjk 鐘邦郡} played the author and changed nothing in the list.
+\textbf{Method.} We hid six differences between a small project and its ``real environment'', and scored the session with written rules. The receiver was one person from outside the team. They first read only the code and asked questions. Then they got \texttt{HANDOFF.md} and could ask more. {\cjk 吳弘叡} played the owner of the real environment and ran \texttt{scan}, which worked on the second try. {\cjk 鐘邦郡} played the author and changed nothing in the list.
 
 \begin{tabularx}{\linewidth}{@{}L{46mm}L{26mm}Y@{}}
 \toprule
 \textbf{Phase} & \textbf{Differences} & \textbf{Which}\\\midrule
 Before the checklist & 4 of 6 & Time format, order, units, irregular spacing\\
 After the checklist & 1 more & Missing values, prompted by an item the tool listed\\
-Not counted & 1 & Batches: the owner mentioned it first by mistake\\
+Not counted & 1 & Batches: the owner may have mentioned it first\\
 \bottomrule
 \end{tabularx}
 
 \textbf{What it shows.} The checklist added one question that the receiver had not asked. They found most differences without it.
 
-\textbf{Limits.} This is one person and one small project that we wrote. The receiver used Claude Sonnet to ask questions and write up the results, so this measures a person with AI. We had not planned for that. There was no comparison with someone who only got more time to think. The owner knew the answers, and we did not record times. The scores are preliminary: two members have not yet scored the session separately. An earlier version of our record called this session an AI rehearsal; we corrected it the same day, and both versions are in the repository history.
+\textbf{Limits.} This is one person and one small project that we wrote. The receiver used Claude Sonnet to ask questions and write up the results, so this measures a person with AI. We had not planned for that. There was no comparison with someone who only got more time to think. The owner knew the answers, and we did not record times. {\cjk 方騏為} scored the session independently and got the same totals; there is no second independent scorer. An earlier version of our record called this session an AI rehearsal. It was corrected the same day from {\cjk 吳弘叡}'s account. The files alone do not show that a person took part, and both versions are in the repository history.
 
 \subsection{What we did not measure}
 \textbf{We cannot say that handoffs get faster or safer.} In CP1 we planned a study with four engineers: two with the code and README, and two who also get \texttt{HANDOFF.md}. We would compare integration time and the number of planted mismatches found before the first live call. We could not find four people, so we ran the smaller test above. It has no comparison group and no times.
@@ -244,10 +241,10 @@ Each of us built one part of the tool, and we connected the parts at the end. We
 \begin{tabularx}{\linewidth}{@{}L{46mm}Y@{}}
 \toprule
 \textbf{Member} & \textbf{Main work}\\\midrule
-{\cjk 吳弘叡} (x85432) & Shared types (\pr{13}), checklist writer and \texttt{mark} (\pr{24}, \pr{31}, \pr{33}), CP2 documents (\pr{30}), real-bug evaluation and 24 December user test (\pr{35}, open), poster\\
-{\cjk 鐘邦郡} (bonginn) & AI drafter (\pr{15}), prompt tests and revision (\pr{25}), evaluation runner fix (\pr{32}), web interface, demo video\\
-{\cjk 鄧皓澤} (DanielTeng0811) & Sample project (\pr{27}), detector (\pr{28}), document update (\pr{36}, open), poster\\
-{\cjk 方騏為} (Cactex) & File input (\pr{23}), command line (\pr{26}), secret filter (\pr{29})\\
+{\cjk 吳弘叡} (x85432) & Shared types (\pr{13}), checklist writer and \texttt{mark} (\pr{24}, \pr{31}, \pr{33}), CP2 documents (\pr{30}), real-bug evaluation and 24 December user test (\pr{35}), poster\\
+{\cjk 鐘邦郡} (bonginn) & AI drafter (\pr{15}), prompt tests and revision (\pr{25}), evaluation runner fix (\pr{32}), web interface (\pr{37}), demo video\\
+{\cjk 鄧皓澤} (DanielTeng0811) & Sample project (\pr{27}), detector (\pr{28}), \texttt{stream\_demo} fix (\pr{34}), document update and this report (\pr{36}), poster\\
+{\cjk 方騏為} (Cactex) & File input (\pr{23}), command line (\pr{26}), secret filter (\pr{29}), specification check and end-to-end tests (\pr{40})\\
 \bottomrule
 \end{tabularx}
 
@@ -269,20 +266,23 @@ Opening a PR for every small change also felt tedious.
 \begin{enumerate}
 \item \textbf{Make \texttt{main} run from start to end in week one, then add features.} All our tests passed for weeks while the whole path did not work. We would add one test that runs the real path with nothing faked.
 \item \textbf{Keep PRs small and review them within two days.} Our PRs waited until merge day, and most of the conflicts were in one shared log file. We would give each PR its own log file.
-\item \textbf{Test on real code, and book outside testers, by the middle of the project.} We found the filter problem on 16 December, too late to fix and retest. We would run one real bug through the full tool as soon as it runs.
+\item \textbf{Test on real code, and book outside testers, by the middle of the project.} We found the filter problem on 16 December and did not fix and retest it. We would run one real bug through the full tool as soon as it runs.
 \end{enumerate}
 
 \subsection{Contributor graph}
-\todo{Screenshot of the GitHub contributor graph, taken on 24 December after the last merge.}
+\begin{center}\includegraphics[width=0.56\linewidth]{img/contributors.png}\end{center}
+
+Taken on 24 December, before \pr{36} (this report) was merged. GitHub counts commits on \texttt{main} without merge commits.
 
 \section*{Appendix: links}
 \begin{itemize}
 \item Repository: \url{https://github.com/x85432/AI-Intro}
-\item Version we demoed on 21 December: the web interface, commit \tb{link}. Fixes after 21 December: \pr{34} (crash when two records have the same time), \pr{35} (evaluation evidence), \pr{36} (documents) and \pr{37} (web interface) \tb{check which of these merged}
+\item Version we demoed on 21 December: the web interface, while \texttt{main} was at \href{https://github.com/x85432/AI-Intro/commit/3d6c44b}{\texttt{3d6c44b}}. The web interface was not in the repository that day. We added it on 24 December as \href{https://github.com/x85432/AI-Intro/commit/c9df2d7}{\texttt{c9df2d7}} (\pr{37}), and did not check that it is identical to the version shown.
+\item Changes after 21 December: \pr{34} (crash when two records have the same time), \pr{37} (web interface), \pr{40} (check specification files for secrets), \pr{35} (evaluation evidence) and \pr{36} (documents and this report).
 \item \repo{README.md} · \repo{DECISIONS.md} · \repo{AI\_GUIDELINES.md} · \repo{docs/prompt\_engineering\_log.md}
 \item Evaluation: \href{https://github.com/x85432/AI-Intro/blob/main/docs/eval/final_prompt_scoring_draft.md}{final prompt scores} · \repo{docs/evaluation\_report.md} · \repo{docs/eval/comparison\_draft.md} · \href{https://github.com/x85432/AI-Intro/blob/main/docs/eval/real-issues-cli-flash-lite/RESULTS.md}{full-tool results on real bugs} · \href{https://github.com/x85432/AI-Intro/blob/main/docs/eval/stream-demo-2026-12-16/review.md}{sample project run}
 \item User testing: \repo{docs/design\_rationale.md}, section 6 · \href{https://github.com/x85432/AI-Intro/blob/main/user_testing/cp3_session/results/receiver_record.md}{record of the 24 December test}
 \item Merge day: \repo{docs/merge\_day.md}
-\item Demo video: \tb{link or file name}
+\item Demo video: \texttt{Group23\_DemoVideo.mp4}, in the submitted zip
 \end{itemize}
 \end{document}

@@ -15,7 +15,7 @@ yet that `HANDOFF.md` makes a real handoff faster or safer.
 
 | # | Question | How we answer it | Status |
 |---|---|---|---|
-| Q1 | Can someone outside the team use the tool, and does the checklist help them notice assumptions? | Two user-testing sessions (§4) | Two sessions done; both have strong limits (§4) |
+| Q1 | Can someone outside the team use the tool, and does the checklist help them notice assumptions? | Two user-testing sessions (§4) and one receiver test on 2026-12-24 (§4.1) | Done; all three have strong limits |
 | Q2 | Does the drafter find the assumptions we planted, without too much noise? | Prompt test suite: 10 cases with an answer key, one revision cycle; one real run on `stream_demo`; real bugs from public projects | Done once each (§2) |
 | Q3 | Does the pipeline run from input to `HANDOFF.md`, and does `mark` record evidence correctly? | Unit tests, contract tests, an end-to-end run on `examples/stream_demo` | Yes with fake data on `main` (§3); one real Gemini `scan` (§2.1) |
 | Q4 | Does a reviewed `HANDOFF.md` reduce the effort of a real handoff? | The CP1 study: 4 external participants, 2 with code + README, 2 with code + README + `HANDOFF.md` | **Not done. No data** |
@@ -171,7 +171,7 @@ whether the checklist saves time.
 
 | | Session 1 | Session 2 |
 |---|---|---|
-| Date | Early November 2026 (exact date not recorded) | 2026-11-24 |
+| Date | Early November 2026 (exact date not recorded) | Recorded as 2026-11-24, not confirmed: in git, `mark` first appears on 11/28 and a working `scan` on 11/29 |
 | Participant (outside the team) | P2, a team member's internship colleague (LLM acceleration), as author | P1, a senior student in a team member's lab, as receiver |
 | What they tried | Our process done by hand (the tool was not built yet) on his work with a pre-release driver SDK, before asking his mentor | The tool on a real lab project, with a spec written from its existing handoff document (our answer key), then `mark` |
 | What was useful | A good step-by-step way to find hidden problems; expects more confidence when asking his mentor | Removes some of the mismatch between the two sides |
@@ -182,6 +182,15 @@ Across both sessions: both participants found the idea useful, both got stuck on
 and both found the workflow cumbersome. Limits: two people, one each; session 1 did not use the
 software; session 2's spec contained the answers. These are early observations only.
 
+### 4.1 Receiver test on 2026-12-24
+
+One person from outside the team, working through Claude Sonnet, played the receiver on a small project with
+six planted differences. They asked about 4 of 6 before seeing `HANDOFF.md`, and about 1 more after it (missing
+values, from a tool item). Cactex scored the session independently and got the same totals. Limits: one person,
+no comparison without the list, an owner who knew the answers, and no recorded times. The files alone do not
+show that a person took part; that rests on x85432's account.
+Record: `user_testing/cp3_session/results/receiver_record.md`.
+
 ## 5. What we have not tested
 
 | Gap | Why it matters | Plan |
@@ -189,10 +198,10 @@ software; session 2's spec contained the answers. These are early observations o
 | Repeated real runs through `scan` | One run on 2026-12-16 (§2.1); we do not know how much results vary | Run it several times and report the range |
 | A held-out project with people | The real-bug cases (§2.2) were not used for tuning, but no person worked with them | An outside author and receiver on a project whose answers are held back |
 | `stream_demo` as a test leaks its answer key | Scanning the folder also reads `expected.json`, which contains the planted assumptions and the real environment. A real run would send the answers to the model | README step 2 scans only `trend.py` and `simulator.py`; the 2026-12-16 run did the same |
-| Secrets in `--spec` files | A `.env` in the scanned folder is skipped on `main` (§3.2), but `--spec` files are not checked, so `--spec` is refused without `--fake` (#26) | Not done |
+| Secrets written as prose in `--spec` files | `--spec` files now go through the same filter and sensitive ones are refused (#40), but a sentence such as "The API key is ..." is not caught | Not done |
 | Repeated runs and an independent scorer | One run per prompt, scored by AI and accepted by its author | Not done |
 | Output language | The revised prompt answers in English in 9 of 9 cases | Next prompt revision |
-| A real receiving engineer | P1 played the receiver in session 2. TODO(Cactex): did P1 really receive that project? If not, we still have no one who did a real handoff from the receiving side (same gap as CP1) | Phase 3 |
+| A real receiving engineer | P1 played the receiver in session 2. We did not record whether P1 really received that project, so we cannot claim anyone did a real handoff from the receiving side (same gap as CP1) | Phase 3 |
 | Rescanning a changed project | CP1's workflow flags changed items on rescan; we only refuse to overwrite an existing `HANDOFF.md` | Not done |
 | Non-Python input and large projects | Only small Python files have been scanned | Not done |
 | Q4, the comparative study | This is the main claim of the project and has no data yet | Not done; the design and CP1 targets below still stand |

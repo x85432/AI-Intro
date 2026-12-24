@@ -140,7 +140,20 @@ versus changed. Add new entries at the bottom.
 - **Verification:** The new test fails with `ZeroDivisionError` on the old code and passes on the fixed code. All 319 tests pass. The demo output is unchanged, and every `line` in `expected.json` still points to the intended line.
 - **Known limitations:** Only equal timestamps are handled. Records that arrive in reverse order still give a negative interval; that is planted assumption G-4 and is left in on purpose.
 
-## Entry 13: Fill the gaps in the CP2 documents (Entry 12 is in #34)
+## Entry 13: Filter `--spec` through `split_sensitive` and add CLI e2e tests
+
+- **Date:** 2026-12-24
+- **Author:** Cactex
+- **Tool and model:** Antigravity (Gemini)
+- **Prompt:** Check what PR I should add for CP3 after #34; implement `--spec` secret filtering in `handoff/cli.py` (removing the `--fake`-only restriction) and add real end-to-end CLI tests (`scan --fake` -> `mark`) in `tests/test_cli.py`.
+- **Output:** Updated `handoff/cli.py` so `--spec` passes through `filters.split_sensitive` in both real and fake modes and rejects sensitive specs; updated existing `--spec` unit tests and added end-to-end CLI tests in `tests/test_cli.py`.
+- **What I kept or changed:**
+  - Kept the `--spec` filtering flow and the generated end-to-end tests.
+  - Added `test_end_to_end_rescan_without_force_preserves_marked_evidence` myself to verify that re-running `scan` without `--force` after `mark` reports the marked count (`1/3`) and preserves the recorded evidence.
+- **Verification:** Ran `pytest` locally (`324 passed, 2 skipped`) and `git diff --check` (clean). No live Gemini API call was made.
+- **Known limitations:** End-to-end tests use --fake for drafting to avoid live API calls.
+
+## Entry 14: Fill the gaps in the CP2 documents
 
 - **Date:** 2026-12-24
 - **Author:** DanielTeng0811
@@ -149,9 +162,47 @@ versus changed. Add new entries at the bottom.
 - **Output:** Edits to `DECISIONS.md`, `README.md`, `docs/evaluation_report.md`, `docs/design_rationale.md`, `docs/merge_day.md` and `docs/walking_skeleton.md`; `docs/eval/stream-demo-2026-12-16/`. The reasons in the new `DECISIONS.md` entries are taken from the PR descriptions; Claude did not add its own.
 - **What I kept or changed:** My first sentence about the tool said 「前後端」. Claude suggested 「用假資料開發的人」 and 「接真實環境的人」, and I chose that, because the tool is useful for more than front end and back end. I confirmed that merge day was one online call, and I accepted Claude's drafts of the reflections.
 - **Verification:** Fresh clone of `main` (3d6c44b): 317 tests passed, and `scan --fake` then `mark` worked. Tests, `scan --fake` and `mark` were also run at every merge commit on `main` to fill the merge-day table.
-- **Known limitations:** The real Gemini drafter was not run on this date. Facts that only the team knows are still marked TODO.
+- **Known limitations:** The real Gemini drafter was not run on this date. Facts that nobody recorded are marked as not recorded.
 
-## Entry 14: Draft the CP3 report and score the final prompt run
+## Entry 15: Real-issue evaluation and evidence index (#35)
+
+- **Date:** 2026-12-15 to 2026-12-16; evidence index on 2026-12-24
+- **Author:** x85432
+- **Tool and model:** Claude Code, Opus 5.5 (cases, scripts, runs and result files); Claude Code, Opus 5.6 (evidence index and `.gitignore` rule). The model under test was `gemini-3.5-flash-lite`, with attempted comparisons on `gemini-4-neon` and `gemma-4-31b-it`.
+- **Prompt:** Original wording of the main requests; there were follow-up questions in between.
+  - 2026-12-15: 「我現在想要去開源專案裡面抓到，在別人的 open issue 發現的一些假設，並且看我們用我們的工具是否可以正確找到？」 (“I want to take assumptions found in other people's open-source issues and see whether our tool finds them.”) I also asked Claude to search with a real browser.
+  - 2026-12-15: 「從他們的 issue 來看，應該是可以給出什麼叫做有抓到」 (“Their issues should tell us what counts as found.”)
+  - 2026-12-16: 「這樣完全做錯，我們要跑我們的流程啊，我們就是要驗證我們的流程」 (“This is completely wrong. We have to run our pipeline; our pipeline is what we want to validate.”)
+  - 2026-12-24: 「我的 evidence 結果可以先上傳到 repo 裡面，應該要怎麼紀錄？」 (“Can I upload my evidence results to the repo first, and how should I record them?”)
+- **Output:** `tests/real_issue_cases/` (seven cases, answer key, scoring rules, sources), `scripts/fetch_real_issue_cases.py`, `scripts/run_real_issue_cli.sh`, the `RESULTS.md` files under `docs/eval/real-issues-*`, `docs/eval/README.md` and the `.gitignore` rule. The `HANDOFF.md` files, `run.json` files and console logs in those folders were written by our own tool and scripts.
+- **What I kept or changed:**
+  - The first run tested only the drafter (`--hints none`: no filter, no detector). I rejected it as the main result and had the full `handoff scan` pipeline run instead. The drafter-only result stays in the repo as a component result.
+  - I had each scoring rule tied to a sentence in the original issue before the first run.
+  - I scored every case myself. In the drafter-only run I first scored r05 as a hit; Claude pointed out that this did not match the written rule, and I changed it to a miss.
+  - The per-case JSON files are left out of the repo because they contain other projects' source code.
+- **Verification:** The full pipeline asked about 0 of 6 real mismatches, and the drafter alone about 2 of 6. The download script checks each file against a SHA-256. The existing test suite passes (317 passed); no new tests were added.
+- **Known limitations:** Six cases picked by search, one run each, one scorer. The `gemini-4-neon` run failed on all cases (zero quota) and the `gemma-4-31b-it` run finished one of seven, so there is no model comparison. The `revised-flash-lite-detector` run is included but not scored.
+
+## Entry 16: CP3 user test materials, record and `DECISIONS.md` entries (#35)
+
+- **Date:** 2026-12-24
+- **Author:** x85432
+- **Tool and model:** Claude Code, Opus 5.6 (materials, record and documents). Claude Sonnet played the roles in the AI rehearsals and assisted the receiver in the user test. The checklists came from `gemini-3.5-flash-lite` through `handoff scan`.
+- **Prompt:** Original wording of the main requests; the session continued with follow-ups. The prompts given to the rehearsal agents are in `user_testing/cp3_session/ai_rehearsal/run1.sh` and `run2.sh`, and in `ai_rehearsal_v2/run.py`.
+  - 「那我們先處理 steward ，記錄我們所有的 pr 底下，擔任 steward 的人，並且幫我記錄」 (“Let's do the stewards first: record who was steward on each of our PRs.”)
+  - 「找得到 2 個人」 (“I can find two people”), in reply to Claude's proposal of a small user test.
+  - 「我想讓 ai 作為測試者跑一次，我該如何 assign 給兩個 agent? sonnet?」 (“I want AI to run it once as the testers. How do I assign it to two agents? Sonnet?”)
+  - 「ai_rehearsal_v3/README.md 應該怎麼改才會變成是真人的」 (“How should `ai_rehearsal_v3/README.md` be changed so that it describes a real person?”), after the test with the outside participant.
+  - 「可以修掉嗎？ 這個感覺不是很必要」 (“Can this be removed? It does not seem necessary”), about the unfilled one-sentence section in `docs/walking_skeleton.md`.
+- **Output:** `user_testing/cp3_session/` (role cards, host guide, setup script, rehearsal scripts and summaries, `results/receiver_record.md`), drafts of the CP3 entries and the steward table in `DECISIONS.md`, the edit to `docs/walking_skeleton.md`, and a draft of the #35 description. Claude also drafted this entry and Entry 15 from the session transcripts.
+- **What I kept or changed:**
+  - I corrected the user test record: I ran `scan`, not the author; it failed once and then succeeded; and bonginn reviewed the list without changes.
+  - The v3 README first called the session an AI rehearsal with no human data. It was rewritten from my account: the receiver was one person from outside the team who worked through Claude Sonnet. The files alone do not show that a person took part. The earlier version is in commit `94535ff`.
+  - The first rehearsal gave the receiver a full description of the real environment, and it found 5 of 6 differences without the list. The design was changed so that the receiver has to ask the environment owner.
+- **Verification:** Preliminary score: 4 of 6 planted differences asked about before the list, and 1 more after it (missing values, from item A-01). Claude Code did this scoring. Cactex then scored the session independently and got the same totals, with G-1 (batches) marked “cannot tell”; a second independent score is still missing. No tests: these files do not change the tool.
+- **Known limitations:** One receiver using AI, no control without the list, and an owner (me) who knew the answers and gave one hint. Times and the participant's background were not recorded. This does not show that handoffs get faster or safer.
+
+## Entry 17: Draft the CP3 report and score the final prompt run
 
 - **Date:** 2026-12-24
 - **Author:** DanielTeng0811
@@ -160,4 +211,4 @@ versus changed. Add new entries at the bottom.
 - **Output:** `report/Group23_CP3_report.tex`, the PDF built from it, and `docs/eval/final_prompt_scoring_draft.md`. Claude drafted every section of the report from the repository.
 - **What I kept or changed:** I asked for narrower margins and a different style, because the first version looked like our poster. I supplied who made the web interface, the video and the poster, and what felt tedious. I had the request for a comment from each member removed, because the assignment does not ask for it. I read the scoring draft and accepted it without changes. Claude first left the user test in #35 out of the report, because an earlier version of its record said it was an AI rehearsal; I confirmed that the receiver was a real person, and it was added with its limits.
 - **Verification:** The report compiles. The system prompt saved in the 15 December run was compared with `CLAUDE.md` on `main` and is identical.
-- **Known limitations:** The scores were drafted by an AI and accepted by one person. The report still has red blanks for the demoed commit, the video, the final test run and the contributor graph.
+- **Known limitations:** The scores were drafted by an AI and accepted by one person. The date of user session 2 could not be confirmed.

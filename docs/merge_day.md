@@ -4,7 +4,7 @@
 > headings, copy them in and move the answers below.
 >
 > Filled in on 2026-12-24 from GitHub and git records, after the CP2 feedback. Merge day had not
-> taken place by the CP2 deadline (2026-11-29). Lines marked TODO need the team's memory; we did not
+> taken place by the CP2 deadline (2026-11-29). Where nothing was recorded, we say so; we did not
 > guess them. Times are Taiwan time.
 
 - **Date:** planned for 2026-11-28; the merges happened on 2026-12-12, 22:44–23:50, two weeks late.
