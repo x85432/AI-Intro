@@ -16,3 +16,6 @@ venv/
 
 # macOS
 .DS_Store
+
+# Per-case outputs that embed full source files from other projects
+docs/eval/real-issues-*/r0*.json

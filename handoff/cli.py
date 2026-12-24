@@ -10,11 +10,10 @@ Commands to support (plan §1.1):
 and reports what was read, what was skipped and how many items were written.
 `mark` parses its arguments and calls writer.mark (implemented by ④).
 
-PR 1 limitation: --spec content has no sensitive-content validation yet. Until
-PR 2 adds that protection, --spec is accepted only with --fake; real drafting
-with an unvalidated spec is blocked. Source-file filtering is always delegated
-to filters.split_sensitive, including in fake mode. Unfinished modules are
-reported as errors, never bypassed.
+Both source files and an optional `--spec` file are filtered through
+filters.split_sensitive before drafting, including in fake mode. A sensitive
+`--spec` file is rejected with an error instead of being sent to the LLM.
+Unfinished modules are reported as errors, never bypassed.
 """
 
 from __future__ import annotations
@@ -38,7 +37,7 @@ def _parser() -> argparse.ArgumentParser:
     scan.add_argument("paths", nargs="+", metavar="PATH")
     scan.add_argument(
         "--spec", metavar="FILE",
-        help="Optional UTF-8 specification; requires --fake until PR 2 adds secret checks",
+        help="Optional UTF-8 specification checked for secrets before drafting",
     )
     scan.add_argument("-o", default="HANDOFF.md", metavar="FILE", help="Output file")
     scan.add_argument("--fake", action="store_true", help="Ask the drafter for fixed data, without an LLM call")
@@ -57,12 +56,6 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def _scan(args: argparse.Namespace) -> None:
-    if args.spec is not None and not args.fake:
-        raise ValueError(
-            "--spec requires --fake until PR 2 implements sensitive-content validation; "
-            "unvalidated specification content cannot be sent to a real LLM"
-        )
-
     spec = None
     if args.spec is not None:
         if not Path(args.spec).is_file():
@@ -70,7 +63,10 @@ def _scan(args: argparse.Namespace) -> None:
         spec_files = inputs.collect([args.spec])
         if not spec_files:
             raise ValueError(f"--spec could not be read as an eligible text file: {args.spec}")
-        spec = spec_files[0].text
+        kept_spec, skipped_spec = filters.split_sensitive(spec_files)
+        if skipped_spec or not kept_spec:
+            raise ValueError(f"--spec rejected sensitive file: {args.spec}")
+        spec = kept_spec[0].text
 
     files = inputs.collect(args.paths)
     print(f"Read {len(files)} text file(s).")

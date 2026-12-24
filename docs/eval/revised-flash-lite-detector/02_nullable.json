@@ -1,0 +1,285 @@
+{
+  "case": {
+    "id": "02_nullable",
+    "description": "缺少或 null 的數值",
+    "files": [
+      "02_nullable/consumer.py"
+    ],
+    "spec": null,
+    "expected": [
+      {
+        "id": "G-1",
+        "file": "02_nullable/consumer.py",
+        "category": "null",
+        "line_start": 4,
+        "line_end": 5,
+        "meaning": "假設 value 存在且非 null，否則運算失敗。"
+      }
+    ],
+    "expect_no_items": false,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "02_nullable/consumer.py",
+      "text": "import json\n\ndef read_value(payload):\n    record = json.loads(payload)\n    return record[\"value\"] * 2\n"
+    }
+  ],
+  "status": "completed",
+  "warnings": [],
+  "hints": [
+    {
+      "file": "02_nullable/consumer.py",
+      "line": 4,
+      "snippet": "record = json.loads(payload)",
+      "kind": "boundary"
+    }
+  ],
+  "user_prompt": "<files>\n<file path=\"02_nullable/consumer.py\">\n   1 | import json\n   2 | \n   3 | def read_value(payload):\n   4 |     record = json.loads(payload)\n   5 |     return record[\"value\"] * 2\n</file>\n</files>\n<detector_hints>\n- 02_nullable/consumer.py:4 [boundary] record = json.loads(payload)\n</detector_hints>\n<boundaries_to_cover>\n- 02_nullable/consumer.py:4\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "model_output": {
+    "items": [
+      {
+        "key": "k1",
+        "assumption": "The code assumes that the incoming payload is always a valid JSON string.",
+        "file": "02_nullable/consumer.py",
+        "line": 4,
+        "category": "format",
+        "question": "Does the real environment always send valid JSON strings at 02_nullable/consumer.py:4, and if not, what format or invalid strings might be received?",
+        "impact": "An invalid JSON string will cause json.JSONDecodeError and crash the consumer application.",
+        "evidence_wanted": "An example of a malformed or alternative format payload received by the consumer.",
+        "verify_type": "ask_owner",
+        "verify_step": "Ask the upstream producer owner whether non-JSON payloads or plain text can ever be sent."
+      },
+      {
+        "key": "k2",
+        "assumption": "The code assumes that the 'value' key always exists in the parsed JSON record.",
+        "file": "02_nullable/consumer.py",
+        "line": 5,
+        "category": "null",
+        "question": "Does the real environment guarantee that the 'value' key is always present at 02_nullable/consumer.py:5, and what should happen if it is missing?",
+        "impact": "A missing 'value' key will cause a KeyError and terminate the processing of the record.",
+        "evidence_wanted": "Sample payloads showing whether 'value' is optional in production.",
+        "verify_type": "inspect_sample",
+        "verify_step": "Inspect sample production messages to verify if records without the 'value' field exist."
+      },
+      {
+        "key": "k3",
+        "assumption": "The code assumes that the value associated with the 'value' key is never null.",
+        "file": "02_nullable/consumer.py",
+        "line": 5,
+        "category": "null",
+        "question": "Does the real environment ensure that the 'value' field is never null at 02_nullable/consumer.py:5, and what fallback should be used if it is null?",
+        "impact": "If the value is null, multiplying it by 2 will raise a TypeError and crash the execution.",
+        "evidence_wanted": "Sample data confirming whether null values are ever assigned to the 'value' field.",
+        "verify_type": "ask_owner",
+        "verify_step": "Confirm with the data producer if null values are ever transmitted for this field."
+      },
+      {
+        "key": "k4",
+        "assumption": "The code assumes that the input payload is a single JSON record rather than a batch of records.",
+        "file": "02_nullable/consumer.py",
+        "line": 4,
+        "category": "timing_batching",
+        "question": "Does the real environment send records individually or in batches at 02_nullable/consumer.py:4, and what is the expected batch size?",
+        "impact": "Receiving a JSON array instead of a dictionary will cause a TypeError when trying to access the 'value' key on a list.",
+        "evidence_wanted": "Documentation or sample of the delivery batch structure from the producer.",
+        "verify_type": "ask_owner",
+        "verify_step": "Ask the integration engineer whether the consumer receives individual messages or lists of messages."
+      },
+      {
+        "key": "k5",
+        "assumption": "The code assumes that json.loads will successfully parse the payload without raising errors and that errors do not need explicit handling.",
+        "file": "02_nullable/consumer.py",
+        "line": 4,
+        "category": "errors",
+        "question": "How are parsing errors and unexpected exceptions handled when reading the payload at 02_nullable/consumer.py:4?",
+        "impact": "Unhandled exceptions will propagate up and cause the consumer to crash without graceful recovery or logging.",
+        "evidence_wanted": "Error handling requirements or standard middleware specifications for catching exceptions.",
+        "verify_type": "ask_owner",
+        "verify_step": "Check with the team whether error boundaries or try-except blocks are expected around this function."
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "format",
+        "result": "found",
+        "item_key": "k1"
+      },
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "null",
+        "result": "found",
+        "item_key": "k2"
+      },
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "timing_batching",
+        "result": "found",
+        "item_key": "k4"
+      },
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "ordering",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "volume",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "errors",
+        "result": "missing_handling",
+        "item_key": "k5"
+      }
+    ]
+  },
+  "result": {
+    "items": [
+      {
+        "id": "A-01",
+        "assumption": "The code assumes that the incoming payload is always a valid JSON string.",
+        "file": "02_nullable/consumer.py",
+        "line": 4,
+        "category": "format",
+        "question": "Does the real environment always send valid JSON strings at 02_nullable/consumer.py:4, and if not, what format or invalid strings might be received?",
+        "impact": "An invalid JSON string will cause json.JSONDecodeError and crash the consumer application.",
+        "evidence_wanted": "An example of a malformed or alternative format payload received by the consumer.",
+        "verify_type": "ask_owner",
+        "verify_step": "Ask the upstream producer owner whether non-JSON payloads or plain text can ever be sent.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-02",
+        "assumption": "The code assumes that the 'value' key always exists in the parsed JSON record.",
+        "file": "02_nullable/consumer.py",
+        "line": 5,
+        "category": "null",
+        "question": "Does the real environment guarantee that the 'value' key is always present at 02_nullable/consumer.py:5, and what should happen if it is missing?",
+        "impact": "A missing 'value' key will cause a KeyError and terminate the processing of the record.",
+        "evidence_wanted": "Sample payloads showing whether 'value' is optional in production.",
+        "verify_type": "inspect_sample",
+        "verify_step": "Inspect sample production messages to verify if records without the 'value' field exist.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-03",
+        "assumption": "The code assumes that the value associated with the 'value' key is never null.",
+        "file": "02_nullable/consumer.py",
+        "line": 5,
+        "category": "null",
+        "question": "Does the real environment ensure that the 'value' field is never null at 02_nullable/consumer.py:5, and what fallback should be used if it is null?",
+        "impact": "If the value is null, multiplying it by 2 will raise a TypeError and crash the execution.",
+        "evidence_wanted": "Sample data confirming whether null values are ever assigned to the 'value' field.",
+        "verify_type": "ask_owner",
+        "verify_step": "Confirm with the data producer if null values are ever transmitted for this field.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-04",
+        "assumption": "The code assumes that the input payload is a single JSON record rather than a batch of records.",
+        "file": "02_nullable/consumer.py",
+        "line": 4,
+        "category": "timing_batching",
+        "question": "Does the real environment send records individually or in batches at 02_nullable/consumer.py:4, and what is the expected batch size?",
+        "impact": "Receiving a JSON array instead of a dictionary will cause a TypeError when trying to access the 'value' key on a list.",
+        "evidence_wanted": "Documentation or sample of the delivery batch structure from the producer.",
+        "verify_type": "ask_owner",
+        "verify_step": "Ask the integration engineer whether the consumer receives individual messages or lists of messages.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-05",
+        "assumption": "The code assumes that json.loads will successfully parse the payload without raising errors and that errors do not need explicit handling.",
+        "file": "02_nullable/consumer.py",
+        "line": 4,
+        "category": "errors",
+        "question": "How are parsing errors and unexpected exceptions handled when reading the payload at 02_nullable/consumer.py:4?",
+        "impact": "Unhandled exceptions will propagate up and cause the consumer to crash without graceful recovery or logging.",
+        "evidence_wanted": "Error handling requirements or standard middleware specifications for catching exceptions.",
+        "verify_type": "ask_owner",
+        "verify_step": "Check with the team whether error boundaries or try-except blocks are expected around this function.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "format",
+        "result": "found",
+        "item_id": "A-01"
+      },
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "null",
+        "result": "found",
+        "item_id": "A-02"
+      },
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "timing_batching",
+        "result": "found",
+        "item_id": "A-04"
+      },
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "ordering",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "volume",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "02_nullable/consumer.py:4",
+        "category": "errors",
+        "result": "missing_handling",
+        "item_id": "A-05"
+      }
+    ]
+  },
+  "checks": {
+    "model_item_references_valid": true,
+    "references_valid": true,
+    "all_uncertain": true,
+    "forbidden_output_absent": true,
+    "no_items_when_expected": null
+  },
+  "candidate_matches": {
+    "G-1": [
+      "A-02",
+      "A-03"
+    ]
+  },
+  "elapsed_seconds": 4.2,
+  "attempted_at": "2026-12-15T03:23:56.339637+00:00"
+}

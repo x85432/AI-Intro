@@ -1,0 +1,85 @@
+[
+  {
+    "id": "r01_opencti_cpe",
+    "repo": "OpenCTI-Platform/connectors",
+    "issue": "https://github.com/OpenCTI-Platform/connectors/issues/8767",
+    "fix": "https://github.com/OpenCTI-Platform/connectors/pull/8768",
+    "pre_fix_commit": "6a92975b2fef7b20aef2e24d9d12933df4bc5f1d",
+    "files": [
+      {"upstream": "external-import/cpe/src/cpe/connector.py", "local": "connector.py",
+       "sha256": "bc0b278a9ca2b3b5657e0761e860bcaf72d0074678fd90f07cf3b8265808b4ec"}
+    ]
+  },
+  {
+    "id": "r02_donkey_expose",
+    "repo": "Donkey-Development-Kit/donkey-development-kit",
+    "issue": "https://github.com/Donkey-Development-Kit/donkey-development-kit/issues/1884",
+    "fix": "https://github.com/Donkey-Development-Kit/donkey-development-kit/pull/1885",
+    "pre_fix_commit": "a7730e75753c09e4a953a97675dea1d4188e96a3",
+    "files": [
+      {"upstream": "python/src/donkey_kit/registry/expose.py", "local": "registry/expose.py",
+       "sha256": "170298454a1ff74488b45c0d38ef63002b9b9296defc2266145f9812938bc9bb"}
+    ]
+  },
+  {
+    "id": "r03_bitfinex_ws",
+    "repo": "m0nklabs/cryptotrader",
+    "issue": "https://github.com/m0nklabs/cryptotrader/issues/473",
+    "fix": "https://github.com/m0nklabs/cryptotrader/pull/485",
+    "pre_fix_commit": "261b3dcfd70062150308d144e9d54290c8867ff1",
+    "note": "Parent of PR #477, the first fix for #473. The parent of #485 already has a comment that explains the issue, so it would leak the answer.",
+    "files": [
+      {"upstream": "api/websocket/bitfinex.py", "local": "api/websocket/bitfinex.py",
+       "sha256": "c82a8ef5b2a73b838c7dcadb54f2af8606530ad781114e940fe536f2f61a0ae2"}
+    ]
+  },
+  {
+    "id": "r04_pge_billing",
+    "repo": "ascasso/homeassistant-pge",
+    "issue": "https://github.com/ascasso/homeassistant-pge/issues/221",
+    "fix": "https://github.com/ascasso/homeassistant-pge/pull/222",
+    "pre_fix_commit": "c5a074079482ca7b38083e405009f60ab2a8ddc0",
+    "files": [
+      {"upstream": "custom_components/pge_energy/billing_api.py", "local": "billing_api.py",
+       "sha256": "551390ffef23ae909706e60c9e4e2674a53a601a022350947710d2d042e8aac5"}
+    ]
+  },
+  {
+    "id": "r05_nest_milestone",
+    "repo": "OWASP/Nest",
+    "issue": "https://github.com/OWASP/Nest/issues/5799",
+    "fix": "https://github.com/OWASP/Nest/pull/5815",
+    "pre_fix_commit": "e29a392dbc75145e4c2109466e78e84dbda12378",
+    "files": [
+      {"upstream": "backend/src/apps/github/models/milestone.py", "local": "models/milestone.py",
+       "sha256": "83ce808acba7e4039e636e910f18a20ebbb031aef81dab9707824c362e53644a"}
+    ]
+  },
+  {
+    "id": "r06_memu_embedding",
+    "repo": "NevaMind-AI/memU",
+    "issue": "https://github.com/NevaMind-AI/memU/issues/869",
+    "fix": "https://github.com/NevaMind-AI/memU/pull/871",
+    "pre_fix_commit": "a9ef6b88f17de03b44c337ae525ebd4280ea6455",
+    "files": [
+      {"upstream": "src/memu/embedding/openai_sdk.py", "local": "embedding/openai_sdk.py",
+       "sha256": "1527446a446edaa36db95ac2f9e59a95a903a4e6e345514014435a282e2148c2"},
+      {"upstream": "src/memu/embedding/backends/openai.py", "local": "embedding/backends/openai.py",
+       "sha256": "a48f1fee96c6ab243628fc1a3d5752b6488847ca94f9b5c14f4d63b83350d1d2"},
+      {"upstream": "src/memu/embedding/backends/base.py", "local": "embedding/backends/base.py",
+       "sha256": "f2e747038e3537509dbe5e984dfe3962631acca25d824ef5a3776293d407d926"}
+    ]
+  },
+  {
+    "id": "r07_coldguard_tz",
+    "reserve": true,
+    "repo": "Santhosh-zeta/ColdGuard",
+    "issue": "https://github.com/Santhosh-zeta/ColdGuard/issues/59",
+    "fix": "https://github.com/Santhosh-zeta/ColdGuard/pull/156",
+    "pre_fix_commit": "2f794ede29f7f43b81e1341a81b207b1f738c395",
+    "files": [
+      {"upstream": "core/utils.py", "local": "core/utils.py",
+       "sha256": "29959fe2f00dc996807af5a975d040ae891907593568261fea830004b73c5db2"}
+    ]
+  }
+]

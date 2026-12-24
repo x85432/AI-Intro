@@ -1,0 +1,4 @@
+Skipped tests/real_issue_cases/r01_opencti_cpe/connector.py: sensitive file
+handoff: error: No scannable files remain after input selection and filtering
+Read 1 text file(s).
+exit: 1

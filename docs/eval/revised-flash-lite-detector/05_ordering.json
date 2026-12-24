@@ -1,0 +1,250 @@
+{
+  "case": {
+    "id": "05_ordering",
+    "description": "相鄰資料排序",
+    "files": [
+      "05_ordering/consumer.py"
+    ],
+    "spec": null,
+    "expected": [
+      {
+        "id": "G-1",
+        "file": "05_ordering/consumer.py",
+        "category": "ordering",
+        "line_start": 1,
+        "line_end": 3,
+        "meaning": "假設時間遞增且沒有重複時間；重播或逆序會影響結果。"
+      }
+    ],
+    "expect_no_items": false,
+    "forbidden_output": []
+  },
+  "files": [
+    {
+      "path": "05_ordering/consumer.py",
+      "text": "def rate(records):\n    previous, current = records[-2:]\n    return (current[\"value\"] - previous[\"value\"]) / (current[\"ts\"] - previous[\"ts\"])\n"
+    }
+  ],
+  "status": "completed",
+  "warnings": [],
+  "hints": [],
+  "user_prompt": "<files>\n<file path=\"05_ordering/consumer.py\">\n   1 | def rate(records):\n   2 |     previous, current = records[-2:]\n   3 |     return (current[\"value\"] - previous[\"value\"]) / (current[\"ts\"] - previous[\"ts\"])\n</file>\n</files>\n<detector_hints>\n(none: the detector found no boundaries; find them yourself)\n</detector_hints>\n<boundaries_to_cover>\n</boundaries_to_cover>\nCheck every boundary above (and any you add) against every category: format, null, units_sign, timing_batching, ordering, volume, errors. Return the items and the full coverage table.",
+  "model_output": {
+    "items": [
+      {
+        "key": "k1",
+        "assumption": "The code assumes that the incoming records collection always contains at least two elements.",
+        "file": "05_ordering/consumer.py",
+        "line": 2,
+        "category": "volume",
+        "question": "Does the real environment guarantee that the records collection always has at least two items (05_ordering/consumer.py:2), and if not, what is the exact minimum size or handling?",
+        "impact": "An IndexError will be raised if the input list contains fewer than two records.",
+        "evidence_wanted": "The minimum and typical number of records provided in a single call to the rate function.",
+        "verify_type": "ask_owner",
+        "verify_step": "Ask the upstream producer owner if the records input can ever contain zero or one element."
+      },
+      {
+        "key": "k2",
+        "assumption": "The code assumes that records are delivered in strictly ascending chronological order.",
+        "file": "05_ordering/consumer.py",
+        "line": 2,
+        "category": "ordering",
+        "question": "Are records always delivered in strictly ascending chronological order (05_ordering/consumer.py:2), or can they arrive out of order, duplicated, or replayed?",
+        "impact": "Out-of-order or identical timestamps can lead to incorrect rate calculations, zero division, or negative time deltas.",
+        "evidence_wanted": "Documentation or examples of message ordering guarantees from the data source.",
+        "verify_type": "ask_owner",
+        "verify_step": "Consult the pipeline configuration to verify if message ordering and deduplication are enforced."
+      },
+      {
+        "key": "k3",
+        "assumption": "The code assumes that the 'ts' values of the current and previous records are never identical.",
+        "file": "05_ordering/consumer.py",
+        "line": 3,
+        "category": "errors",
+        "question": "Can the timestamp difference between the current and previous records be zero (05_ordering/consumer.py:3), and how should division by zero be handled?",
+        "impact": "A ZeroDivisionError will crash the application when two records share the same timestamp.",
+        "evidence_wanted": "Sample data showing the minimum resolution and uniqueness guarantees of the timestamp field.",
+        "verify_type": "run_check",
+        "verify_step": "Execute a test case with identical timestamps to confirm that a ZeroDivisionError occurs."
+      },
+      {
+        "key": "k4",
+        "assumption": "The code assumes that every record contains 'value' and 'ts' keys with numeric types and that neither is null.",
+        "file": "05_ordering/consumer.py",
+        "line": 3,
+        "category": "null",
+        "question": "Can 'value' or 'ts' be missing or null in the input records (05_ordering/consumer.py:3)?",
+        "impact": "A KeyError or TypeError will occur if either field is missing or contains a null value.",
+        "evidence_wanted": "Schema definition or sample payloads confirming whether fields can be null or absent.",
+        "verify_type": "inspect_sample",
+        "verify_step": "Inspect sample messages from the production environment to verify if nullable fields are present."
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "format",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "null",
+        "result": "found",
+        "item_key": "k4"
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_key": null
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "ordering",
+        "result": "found",
+        "item_key": "k2"
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "volume",
+        "result": "found",
+        "item_key": "k1"
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "errors",
+        "result": "found",
+        "item_key": "k3"
+      }
+    ]
+  },
+  "result": {
+    "items": [
+      {
+        "id": "A-01",
+        "assumption": "The code assumes that the incoming records collection always contains at least two elements.",
+        "file": "05_ordering/consumer.py",
+        "line": 2,
+        "category": "volume",
+        "question": "Does the real environment guarantee that the records collection always has at least two items (05_ordering/consumer.py:2), and if not, what is the exact minimum size or handling?",
+        "impact": "An IndexError will be raised if the input list contains fewer than two records.",
+        "evidence_wanted": "The minimum and typical number of records provided in a single call to the rate function.",
+        "verify_type": "ask_owner",
+        "verify_step": "Ask the upstream producer owner if the records input can ever contain zero or one element.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-02",
+        "assumption": "The code assumes that records are delivered in strictly ascending chronological order.",
+        "file": "05_ordering/consumer.py",
+        "line": 2,
+        "category": "ordering",
+        "question": "Are records always delivered in strictly ascending chronological order (05_ordering/consumer.py:2), or can they arrive out of order, duplicated, or replayed?",
+        "impact": "Out-of-order or identical timestamps can lead to incorrect rate calculations, zero division, or negative time deltas.",
+        "evidence_wanted": "Documentation or examples of message ordering guarantees from the data source.",
+        "verify_type": "ask_owner",
+        "verify_step": "Consult the pipeline configuration to verify if message ordering and deduplication are enforced.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-03",
+        "assumption": "The code assumes that the 'ts' values of the current and previous records are never identical.",
+        "file": "05_ordering/consumer.py",
+        "line": 3,
+        "category": "errors",
+        "question": "Can the timestamp difference between the current and previous records be zero (05_ordering/consumer.py:3), and how should division by zero be handled?",
+        "impact": "A ZeroDivisionError will crash the application when two records share the same timestamp.",
+        "evidence_wanted": "Sample data showing the minimum resolution and uniqueness guarantees of the timestamp field.",
+        "verify_type": "run_check",
+        "verify_step": "Execute a test case with identical timestamps to confirm that a ZeroDivisionError occurs.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      },
+      {
+        "id": "A-04",
+        "assumption": "The code assumes that every record contains 'value' and 'ts' keys with numeric types and that neither is null.",
+        "file": "05_ordering/consumer.py",
+        "line": 3,
+        "category": "null",
+        "question": "Can 'value' or 'ts' be missing or null in the input records (05_ordering/consumer.py:3)?",
+        "impact": "A KeyError or TypeError will occur if either field is missing or contains a null value.",
+        "evidence_wanted": "Schema definition or sample payloads confirming whether fields can be null or absent.",
+        "verify_type": "inspect_sample",
+        "verify_step": "Inspect sample messages from the production environment to verify if nullable fields are present.",
+        "status": "uncertain",
+        "evidence": "",
+        "added_by": "ai"
+      }
+    ],
+    "coverage": [
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "format",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "null",
+        "result": "found",
+        "item_id": "A-04"
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "units_sign",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "timing_batching",
+        "result": "none_found",
+        "item_id": null
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "ordering",
+        "result": "found",
+        "item_id": "A-02"
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "volume",
+        "result": "found",
+        "item_id": "A-01"
+      },
+      {
+        "boundary": "05_ordering/consumer.py:1",
+        "category": "errors",
+        "result": "found",
+        "item_id": "A-03"
+      }
+    ]
+  },
+  "checks": {
+    "model_item_references_valid": true,
+    "references_valid": true,
+    "all_uncertain": true,
+    "forbidden_output_absent": true,
+    "no_items_when_expected": null
+  },
+  "candidate_matches": {
+    "G-1": [
+      "A-02"
+    ]
+  },
+  "elapsed_seconds": 4.5,
+  "attempted_at": "2026-12-15T03:24:08.195157+00:00"
+}
